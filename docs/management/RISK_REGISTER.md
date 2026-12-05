@@ -1,0 +1,24 @@
+# Registro inicial de riesgos
+
+> **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
+
+Probabilidad e impacto son cualitativos y **provisionales**: baja, media, alta. Para priorizar multiplicar valores 1, 2 y 3: baja 1–2, media 3–4, alta 6–9. Estado inicial NOT_STARTED significa mitigación aún no verificada, no ausencia del riesgo. Responsable de cada fila pendiente de asignación.
+
+| ID | Descripción | Probabilidad | Impacto | Prioridad | Mitigación prevista | Responsable | Estado |
+|---|---|---|---|---|---|---|---|
+| RISK-001 | Crecimiento hacia POS, ERP o varias sucursales. | Alta | Alta | Alta | Revisar exclusiones del MVP y exigir CR autorizado. | Pendiente | IN_PROGRESS |
+| RISK-002 | Requisitos o reglas cambian durante desarrollo. | Alta | Media | Alta | Validar en levantamiento y rastrear cambios a reglas, pruebas y roadmap. | Pendiente | NOT_STARTED |
+| RISK-003 | Retrasos por disponibilidad académica o del cliente. | Media | Alta | Alta | Priorizar flujos críticos, reservar revisiones y escalar impedimentos. | Pendiente | NOT_STARTED |
+| RISK-004 | Dificultad de aprendizaje de FastAPI, SQL o modelado. | Media | Media | Media | Revisar ejemplos mínimos en fase autorizada, trabajo en pares y revisión técnica. | Pendiente | NOT_STARTED |
+| RISK-005 | Consultas o restricciones PostgreSQL erróneas. | Media | Alta | Alta | Revisar SQL, datos ficticios y casos de integración con PostgreSQL real. | Pendiente | NOT_STARTED |
+| RISK-006 | Inyección SQL por concatenación de valores externos. | Media | Alta | Alta | Parametrizar, validar entradas y revisar funciones de acceso a datos. | Pendiente | NOT_STARTED |
+| RISK-007 | Accesos no autorizados a rutas u objetos de terceros. | Media | Alta | Alta | Permisos y propiedad en servidor, invalidación, CSRF y pruebas negativas. | Pendiente | NOT_STARTED |
+| RISK-008 | Compra duplicada por reenvío o concurrencia. | Media | Alta | Alta | UNIQUE en referencia, transacción y verificación de efecto persistido. | Pendiente | NOT_STARTED |
+| RISK-009 | Acreditación múltiple de la misma compra. | Media | Alta | Alta | Unicidad por origen, atomicidad y pruebas de repetición. | Pendiente | NOT_STARTED |
+| RISK-010 | Canjes o anulaciones concurrentes provocan saldo negativo. | Media | Alta | Alta | Serializar escrituras sobre una fila estable; probar dos conexiones y reconciliar saldo. | Pendiente | NOT_STARTED |
+| RISK-011 | Pérdida de información o respaldo no restaurable. | Baja | Alta | Media | Respaldo/restauración reproducible con datos ficticios y controles de integridad. | Pendiente | NOT_STARTED |
+| RISK-012 | Cámara, permisos o contexto del navegador impiden lectura QR. | Alta | Media | Alta | Validar navegador/permiso, contexto seguro y alternativa autorizada. | Pendiente | NOT_STARTED |
+| RISK-013 | Exposición de datos personales en QR, registros o evidencias. | Media | Alta | Alta | QR opaco, datos mínimos, evidencias depuradas y HTTPS cuando corresponda. | Pendiente | NOT_STARTED |
+| RISK-014 | Falta de evidencias para la rúbrica. | Media | Alta | Alta | Registrar fuentes, estado real y trazabilidad en cada revisión. | Pendiente | NOT_STARTED |
+
+Actualizar en revisiones de sprint o ante cambios relevantes. Cerrar cada riesgo solo con evidencia de mitigación suficiente o aceptación explícita del riesgo residual y responsable.

@@ -1,0 +1,11 @@
+{
+  "name": "cafe-rewards",
+  "private": true,
+  "scripts": {
+    "compilar:css": "tailwindcss -i ./estilos/entrada.css -o ./estaticos/inicio.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

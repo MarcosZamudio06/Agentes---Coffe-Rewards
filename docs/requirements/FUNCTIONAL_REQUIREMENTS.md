@@ -1,0 +1,243 @@
+# Requisitos funcionales — propuesta inicial
+
+> **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
+
+Requisitos para revisión y posterior validación con el cliente. Las referencias a módulos remiten al [MVP](../project/MVP_SCOPE.md); las dependencias describen relaciones funcionales o de configuración, no un orden de implementación. RF-006/RF-007 constituyen una sola operación transaccional. No se ha implementado ni ejecutado ninguna validación funcional.
+
+## RF-001 — Registro de clientes
+
+- **Descripción:** Crear una cuenta de cliente con los datos mínimos y una credencial.
+- **Actor:** CUSTOMER.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Permitir incorporarse sin tarjeta física.
+- **Origen:** Solicitud inicial y M01–M02.
+- **Dependencias:** Sin RF previos; RNF-002.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Con datos válidos y un identificador no utilizado se crea exactamente una cuenta CUSTOMER y su perfil.
+2. Datos inválidos o identificador duplicado se rechazan sin crear registros parciales.
+
+## RF-002 — Autenticación de usuarios
+
+- **Descripción:** Permitir iniciar y cerrar sesión a usuarios habilitados mediante credenciales.
+- **Actor:** CUSTOMER, EMPLOYEE, ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Identificar al operador antes de acceder a datos o registrar acciones.
+- **Origen:** M01; exigencia técnica del encargo.
+- **Dependencias:** RF-001 para clientes; RF-014 para empleados; cuenta ADMIN inicial pendiente de definir; RNF-002.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Credenciales válidas de una cuenta habilitada crean una sesión con expiración.
+2. Credenciales inválidas o cuenta inactiva no generan sesión.
+3. Cerrar sesión invalida la sesión en el servidor; una sesión vencida o revocada no accede a rutas protegidas.
+
+## RF-003 — Autorización por roles
+
+- **Descripción:** Aplicar por operación permisos y propiedad desde el servidor.
+- **Actor:** CUSTOMER, EMPLOYEE, ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Impedir acceso a datos y operaciones ajenos.
+- **Origen:** M01; límites de actores en el encargo.
+- **Dependencias:** RF-002; RNF-003 y RNF-010.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El backend rechaza operaciones protegidas sin sesión o con un rol no permitido, sin cambios.
+2. Un cliente no puede consultar el perfil, QR, saldo o historial de otro; un empleado accede solo a datos necesarios.
+3. Operaciones de administración, incluida la anulación, se reservan al rol ADMIN.
+
+## RF-004 — Generación de códigos QR
+
+- **Descripción:** Generar y mostrar al cliente autenticado su identificador QR.
+- **Actor:** CUSTOMER.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Sustituir la tarjeta física sin exponer datos del perfil.
+- **Origen:** Solicitud inicial y M03.
+- **Dependencias:** RF-001, RF-002, RF-003; RNF-010.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El cliente autenticado puede visualizar su QR en su perfil.
+2. Al decodificarlo contiene solo un identificador opaco sin datos personales ni credenciales.
+
+## RF-005 — Identificación mediante QR
+
+- **Descripción:** Leer y validar un QR para asociar a un cliente con la operación; admitir alternativa autorizada.
+- **Actor:** EMPLOYEE.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Facilitar la identificación cuando hay cámara y mantener continuidad si falla.
+- **Origen:** M03 y límites de seguridad del encargo.
+- **Dependencias:** RF-003, RF-004; mecanismo alternativo pendiente de validar.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Un QR reconocido permite al empleado autorizado identificar al cliente con información mínima.
+2. Un código no reconocido se rechaza y no cambia saldo ni historial.
+3. Si no hay cámara, el mecanismo alternativo identifica al cliente solo para un empleado autorizado.
+4. El QR por sí solo no autoriza una compra, consulta protegida ni canje.
+
+## RF-006 — Registro de compras
+
+- **Descripción:** Registrar una compra pagada asociada a un cliente y al empleado autenticado, con referencia, importe, fecha y estado.
+- **Actor:** EMPLOYEE.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Relacionar el consumo externo con la operación de fidelización.
+- **Origen:** Solicitud inicial, M04 y RN-002.
+- **Dependencias:** RF-003, RF-005, RF-007; RN-002; RNF-007.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Con cliente identificado, importe válido y confirmación de pago externo se registra la referencia, cliente, empleado, fecha y estado.
+2. Una compra no pagada, importe inválido o referencia duplicada se rechaza sin escrituras parciales ni puntos adicionales.
+
+## RF-007 — Cálculo y acreditación de puntos
+
+- **Descripción:** Calcular en el servidor y acreditar puntos conforme al importe elegible y la tasa aplicada.
+- **Actor:** EMPLOYEE (dispara la operación).
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Acreditar puntos reproducibles y verificables.
+- **Origen:** M05 y RN-001.
+- **Dependencias:** RF-006 (evento de compra), RF-013 (configuración en uso); RN-001 y RN-002; RNF-007.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Con la propuesta de $10 MXN por punto, $150 y $159 acreditan 15 cada uno; $9 acredita cero.
+2. La compra y su acreditación, si corresponde, se confirman juntas o se revierten juntas.
+3. Tras cambiar la tasa, una compra anterior conserva importe elegible, tasa aplicada y puntos acreditados.
+
+## RF-008 — Consulta de saldo
+
+- **Descripción:** Mostrar el saldo del cliente autenticado o el necesario para la operación autorizada del empleado.
+- **Actor:** CUSTOMER, EMPLOYEE.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Permitir decidir si se puede canjear sin exponer información innecesaria.
+- **Origen:** Solicitud inicial y M02–M05.
+- **Dependencias:** RF-003, RF-007, RF-011; RN-003 a RN-005.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El cliente ve su saldo resultante de acreditaciones, deducciones y reversos.
+2. Un empleado puede ver el saldo del cliente identificado solo dentro de la operación autorizada.
+
+## RF-009 — Consulta de historial
+
+- **Descripción:** Permitir que el cliente consulte sus compras y movimientos de puntos.
+- **Actor:** CUSTOMER.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Explicar cómo se obtuvo el saldo y conservar la trazabilidad.
+- **Origen:** Solicitud inicial y M02–M05.
+- **Dependencias:** RF-003, RF-006, RF-007, RF-011, RF-015; RN-004 y RN-005.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El historial de compras muestra las propias con fecha, referencia, importe y estado, incluidas las anuladas con su estado.
+2. El historial de puntos distingue créditos, débitos y compensaciones sin exponer movimientos de otro cliente.
+
+## RF-010 — Consulta de recompensas
+
+- **Descripción:** Mostrar recompensas activas con costo y estado de disponibilidad.
+- **Actor:** CUSTOMER, EMPLOYEE.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Permitir seleccionar una recompensa antes de solicitar o procesar un canje.
+- **Origen:** Solicitud inicial y M06.
+- **Dependencias:** RF-003, RF-012; RN-003.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El catálogo presenta nombre, costo y disponibilidad de recompensas activas.
+2. Una recompensa desactivada no se ofrece y una no disponible no se presenta como canjeable.
+
+## RF-011 — Procesamiento de canjes
+
+- **Descripción:** Confirmar un canje presencial para un cliente identificado con validación de recompensa y saldo en el servidor.
+- **Actor:** EMPLOYEE; CUSTOMER solicita presencialmente.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Entregar recompensas sin sobregirar la cuenta.
+- **Origen:** Solicitud inicial, M07, RN-003 y RN-004.
+- **Dependencias:** RF-003, RF-005, RF-008, RF-010; RN-003 y RN-004; RNF-007.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. Con recompensa activa y disponible y saldo suficiente, un empleado autorizado puede confirmar el canje; registro y deducción se confirman juntos.
+2. Si la recompensa está inactiva o no disponible, se rechaza sin cambios.
+3. Si el saldo es insuficiente, se rechaza sin cambios; ante solicitudes concurrentes nunca se registra saldo negativo.
+4. La petición presencial o el QR del cliente no ejecuta el canje sin confirmación autorizada.
+
+## RF-012 — Administración de recompensas
+
+- **Descripción:** Crear o modificar recompensas y gestionar su activación, disponibilidad manual y costo en puntos.
+- **Actor:** ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Permitir mantener un catálogo simple sin inventario.
+- **Origen:** M06 y alcance administrativo.
+- **Dependencias:** RF-003; RN-003.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El administrador crea una recompensa con datos válidos y costo positivo en puntos; puede modificarla.
+2. Activación y desactivación controlan su aparición como vigente.
+3. Cambiar la disponibilidad manual afecta canjes futuros, no modifica canjes previos.
+4. Cambiar el costo no altera el costo aplicado en registros previos.
+
+## RF-013 — Configuración de la tasa de acumulación
+
+- **Descripción:** Consultar y actualizar el importe elegible por punto con vigencia para compras futuras.
+- **Actor:** ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Permitir ajustar el programa sin reescribir historial.
+- **Origen:** M08 y RN-001.
+- **Dependencias:** RF-003; RN-001.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El administrador puede guardar una tasa decimal positiva; cero, negativos o datos inválidos se rechazan.
+2. El cambio aplica a compras futuras; no altera tasa o puntos históricos.
+
+## RF-014 — Gestión de empleados
+
+- **Descripción:** Dar de alta, consultar, modificar y habilitar o deshabilitar cuentas EMPLOYEE.
+- **Actor:** ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Limitar la gestión operativa a personal autorizado sin borrar auditoría.
+- **Origen:** M08 y límites de actores.
+- **Dependencias:** RF-003; RNF-003.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El administrador registra y consulta una cuenta EMPLOYEE diferenciada de clientes y administradores.
+2. El administrador actualiza datos del empleado sin alterar responsables de operaciones previas.
+3. Al deshabilitar una cuenta, se impiden nuevos inicios y se invalidan sus sesiones; reactivarla no restaura sesiones previas.
+
+## RF-015 — Supervisión, reportes y anulación de compras
+
+- **Descripción:** Consultar clientes, compras, canjes y estadísticas básicas; anular compras conforme a la regla de negocio.
+- **Actor:** ADMIN.
+- **Prioridad:** Alta (propuesta).
+- **Justificación:** Supervisar el programa y corregir compras conservando auditoría.
+- **Origen:** M08 y RN-005.
+- **Dependencias:** RF-003, RF-006, RF-007, RF-011; RN-005; RNF-007.
+- **Estado de validación:** NOT_EXECUTED.
+
+**Criterios de aceptación**
+
+1. El administrador puede consultar clientes con los datos necesarios para supervisión.
+2. El administrador puede consultar registros de compras y canjes y distinguir estados.
+3. Se muestran conteos básicos de compras y canjes por periodo con datos coherentes con los registros.
+4. Si corresponde anular y el saldo lo permite, se conserva la compra marcada como anulada y se registra un movimiento compensatorio por los puntos originalmente acreditados, sin duplicar el efecto ante repetición.
+5. Si el saldo no alcanza o actúa un rol distinto de ADMIN, se rechaza sin modificación de saldo ni estado; si la compra no acreditó puntos, una anulación válida conserva el movimiento compensatorio con efecto cero (RN-005).
