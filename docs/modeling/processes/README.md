@@ -1,8 +1,9 @@
 # Modelado de procesos — AS-IS y TO-BE
 
-**Propósito:** describir el proceso de fidelización que existe, si lo hay, y el proceso propuesto con límites del sistema. **Estado:** diagramas no elaborados. **Información disponible:** solicitud inicial y MVP; no hay evidencia del proceso actual.
+El **AS-IS es una hipótesis documental**, no una observación del comercio. No se sabe si existe un programa de fidelización, cómo se identifica al cliente o de dónde sale la referencia. [ENT-001](../../requirements/elicitation/INTERVIEW.md) está preparada para contrastar esos puntos, pero no se aplicó.
 
-- **AS-IS:** ENT-001 confirmará si ya existe fidelización, cómo se valida el pago y cómo se maneja identificación y corrección de operaciones. Registrar fuentes y excepciones; si no existe un proceso de fidelización, documentar esa conclusión con la evidencia de entrevista.
-- **TO-BE:** usar como insumos el alcance revisado y las reglas; representar compra ya pagada, identificación, acreditación, consulta, canje y anulación como procesos futuros, sin incluir cobro o inventario.
+El **TO-BE** es el proceso propuesto para la demo académica y reflejado por el [MVP verificado](../../quality/VALIDATION_REPORT.md). El expositor usa un código de cliente ficticio. Una compra ya pagada entra con referencia e importe; la aplicación acredita puntos y permite volver a consultar saldo e historial. Cobro, canje y anulación quedan fuera.
 
-**Pendiente:** roles, pasos existentes, decisiones, datos y desviaciones aceptadas. **Dependencias:** [entrevista](../../requirements/elicitation/INTERVIEW.md), [MVP](../../project/MVP_SCOPE.md) y [reglas](../../requirements/BUSINESS_RULES.md). **Cierre:** presentar en un entregable de rúbrica ambos estados distinguibles y legibles, con actores, entradas, salidas, excepciones relevantes y revisión contra evidencia. No inventar el AS-IS.
+![Hipótesis AS-IS y recorrido TO-BE de la demo](procesos.svg)
+
+El diagrama de procesos es una vista de contexto. [BPMN-001](../bpmn/README.md) detalla tareas, carriles, decisiones y resultados del TO-BE.

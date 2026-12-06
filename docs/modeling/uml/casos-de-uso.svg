@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1135" height="745" viewBox="0 0 1135 745" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Casos de uso · sistema conceptual</title><desc id="descripcion">Tres actores conceptuales; los casos resaltados solo tienen tramos operativos en el MVP.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<rect x="0" y="0" width="1135" height="745" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Casos de uso · sistema conceptual</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Tres actores conceptuales; los casos resaltados solo tienen tramos operativos en el MVP.</text>
+<rect x="227" y="95" width="681" height="563" rx="0" fill="#fff" stroke="#526b6e" stroke-width="1.5"/>
+<text x="244" y="124" font-size="17" font-weight="700" fill="#183032" text-anchor="start">Límite del sistema conceptual: Café Rewards</text>
+<ellipse cx="433" cy="184" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="433" y="179.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-001</text>
+<text x="433" y="198.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Registrar cliente</text>
+<ellipse cx="702" cy="184" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="702" y="179.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-002</text>
+<text x="702" y="198.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Iniciar sesión</text>
+<ellipse cx="433" cy="306" rx="117" ry="38" fill="#edf8f4" stroke="#125e59" stroke-width="1.6"/>
+<text x="433" y="301.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-003</text>
+<text x="433" y="320.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Registrar compra y puntos</text>
+<ellipse cx="702" cy="306" rx="117" ry="38" fill="#edf8f4" stroke="#125e59" stroke-width="1.6"/>
+<text x="702" y="301.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-004</text>
+<text x="702" y="320.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Consultar saldo e historial</text>
+<ellipse cx="433" cy="428" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="433" y="423.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-005</text>
+<text x="433" y="442.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Consultar y canjear</text>
+<ellipse cx="702" cy="428" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="702" y="423.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-006</text>
+<text x="702" y="442.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Administrar programa</text>
+<ellipse cx="433" cy="550" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="433" y="545.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-007</text>
+<text x="433" y="564.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Administrar empleados</text>
+<ellipse cx="702" cy="550" rx="117" ry="38" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
+<text x="702" y="545.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">CU-008</text>
+<text x="702" y="564.26" font-size="14" font-weight="600" fill="#183032" text-anchor="middle">Supervisar y anular compras</text>
+<circle cx="124" cy="212" r="10" fill="#fff" stroke="#183032" stroke-width="1.5"/>
+<path d="M124 223 L124 250 L110 269" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M124 250 L138 269" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M108 232 L140 232" fill="none" stroke="#183032" stroke-width="1.8"/>
+<text x="124" y="295" font-size="15" font-weight="700" fill="#183032" text-anchor="middle">CUSTOMER</text>
+<circle cx="124" cy="406" r="10" fill="#fff" stroke="#183032" stroke-width="1.5"/>
+<path d="M124 417 L124 444 L110 463" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M124 444 L138 463" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M108 426 L140 426" fill="none" stroke="#183032" stroke-width="1.8"/>
+<text x="124" y="489" font-size="15" font-weight="700" fill="#183032" text-anchor="middle">EMPLOYEE</text>
+<circle cx="1007" cy="503" r="10" fill="#fff" stroke="#183032" stroke-width="1.5"/>
+<path d="M1007 514 L1007 541 L993 560" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M1007 541 L1021 560" fill="none" stroke="#183032" stroke-width="1.8"/>
+<path d="M991 523 L1023 523" fill="none" stroke="#183032" stroke-width="1.8"/>
+<text x="1007" y="586" font-size="15" font-weight="700" fill="#183032" text-anchor="middle">ADMIN</text>
+<path d="M140 232 L246 232 L246 184 L316 184" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 232 L270 232 L270 140 L702 140 L702 146" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 232 L282 232 L282 244 L702 244 L702 268" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 232 L259 232 L259 428 L316 428" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 426 L285 426 L285 306 L316 306" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 426 L316 426" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 426 L277 426 L277 363 L702 363 L702 344" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M140 426 L214 426 L214 146 L585 146 L620 157" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M991 523 L932 523 L932 184 L819 184" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M991 523 L945 523 L945 428 L819 428" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M991 523 L963 523 L963 613 L433 613 L433 588" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M991 523 L832 523 L815 540" fill="none" stroke="#839699" stroke-width="1.3"/>
+<rect x="228" y="685" width="18" height="14" rx="2" fill="#edf8f4" stroke="#125e59" stroke-width="1"/>
+<text x="255" y="698" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Tramo MVP verificado: el expositor actúa como empleado; no hay autenticación, QR ni actor cliente con cuenta.</text>
+<text x="228" y="720" font-size="14" font-weight="400" fill="#415558" text-anchor="start">Línea continua: asociación conceptual; resaltar un caso no acredita toda su propuesta Foundation.</text>
+</g></svg>

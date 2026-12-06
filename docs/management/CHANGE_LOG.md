@@ -10,7 +10,16 @@
 
 El responsable solicitó simplificar la documentación y preparar el inicio de la programación. El [alcance vigente](../project/MVP_SCOPE.md) concentra la entrega en compra, puntos, saldo e historial. QR, administración, carga y CI ya no son condiciones de inicio. El canje sencillo queda condicionado a la rúbrica. No hay aprobación registrada del docente ni de la cafetería, y no se ha iniciado la implementación.
 
-La inspección de esta revisión encontró un repositorio Git local en `master` sin commits, con la documentación sin seguimiento. La observación anterior del informe describe el estado al ejecutar Foundation; no se inicializó ni modificó Git en esta revisión.
+En aquel ajuste se encontró un repositorio Git local en `master` sin commits, con la documentación sin seguimiento. Esa observación y el bloqueo de Git de Foundation son estados históricos, no describen el cierre actual.
+
+## Incrementos y cierre académico
+
+| Referencia | Decisión y resultado | Evidencia |
+|---|---|---|
+| TASK-005 | Arranque local y primera prueba HTTP, de Rojo a Verde, sin habilitar compras ni requerir PostgreSQL. | [Corte técnico inicial](../../README.md#evidencia-previa). |
+| TASK-004 / HU-002 | El esquema mínimo y la compra con acreditación atómica se construyeron dentro del alcance. El impedimento de pruebas PostgreSQL se mantuvo explícito hasta verificar el clúster autorizado en 5434. | [Cierre técnico](../../README.md#evidencia-previa) y [esquema SQL](../../sql/esquema.sql). |
+| TASK-006 | Validación funcional aceptada por el arquitecto: 18/18, ensayo en navegador y tres capturas. | [Resultados y límites](../quality/VALIDATION_REPORT.md). |
+| TASK-007 | Se congelaron aplicación y datos. Se integró la entrega documental para revisión; no equivale a aceptación académica. | [Informe final](../academic/FINAL_REPORT.md), [inventario y pendientes](../project/ACADEMIC_DELIVERABLES.md). |
 
 ## Procedimiento futuro
 

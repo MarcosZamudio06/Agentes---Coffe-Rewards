@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="418" viewBox="0 0 1190 418" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Arquitectura · monolito académico local</title><desc id="descripcion">Separación de la compilación CSS y la ejecución del MVP. Una sola aplicación web del lado servidor.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<rect x="0" y="0" width="1190" height="418" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Arquitectura · monolito académico local</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Separación de la compilación CSS y la ejecución del MVP. Una sola aplicación web del lado servidor.</text>
+<rect x="26" y="89" width="1137" height="201" rx="10" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="43" y="119" font-size="18" font-weight="700" fill="#125e59" text-anchor="start">Ejecución de la demo · un equipo</text>
+<path d="M291 194 L427 194" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<path d="M760 194 L895 194" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<rect x="55" y="148" width="236" height="93" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="173.0" y="190.1" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Navegador / expositor</text>
+<text x="173.0" y="209.1" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Formularios HTML y vistas</text>
+<rect x="427" y="148" width="333" height="93" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="593.5" y="180.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Uvicorn + FastAPI · 127.0.0.1:8000</text>
+<text x="593.5" y="199.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Jinja2 renderiza HTML</text>
+<text x="593.5" y="218.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">FastAPI entrega CSS estático</text>
+<rect x="895" y="148" width="236" height="93" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="1013.0" y="180.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">PostgreSQL 17 local</text>
+<text x="1013.0" y="199.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">127.0.0.1:5434</text>
+<text x="1013.0" y="218.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Tres tablas físicas</text>
+<text x="359" y="172.42" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">HTTP local</text>
+<text x="824" y="172.42" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">Psycopg 3</text>
+<text x="824" y="220" font-size="12" font-weight="500" fill="#415558" text-anchor="middle">SQL parametrizado</text>
+<text x="593" y="268" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">Rutas HTTP en principal.py; reglas y persistencia en fidelizacion.py.</text>
+<rect x="26" y="314" width="1137" height="79" rx="8" fill="#eff5f7" stroke="none" stroke-width="1"/>
+<text x="280" y="347.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Compilación local (fuera del servidor)</text>
+<text x="280" y="366.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Tailwind CLI + estilos y plantillas</text>
+<path d="M518 353 L690 353" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="889" y="347.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">estaticos/inicio.css</text>
+<text x="889" y="366.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Consumido al ejecutar FastAPI</text>
+</g></svg>

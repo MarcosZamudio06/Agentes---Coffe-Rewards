@@ -21,4 +21,13 @@ Probabilidad e impacto son cualitativos y **provisionales**: baja, media, alta. 
 | RISK-013 | Exposición de datos personales en QR, registros o evidencias. | Media | Alta | Alta | QR opaco, datos mínimos, evidencias depuradas y HTTPS cuando corresponda. | Pendiente | NOT_STARTED |
 | RISK-014 | Falta de evidencias para la rúbrica. | Media | Alta | Alta | Registrar fuentes, estado real y trazabilidad en cada revisión. | Pendiente | NOT_STARTED |
 
-Actualizar en revisiones de sprint o ante cambios relevantes. Cerrar cada riesgo solo con evidencia de mitigación suficiente o aceptación explícita del riesgo residual y responsable.
+## Estado observado al cierre documental
+
+| Riesgo | Evidencia disponible y límite residual |
+|---|---|
+| RISK-001 | El alcance de demo y el congelamiento de TASK-007 limitan la expansión. Cualquier ampliación exige autorización; no incorporar POS o ERP. |
+| RISK-002, RISK-003, RISK-014 | Los requisitos se clasificaron, los instrumentos están preparados y la evidencia del MVP fue integrada. Siguen pendientes rúbrica oficial, levantamiento real y dictamen. |
+| RISK-005, RISK-008, RISK-009 | [La suite y el ensayo](../quality/VALIDATION_REPORT.md) comprobaron restricciones, rechazo de un duplicado, una única acreditación y reversión ante un fallo provocado. No se acredita prueba de concurrencia ni garantía operativa de producción. |
+| RISK-006, RISK-007, RISK-010–RISK-013 | SQL parametrizado y datos ficticios limitan la exposición del riesgo en la demo. No hubo auditoría de seguridad, restauración ni pruebas de QR, canje, anulación o acceso por roles; no se declaran riesgos cerrados. |
+
+Actualizar ante cambios relevantes. Cerrar cada riesgo solo con evidencia de mitigación suficiente o aceptación explícita del riesgo residual y responsable. La tabla de Foundation conserva su evaluación original.

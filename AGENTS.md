@@ -1,12 +1,12 @@
 # Café Rewards — instrucciones para Codex
 
-Proyecto académico, local y de una sola sucursal. Antes de programar, leer el [alcance vigente](docs/project/MVP_SCOPE.md) y la [primera tarea](docs/project/INICIO_CODEX.md). Los documentos históricos no amplían el alcance.
+Proyecto académico, local y de una sola sucursal. Antes de programar, leer el [alcance vigente](docs/project/MVP_SCOPE.md) y el [backlog](docs/management/BACKLOG.md). Los documentos históricos no amplían el alcance.
 
 ## Límites
 
-- Esta revisión prepara la programación; no crea aplicación, base, dependencias ni workflow. Empezar la tarea `TASK-005` solo cuando el usuario envíe la instrucción de inicio indicada en la guía.
+- `TASK-004`, `TASK-005`, `HU-002` y `TASK-006` están cerradas. El arquitecto aceptó el MVP y la integración de `TASK-007`, que sigue `IN_REVIEW` por pendientes académicos externos. El código y la base de datos quedan congelados; cualquier ampliación requiere nueva autorización.
 - Usar Python, FastAPI y páginas HTML con Jinja2 y CSS/Tailwind compilado localmente. Formularios HTML antes que JavaScript; agregarlo solo cuando simplifique la interacción. Un solo servidor de aplicación.
-- Usar PostgreSQL local, Psycopg 3 y SQL parametrizado; sin ORM, Docker, frontend separado ni despliegue. No configurar staging ni un entorno de pruebas permanente.
+- Usar PostgreSQL local, Psycopg 3 y SQL parametrizado; sin ORM, Docker, frontend separado ni despliegue. No modificar bases existentes ni instalar servicios sin autorización. Las pruebas de persistencia requieren datos aislados y desechables; no configurar staging ni un entorno de pruebas permanente.
 - Usar solo datos ficticios. Escuchar únicamente en loopback para la demo. Calcular puntos y validar importes en el servidor; garantizar referencia única y confirmar compra y acreditación en la misma transacción.
 - No añadir autenticación multirol, QR/cámara, pagos, caja, administración, reportes ni canje en la primera entrega. Si la rúbrica exige una ampliación, acordarla antes de implementarla.
 - Código nuevo, interfaz y documentación en español, salvo nombres impuestos por herramientas o estándares. Mantener los nombres actuales de los documentos para preservar sus enlaces. Mantener los IDs existentes y no reutilizarlos para otros conceptos.

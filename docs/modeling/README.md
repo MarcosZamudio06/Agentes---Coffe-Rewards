@@ -1,15 +1,17 @@
-# Plan de análisis y modelado
+# Modelado académico de Café Rewards
 
-Foundation propone conceptos y los artefactos a producir, no documenta procesos observados ni entrega diagramas. El AS-IS se validará en [ENT-001](../requirements/elicitation/INTERVIEW.md); el TO-BE se contrastará con el [MVP](../project/MVP_SCOPE.md), no se presentará como práctica existente.
+Ocho diagramas para la revisión académica. El proceso real de la cafetería no se levantó: el **AS-IS es hipotético**. El **TO-BE** modela el recorrido propuesto para el MVP; su comportamiento técnico está respaldado por [TASK-006](../quality/VALIDATION_REPORT.md). El sistema conceptual de Foundation incluye ampliaciones que no existen en la aplicación congelada.
 
-| Artefacto pendiente | Propósito | Dependencia y finalización |
+| Figura | Nivel representado | Evidencia o fuente |
 |---|---|---|
-| Procesos AS-IS y TO-BE | Separar situación observada y proceso objetivo. | Entrevista real para AS-IS; revisión de alcance y operación objetivo para TO-BE. [Plan](processes/README.md). |
-| BPMN | Mostrar decisiones y transferencias entre participantes en el flujo priorizado. | Procesos contrastados y alcance confirmado; revisar entradas, salidas y excepciones. [Plan](bpmn/README.md). |
-| Diagrama de casos de uso | Relacionar los tres actores y los ocho casos dentro del límite del sistema. | Fichas de casos revisadas; identificar alcances y relaciones justificadas. [Plan UML](uml/README.md). |
-| Modelo de dominio | Describir conceptos del problema y relaciones sin tecnología. | Vocabulario y reglas revisados; validar conceptos con participantes. |
-| Diagrama de clases | Mostrar responsabilidades y vínculos estáticos, no imponer clases a Python. | Modelo de dominio y casos disponibles; justificar relaciones y multiplicidades. [Plan UML](uml/README.md). |
-| Diagrama entidad-relación | Representar entidades persistentes, relaciones y cardinalidades. | Diseño de datos en FASE 03, después de dominio; revisar integridad e historial de operaciones. |
+| 1. [Procesos AS-IS y TO-BE](processes/README.md) | Hipótesis y objetivo académico | [Alcance](../project/MVP_SCOPE.md) y [ENT-001 pendiente](../requirements/elicitation/INTERVIEW.md). |
+| 2. [BPMN-001](bpmn/README.md) | TO-BE de compra y acreditación | CU-003 y CU-004; fuente editable no ejecutable. |
+| 3. [Casos de uso UML](uml/README.md#casos-de-uso) | Sistema conceptual | Tres actores y ocho fichas; CU-003 y CU-004 tienen un tramo verificado. |
+| 4. [Modelo de dominio](dominio.svg) | Sistema conceptual | Conceptos y relaciones de negocio, sin tecnología. |
+| 5. [Clases UML](uml/README.md#clases) | Sistema conceptual | Diez clases con responsabilidades y multiplicidades; no son clases Python. |
+| 6. [Entidad–relación](entidad-relacion.svg) | PostgreSQL físico | Tres tablas, tipos, claves y restricciones del DDL. |
+| 7. [Arquitectura](arquitectura.svg) | MVP implementado | Aplicación monolítica local y ruta a PostgreSQL. |
+| 8. [Secuencia de registro](secuencia-compra.svg) | MVP implementado | Validación, transacción y consulta posterior; no incluye cobro. |
 
 ## Clases conceptuales propuestas
 
@@ -19,21 +21,19 @@ Foundation propone conceptos y los artefactos a producir, no documenta procesos 
 | 2 | Cliente | Participante con puntos, historial y derecho a solicitar recompensas. |
 | 3 | Empleado | Operador que identifica clientes y registra compras y canjes. |
 | 4 | Administrador | Responsable de configuración, supervisión y anulaciones autorizadas. |
-| 5 | Compra | Registro de consumo ya pagado con referencia y estado. |
+| 5 | Compra | Registro de consumo ya pagado con referencia y estado conceptual. |
 | 6 | MovimientoPuntos | Efecto histórico y auditable de una operación sobre el saldo. |
 | 7 | Recompensa | Beneficio con costo en puntos, vigencia y disponibilidad manual. |
 | 8 | Canje | Registro de una entrega autorizada y del costo aplicado. |
 | 9 | CodigoQR | Identificador opaco empleado para reconocer al cliente. |
 | 10 | ProgramaFidelizacion | Configuración y políticas de acumulación y canje. |
 
-Estas diez clases conceptuales **no implican diez tablas ni diez clases Python**. Un rol puede representarse sin herencia; no introducir polimorfismo o patrones solo para reflejar un diagrama.
+Estas diez clases conceptuales **no implican diez tablas ni diez clases Python**. El modelo de dominio expresa conceptos y vínculos; las clases UML añaden atributos, responsabilidades y multiplicidades, sin imponer estructura de implementación.
 
-## Separación de modelos
+## Modelo físico de PostgreSQL
 
-- **Modelo de dominio:** conceptos, vocabulario, relaciones e invariantes del negocio.
-- **Diagrama de clases:** representación estática UML, con responsabilidades y relaciones justificadas.
-- **Modelo entidad-relación:** entidades persistentes y cardinalidades independientes de SQL concreto.
-- **Esquema relacional:** tablas, columnas, claves y restricciones lógicas derivadas de persistencia y normalización.
-- **Implementación física:** tipos PostgreSQL, DDL, índices y procesos de migración, después de la fase autorizada.
+![Tres tablas PostgreSQL con tipos, unicidad y restricciones](entidad-relacion.svg)
 
-**Estado:** plan y catálogo propuestos. **Información pendiente:** fuentes reales, relaciones, cardinalidades y decisiones de persistencia. **Criterio de finalización:** artefactos elaborados, revisados frente a requisitos, etiquetados como situación o propuesta y vinculados a evidencia real y versiones.
+La fuente es [esquema.sql](../../sql/esquema.sql). Las tres claves primarias son `INTEGER GENERATED ALWAYS AS IDENTITY`. Todo campo no clave de las tres tablas es `NOT NULL` y las claves foráneas no declaran borrado en cascada. El DDL exige un cliente por compra y permite de cero a varias compras por cliente; cada movimiento apunta a exactamente una compra y solo se admite cero o un movimiento por compra a nivel físico. En el camino de éxito, la aplicación confirma **una compra y un movimiento**, incluso si la acreditación es cero, en la misma transacción. No existe columna de saldo: la consulta lo deriva de los movimientos persistidos.
+
+**Estado documental:** figuras elaboradas para revisión; pendientes de contraste del AS-IS con la cafetería, rúbrica oficial y aprobación académica. Ninguno de esos pendientes convierte un modelo conceptual en funcionalidad entregada.

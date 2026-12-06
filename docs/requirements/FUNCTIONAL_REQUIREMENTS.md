@@ -2,7 +2,31 @@
 
 > **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
 
-Requisitos para revisión y posterior validación con el cliente. Las referencias a módulos remiten al [MVP](../project/MVP_SCOPE.md); las dependencias describen relaciones funcionales o de configuración, no un orden de implementación. RF-006/RF-007 constituyen una sola operación transaccional. No se ha implementado ni ejecutado ninguna validación funcional.
+Los módulos y dependencias que se indican abajo pertenecen a Foundation; no describen un orden de implementación ni el alcance de la demo. Los estados `NOT_EXECUTED` de cada ficha corresponden a sus criterios históricos completos. La evidencia posterior solo acredita los tramos del [MVP vigente](../project/MVP_SCOPE.md) que constan en el [informe de validación](../quality/VALIDATION_REPORT.md) y en la [matriz](TRACEABILITY_MATRIX.md). No equivale a aprobación con el cliente.
+
+## Clasificación para el cierre académico
+
+| Requisito | Ámbito | Alcance real y límite |
+|---|---|---|
+| RF-001 | Diseño conceptual | El registro de cuentas está documentado; la demo solo tiene clientes ficticios precargados. |
+| RF-002 | Diseño conceptual | La autenticación se describe, pero no hay cuentas ni sesiones. |
+| RF-003 | Diseño conceptual | Los permisos y roles son parte de Foundation, no del sistema local. |
+| RF-004 | Ampliación futura | Generar y mostrar un QR requiere autorización y diseño de identidad; no se implementó. |
+| RF-005 | Ampliación futura | No se implementó ni se validó QR. La consulta manual por código no acredita este requisito. |
+| RF-006 | Tramo del MVP verificado | Registro tras un pago externo; rechazo de duplicado, importe inválido y cliente inexistente. No se verifica el pago ni se identifica a un empleado autenticado. |
+| RF-007 | Tramo del MVP verificado | Tasa fija de un punto por cada 10 MXN completos y confirmación o reversión conjunta con la compra. No hay tasa configurable. |
+| RF-008 | Tramo del MVP verificado | Saldo del cliente ficticio seleccionado. No hay sesión, deducciones ni reversiones de puntos ya confirmados. |
+| RF-009 | Tramo del MVP verificado | Historial persistido de compras y puntos acreditados, con fecha, referencia e importe. No hay historial autenticado, débitos ni compensaciones. |
+| RF-010 | Ampliación futura | Consulta de catálogo; no se implementó. |
+| RF-011 | Ampliación futura | Canje presencial; no se implementó. |
+| RF-012 | Ampliación futura | Administración de recompensas; no se implementó. |
+| RF-013 | Ampliación futura | Tasa configurable; no se implementó. |
+| RF-014 | Ampliación futura | Gestión administrativa de empleados; no se implementó. |
+| RF-015 | Ampliación futura | Supervisión, reportes y anulación; no se implementaron. |
+
+«Diseño conceptual» conserva capacidades de Foundation sin ejecución. «Ampliación futura» identifica extensiones fuera del alcance vigente, sin compromiso ni autorización de desarrollo.
+
+## Fichas históricas de Foundation
 
 ## RF-001 — Registro de clientes
 

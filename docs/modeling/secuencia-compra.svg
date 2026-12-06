@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1110" viewBox="0 0 1250 1110" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Secuencia · registrar compra y puntos</title><desc id="descripcion">Compra ya pagada fuera del sistema. Flujo derivado del código congelado y de TASK-006.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<rect x="0" y="0" width="1250" height="1110" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Secuencia · registrar compra y puntos</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Compra ya pagada fuera del sistema. Flujo derivado del código congelado y de TASK-006.</text>
+<rect x="29" y="94" width="232" height="36" rx="5" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="145" y="117.1" font-size="15" font-weight="650" fill="#183032" text-anchor="middle">Navegador / expositor</text>
+<path d="M145 130 L145 1028" fill="none" stroke="#7f9597" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="485" y="94" width="232" height="36" rx="5" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="601" y="117.1" font-size="15" font-weight="650" fill="#183032" text-anchor="middle">Aplicación FastAPI / Psycopg</text>
+<path d="M601 130 L601 1028" fill="none" stroke="#7f9597" stroke-width="1.3" stroke-dasharray="5 5"/>
+<rect x="996" y="94" width="232" height="36" rx="5" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
+<text x="1112" y="117.1" font-size="15" font-weight="650" fill="#183032" text-anchor="middle">PostgreSQL local</text>
+<path d="M1112 130 L1112 1028" fill="none" stroke="#7f9597" stroke-width="1.3" stroke-dasharray="5 5"/>
+<path d="M145 163 L601 163" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="373.0" y="154" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">POST /compras: código, referencia e importe</text>
+<rect x="29" y="183" width="1191" height="696" rx="0" fill="none" stroke="#93a7a8" stroke-width="1"/>
+<rect x="29" y="183" width="45" height="23" rx="0" fill="#eff5f7" stroke="#93a7a8" stroke-width="1"/>
+<text x="38" y="199" font-size="13" font-weight="700" fill="#183032" text-anchor="start">alt</text>
+<text x="84" y="199" font-size="13" font-weight="600" fill="#415558" text-anchor="start">[Datos del formulario inválidos]</text>
+<path d="M601 228 L145 228" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<text x="373.0" y="219" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">422 · Rechazo antes de acceder a PostgreSQL</text>
+<path d="M29 253 L1220 253" fill="none" stroke="#93a7a8" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="41" y="270" font-size="13" font-weight="650" fill="#415558" text-anchor="start">[Datos del formulario válidos]</text>
+<path d="M601 303 L1112 303" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="294" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">Abrir conexión y consultar cliente por código</text>
+<rect x="62" y="324" width="1133" height="515" rx="0" fill="none" stroke="#93a7a8" stroke-width="1"/>
+<rect x="62" y="324" width="45" height="23" rx="0" fill="#eff5f7" stroke="#93a7a8" stroke-width="1"/>
+<text x="71" y="340" font-size="13" font-weight="700" fill="#183032" text-anchor="start">alt</text>
+<text x="117" y="340" font-size="13" font-weight="600" fill="#415558" text-anchor="start">[Cliente inexistente]</text>
+<path d="M601 374 L1112 374" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="365" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">Salir con error y revertir la transacción</text>
+<path d="M601 409 L145 409" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<text x="373.0" y="400" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">404 · Cliente no encontrado</text>
+<path d="M62 436 L1195 436" fill="none" stroke="#93a7a8" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="74" y="453" font-size="13" font-weight="650" fill="#415558" text-anchor="start">[Cliente existente]</text>
+<path d="M601 483 L1112 483" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="474" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">INSERT en compras; ON CONFLICT (referencia) DO NOTHING</text>
+<rect x="92" y="503" width="1081" height="314" rx="0" fill="none" stroke="#93a7a8" stroke-width="1"/>
+<rect x="92" y="503" width="45" height="23" rx="0" fill="#eff5f7" stroke="#93a7a8" stroke-width="1"/>
+<text x="101" y="519" font-size="13" font-weight="700" fill="#183032" text-anchor="start">alt</text>
+<text x="147" y="519" font-size="13" font-weight="600" fill="#415558" text-anchor="start">[Referencia repetida: no retorna id]</text>
+<path d="M601 550 L1112 550" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="541" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">Salir con error y revertir la transacción</text>
+<path d="M601 585 L145 585" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<text x="373.0" y="576" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">409 · Referencia duplicada</text>
+<path d="M92 610 L1173 610" fill="none" stroke="#93a7a8" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="104" y="627" font-size="13" font-weight="650" fill="#415558" text-anchor="start">[Compra insertada]</text>
+<path d="M601 656 L1112 656" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="647" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">INSERT movimiento asociado; puntos calculados en servidor</text>
+<rect x="113" y="678" width="1039" height="116" rx="0" fill="none" stroke="#93a7a8" stroke-width="1"/>
+<rect x="113" y="678" width="45" height="23" rx="0" fill="#eff5f7" stroke="#93a7a8" stroke-width="1"/>
+<text x="122" y="694" font-size="13" font-weight="700" fill="#183032" text-anchor="start">alt</text>
+<text x="168" y="694" font-size="13" font-weight="600" fill="#415558" text-anchor="start">[Éxito en las dos escrituras y confirmación]</text>
+<path d="M601 724 L1112 724" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="715" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">COMMIT de compra y movimiento juntos</text>
+<path d="M113 742 L1152 742" fill="none" stroke="#93a7a8" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="125" y="759" font-size="13" font-weight="650" fill="#415558" text-anchor="start">[Error de BD antes de confirmar]</text>
+<path d="M601 783 L1112 783" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="774" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">ROLLBACK si había transacción activa</text>
+<text x="155" y="808" font-size="13" font-weight="500" fill="#873b31" text-anchor="start">Error de BD → 500 o 503 (operacional), sin respuesta de éxito.</text>
+<text x="137" y="862" font-size="13" font-weight="650" fill="#125e59" text-anchor="start">Solo con COMMIT exitoso:</text>
+<path d="M601 901 L145 901" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<text x="373.0" y="892" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">303 · Redirigir a GET /?codigo=…&amp;compra=…</text>
+<path d="M145 937 L601 937" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="373.0" y="928" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">GET /?codigo=…&amp;compra=… (o consulta posterior)</text>
+<path d="M601 973 L1112 973" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="856.5" y="964" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">Consultar historial y saldo derivados de datos persistidos</text>
+<path d="M601 1020 L145 1020" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<text x="373.0" y="1011" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">200 · HTML con saldo e historial actualizados</text>
+<rect x="29" y="1046" width="1191" height="35" rx="4" fill="#edf8f4" stroke="none" stroke-width="1"/>
+<text x="43" y="1069" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Un reenvío no crea otra compra ni otro crédito. El error al guardar el movimiento revierte la compra no confirmada.</text>
+</g></svg>

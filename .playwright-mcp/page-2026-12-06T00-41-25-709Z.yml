@@ -1,0 +1,36 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - generic [ref=f1e3]:
+      - heading "Café Rewards" [level=1] [ref=f1e4]
+      - paragraph [ref=f1e5]: Fidelización de cafetería · Demostración con datos ficticios
+  - main [ref=f1e6]:
+    - region "Identificar cliente" [ref=f1e7]:
+      - heading "Identificar cliente" [level=2] [ref=f1e8]
+      - generic [ref=f1e9]:
+        - generic [ref=f1e10]:
+          - generic [ref=f1e11]: Código de demostración
+          - textbox "Código de demostración" [ref=f1e12]: DEMO-002
+        - button "Consultar cliente" [ref=f1e13]
+      - paragraph [ref=f1e14]: Prueba con DEMO-001, DEMO-002 o DEMO-003.
+    - generic [ref=f1e15]:
+      - region "Diego Robledo" [ref=f1e16]:
+        - paragraph [ref=f1e17]: DEMO-002
+        - heading "Diego Robledo" [level=2] [ref=f1e18]
+        - generic [ref=f1e19]:
+          - term [ref=f1e20]: Saldo de puntos
+          - definition [ref=f1e21]: "0"
+      - region "Registrar compra pagada" [ref=f1e22]:
+        - heading "Registrar compra pagada" [level=2] [ref=f1e23]
+        - paragraph [ref=f1e24]: Cada $10 MXN completos suman 1 punto. Aquí no se realiza ningún cobro.
+        - generic [ref=f1e25]:
+          - generic [ref=f1e26]:
+            - generic [ref=f1e27]: Referencia de compra
+            - textbox "Referencia de compra" [ref=f1e28]
+          - generic [ref=f1e29]:
+            - generic [ref=f1e30]: Importe en MXN
+            - textbox "Importe en MXN" [ref=f1e31]
+            - paragraph [ref=f1e32]: "Usa punto para los decimales. Ejemplo: 159.50."
+          - button "Registrar compra" [ref=f1e33]
+    - region "Historial de compras" [ref=f1e34]:
+      - heading "Historial de compras" [level=2] [ref=f1e35]
+      - paragraph [ref=f1e36]: Este cliente aún no tiene compras registradas.

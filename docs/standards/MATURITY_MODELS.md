@@ -1,6 +1,6 @@
 # Modelos de madurez y capacidad de procesos
 
-**Selección provisional:** MoProSoft para orientar la gestión del proyecto por su origen mexicano y su adecuación a organizaciones pequeñas; TMMi como referencia complementaria para planificar y mejorar las pruebas. No se realizará una evaluación formal ni se declararán niveles alcanzados.
+**Selección académica:** MoProSoft orienta la gestión del proyecto por su origen mexicano y su adecuación a organizaciones pequeñas; TMMi complementa las prácticas de pruebas. No hubo evaluación formal ni se declara ningún nivel alcanzado.
 
 La **madurez organizacional** describe el desempeño de un conjunto de prácticas dentro de una unidad evaluada. La **capacidad de proceso** analiza cómo se realiza un proceso o área de práctica en particular. Una escala por áreas no equivale a una calificación organizacional; los niveles de distintos modelos no son intercambiables.
 
@@ -17,10 +17,10 @@ La **madurez organizacional** describe el desempeño de un conjunto de práctica
 | CMMI | Visión transversal de desempeño y prácticas de gestión. | Alta si se cubren varias áreas o se busca una evaluación formal. | Útil como comparación; tomar ideas de gestión de configuración sin adoptar el modelo completo. |
 | SPICE / ISO/IEC 33000 | Permite separar la capacidad de procesos concretos. | Media a alta si se exige un modelo de evaluación y calificación de atributos. | Útil para distinguir la revisión de requisitos de la de pruebas; no se medirán atributos ni asignarán niveles. |
 | MoProSoft | Vocabulario y estructura cercanos a organizaciones pequeñas mexicanas. | Media en su aplicación completa; una réplica documental literal distraería del MVP. | Referencia principal: acta y responsables para dirección, backlog/riesgos/cambios para gestión y trazabilidad/pruebas para operación. |
-| MPS.BR | Progresión por pasos y experiencia con equipos pequeños. | Media; aplicar todas las exigencias del programa añade actividades sin beneficio inmediato para seis semanas. | Referencia comparativa para revisar planificación y gestión de requisitos. No se adopta como segundo marco de gestión. |
-| TMMi | Da foco al riesgo, al entorno de pruebas y a la gestión de defectos. | Media en uso selectivo, alta en evaluación formal; no cubre por sí solo gestión de producto. | Referencia complementaria: plan de calidad, entorno PostgreSQL aislado, casos trazados, resultados y mejora en retrospectiva. |
+| MPS.BR | Progresión por pasos y experiencia con equipos pequeños. | Media; aplicar todas las exigencias del programa sería desproporcionado para esta demo. | Referencia comparativa para revisar planificación y gestión de requisitos. No se adopta como segundo marco de gestión. |
+| TMMi | Da foco al riesgo, al entorno de pruebas y a la gestión de defectos. | Media en uso selectivo, alta en evaluación formal; no cubre por sí solo gestión de producto. | Referencia complementaria: plan de calidad, entorno PostgreSQL aislado, casos trazados y resultados registrados. |
 
-**Cómo se evidenciará el uso.** El [backlog](../management/BACKLOG.md), el [registro de riesgos](../management/RISK_REGISTER.md) y el [plan de calidad](../quality/QUALITY_PLAN.md) indican qué prácticas se aplicarán y dónde guardar sus resultados. La selección seguirá siendo provisional hasta revisión del responsable. Una lista de documentos nunca prueba un nivel.
+**Evidencia disponible.** MoProSoft ofrece un vocabulario para relacionar restricciones y [acta](../project/PROJECT_CHARTER.md) con dirección, [backlog](../management/BACKLOG.md), riesgos y cambios con gestión, y requisitos y pruebas con operación. TMMi es una referencia para el [plan de calidad](../quality/QUALITY_PLAN.md), el aislamiento de la base de pruebas y el [registro de resultados reales](../quality/VALIDATION_REPORT.md). Estas correspondencias no prueban capacidad de proceso ni madurez organizacional.
 
 ## Fuentes y límites de la comparación
 

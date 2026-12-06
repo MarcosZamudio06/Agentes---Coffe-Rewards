@@ -2,7 +2,7 @@
 
 > **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
 
-Las restricciones **ESTABLISHED** proceden del encargo del responsable del proyecto; no son evidencia de validación con el cliente. Los detalles complementarios **PROPOSED** requieren revisión y aprobación, incluidos parámetros de seguridad, diseño físico, mecanismos históricos y variantes de despliegue. No se han implementado decisiones.
+Las restricciones **ESTABLISHED** proceden del encargo inicial; no son evidencia de validación con el cliente. Los detalles **PROPOSED** requieren revisión. Los estados de la tabla pertenecen a Foundation; para distinguir lo construido de lo conceptual, consultar la [arquitectura vigente](ARCHITECTURE.md). Sesiones, QR y CI no forman parte de la demo implementada.
 
 | ID y tema | Contexto | Decisión | Justificación | Alternativas y tradeoffs | Consecuencias | Estado |
 |---|---|---|---|---|---|---|

@@ -1,14 +1,16 @@
-# SRS inicial — Café Rewards
+# SRS — Café Rewards
 
 > **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
 
-**Estado:** borrador de Foundation, elaborado sin levantamiento ni aprobación. Esta especificación integra las fuentes canónicas y establece qué falta para basar el diseño en necesidades confirmadas.
+**Estado:** especificación integrada para revisión académica. La línea base de Foundation es conceptual y se elaboró sin levantamiento de campo ni aprobación del cliente. La ejecución del MVP está documentada en el [informe de validación](../quality/VALIDATION_REPORT.md); no valida la especificación completa de Foundation.
 
 ## Propósito, contexto e interfaces
 
-El sistema organiza la fidelización en una sucursal; el [MVP](../project/MVP_SCOPE.md) define actores, módulos, exclusiones y aceptación. Fuente de origen: solicitud inicial incluida en CAFE-REWARDS-FOUNDATION-001 y sus restricciones. Las operaciones actuales de la cafetería no se conocen.
+El [MVP vigente](../project/MVP_SCOPE.md) demuestra la fidelización en una sola sucursal usando datos ficticios. La fuente de origen es la solicitud inicial incluida en CAFE-REWARDS-FOUNDATION-001 y sus restricciones, no una descripción observada de la cafetería.
 
-El sistema se usará desde navegador, con formularios y cámara cuando esté autorizada; existe una alternativa de identificación pendiente de definir. El pago ocurre fuera del sistema; no se asume integración con servicios de cobro. Operaciones, flujos y datos detallados quedan para análisis y diseño. El [acta](../project/PROJECT_CHARTER.md) contiene los supuestos de contexto.
+**MVP implementado:** una persona en el papel de empleado opera desde un navegador local, identifica a un cliente ficticio por código, registra una referencia e importe de una compra ya pagada, y consulta el saldo y el historial persistidos. La acreditación se calcula en el servidor y se confirma junto con la compra. No hay sesión, cámara, cobro ni servicio de pagos.
+
+**Diseño conceptual:** Foundation considera cuentas y roles, QR y una alternativa de identificación autorizada aún por definir para ese contexto. Los demás escenarios documentados no son compromisos de implementación. El [acta](../project/PROJECT_CHARTER.md) conserva los supuestos, y las [fichas de casos de uso](use-cases/README.md) separan la propuesta del tramo ejecutado.
 
 ## Especificación por referencia
 
@@ -17,8 +19,8 @@ El sistema se usará desde navegador, con formularios y cámara cuando esté aut
 | Comportamiento y criterios | [Requisitos funcionales](FUNCTIONAL_REQUIREMENTS.md) |
 | Calidad y verificación | [Requisitos no funcionales](NON_FUNCTIONAL_REQUIREMENTS.md) |
 | Políticas del programa | [Reglas de negocio](BUSINESS_RULES.md) |
-| Escenarios iniciales | [Casos de uso](use-cases/README.md) |
-| Cobertura y evidencia esperada | [Matriz de trazabilidad](TRACEABILITY_MATRIX.md) |
+| Escenarios conceptuales y tramo de demo | [Casos de uso](use-cases/README.md) |
+| Cobertura propuesta y evidencia obtenida | [Matriz de trazabilidad](TRACEABILITY_MATRIX.md) |
 | Restricciones técnicas | [Arquitectura](../architecture/ARCHITECTURE.md), [AGENTS.md](../../AGENTS.md) |
 
 ## Pendiente de confirmación
@@ -28,4 +30,4 @@ El sistema se usará desde navegador, con formularios y cámara cuando esté aut
 - Recompensas iniciales, disponibilidad, tasa y estadísticas útiles.
 - Criterios cuantitativos de calidad, entornos y participantes de evaluación.
 
-**Dependencias:** realizar [ENT-001](elicitation/INTERVIEW.md) y [ENC-001](elicitation/SURVEY.md), analizar resultados y tratarlos como evidencia con procedencia y límites. **Criterio de finalización:** documentar resultados reales, resolver contradicciones, revisar requisitos individualmente, rastrear fuentes y pruebas, y registrar aprobación o disenso del responsable correspondiente. No avanzar automáticamente tras elaborar la SRS.
+**Pendiente de intervención humana:** aplicar [ENT-001](elicitation/INTERVIEW.md) y [ENC-001](elicitation/SURVEY.md), si se autorizan, y registrar los hallazgos reales con procedencia y límites. La aprobación de requisitos requiere resolver contradicciones, revisar criterios y evidencia y registrar la decisión de la contraparte competente. Ninguna de estas actividades está acreditada por la demostración técnica.

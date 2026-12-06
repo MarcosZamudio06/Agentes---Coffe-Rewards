@@ -1,0 +1,42 @@
+- generic [active] [ref=f2e1]:
+  - banner [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - heading "Café Rewards" [level=1] [ref=f2e4]
+      - paragraph [ref=f2e5]: Fidelización de cafetería · Demostración con datos ficticios
+  - main [ref=f2e6]:
+    - region "Identificar cliente" [ref=f2e7]:
+      - heading "Identificar cliente" [level=2] [ref=f2e8]
+      - generic [ref=f2e9]:
+        - generic [ref=f2e10]:
+          - generic [ref=f2e11]: Código de demostración
+          - textbox "Código de demostración" [ref=f2e12]: DEMO-002
+        - button "Consultar cliente" [ref=f2e13]
+      - paragraph [ref=f2e14]: Prueba con DEMO-001, DEMO-002 o DEMO-003.
+    - status [ref=f2e15]: Compra registrada. Los puntos se acreditaron al cliente.
+    - generic [ref=f2e16]:
+      - region "Diego Robledo" [ref=f2e17]:
+        - paragraph [ref=f2e18]: DEMO-002
+        - heading "Diego Robledo" [level=2] [ref=f2e19]
+        - generic [ref=f2e20]:
+          - term [ref=f2e21]: Saldo de puntos
+          - definition [ref=f2e22]: "15"
+      - region "Registrar compra pagada" [ref=f2e23]:
+        - heading "Registrar compra pagada" [level=2] [ref=f2e24]
+        - paragraph [ref=f2e25]: Cada $10 MXN completos suman 1 punto. Aquí no se realiza ningún cobro.
+        - generic [ref=f2e26]:
+          - generic [ref=f2e27]:
+            - generic [ref=f2e28]: Referencia de compra
+            - textbox "Referencia de compra" [ref=f2e29]
+          - generic [ref=f2e30]:
+            - generic [ref=f2e31]: Importe en MXN
+            - textbox "Importe en MXN" [ref=f2e32]
+            - paragraph [ref=f2e33]: "Usa punto para los decimales. Ejemplo: 159.50."
+          - button "Registrar compra" [ref=f2e34]
+    - region "Historial de compras" [ref=f2e35]:
+      - heading "Historial de compras" [level=2] [ref=f2e36]
+      - list [ref=f2e37]:
+        - listitem [ref=f2e38]:
+          - generic [ref=f2e39]:
+            - paragraph [ref=f2e40]: ENSAYO-T006-20261205-R1
+            - time [ref=f2e41]: 05/12/2026
+          - paragraph [ref=f2e42]: $159.00 MXN · 15 puntos

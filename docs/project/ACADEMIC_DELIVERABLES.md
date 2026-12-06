@@ -1,31 +1,31 @@
-# Control de entregables de la rúbrica
+# Inventario provisional de la entrega académica
 
-Inventario de Foundation, no rúbrica oficial ni dictamen de aceptación. Contrastar las cantidades y entregables candidatos con la rúbrica del docente antes de tratarlos como obligaciones. La cantidad existente mide elementos materialmente documentados al nivel indicado: una plantilla no se cuenta como un entregable completo. **Responsable de cada fila: pendiente de asignación.** No hay aprobación del cliente ni dictamen docente.
+No se localizó la **rúbrica oficial** en los archivos del proyecto ni en los adjuntos disponibles para TASK-007. Las cantidades son referencias de Foundation o del encargo de cierre, no requisitos confirmados por el docente. El arquitecto aceptó el resultado funcional del MVP; no hay dictamen académico ni aprobación de la cafetería.
 
-| Entregable | Cantidad requerida | Cantidad existente | Estado real | Ruta documental | Responsable | Dependencias | Criterios de aceptación | Evidencia disponible |
-|---|---:|---:|---|---|---|---|---|---|
-| Documento final | 1 | 0 | Propuesto | [Esquema](../academic/FINAL_REPORT_OUTLINE.md) | Pendiente | Evidencias de todas las fases | Documento integrado revisado contra la rúbrica. | Esquema; no informe final académico. |
-| Entrevista | 1 | 0 | Propuesto | [Entrevista](../requirements/elicitation/INTERVIEW.md) | Pendiente | Acceso y consentimiento | Aplicar guion y registrar hallazgos y evidencia depurada. | Guion ENT-001; no entrevista realizada. |
-| Encuesta | 1 | 0 | Propuesto | [Encuesta](../requirements/elicitation/SURVEY.md) | Pendiente | Instrumento, acceso a usuarios y consentimiento | Registrar aplicación, muestra, resultados reales y limitaciones. | Instrumento ENC-001; sin respuestas. |
-| BPMN | 1 | 0 | Propuesto | [BPMN](../modeling/bpmn/README.md) | Pendiente | Procesos contrastados | Diagrama legible con roles, eventos y excepciones revisados. | Identificación BPMN-001; sin diagrama. |
-| Diagrama de procesos | 1 | 0 | Propuesto | [Procesos](../modeling/processes/README.md) | Pendiente | ENT-001 y alcance revisado | Entregar un artefacto que distinga AS-IS observado y TO-BE propuesto. | Plan AS-IS/TO-BE; sin diagrama. |
-| Requisitos funcionales | 15 | 15 | Elaborado; pendientes de validación | [Requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) | Pendiente | Elicitación y revisión de alcance | 15 IDs estables y criterios verificables trazados. | RF-001–RF-015 en borrador. |
-| Requisitos no funcionales | 10 | 10 | Elaborado; pendientes de validación | [Requisitos no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | Pendiente | Entorno, objetivos y métodos acordados | 10 objetivos con evaluación y evidencia verificable. | RNF-001–RNF-010 en borrador. |
-| Reglas de negocio | 5 | 5 | Elaborado; pendientes de aprobación | [Reglas](../requirements/BUSINESS_RULES.md) | Pendiente | Confirmación con la cafetería | Cinco reglas coherentes con requisitos y pruebas. | RN-001–RN-005 como propuestas. |
-| Casos de uso | 8 | 8 | Propuesto; 8 identificados, 0 fichas completas | [Casos de uso](../requirements/use-cases/README.md) | Pendiente | Requisitos y procesos contrastados | Ocho fichas con flujos, excepciones, actores y trazabilidad. | CU-001–CU-008 con propósito y límite inicial. |
-| Actores | 3 mínimo | 3 | Elaborado; pendientes de validación | [Contexto de los actores](MVP_SCOPE.md#actores) | Pendiente | Validar roles y separación de permisos | Tres roles diferenciados, con responsabilidades y casos enlazados. | CUSTOMER, EMPLOYEE y ADMIN definidos. |
-| Modelo de dominio | 1 | 0 | Propuesto | [Modelado](../modeling/README.md) | Pendiente | Vocabulario y reglas validados | Modelo conceptual revisado con conceptos y relaciones. | Catálogo conceptual, sin modelo. |
-| Diagrama de clases | 1 | 0 | Propuesto | [UML](../modeling/uml/README.md) | Pendiente | Casos y modelo de dominio | Diagrama UML con responsabilidades, relaciones y cardinalidades justificadas. | Plan de diagrama; no diagramado. |
-| Clases UML | 8 mínimo | 10 | Propuesto; 10 conceptos, 0 clases diagramadas | [Catálogo conceptual](../modeling/README.md#clases-conceptuales-propuestas) | Pendiente | Modelo y diagrama de clases | Al menos ocho clases representadas y coherentes con el dominio. | Diez nombres con propósito; no equivalen a clases modeladas. |
-| Normas ISO analizadas | 3 | 3 | Elaborado; pendiente de revisión académica | [Normas ISO](../standards/ISO_STANDARDS.md) | Pendiente | Referencias oficiales y límites de acceso | Analizar tres ediciones y su aplicación proporcionada, sin declarar certificación ni conformidad integral. | Análisis documental y referencias; sin evidencia de cumplimiento integral. |
-| Modelos de madurez comparados | 5 | 5 | Elaborado; pendiente de revisión académica | [Modelos](../standards/MATURITY_MODELS.md) | Pendiente | Referencias y criterios de comparación | Cinco modelos comparados y selección provisional justificada. | Análisis comparativo; sin evaluación formal ni nivel alcanzado. |
+| Entregable | Cantidad provisional | Cantidad elaborada | Estado real | Evidencia | Pendiente |
+|---|---:|---|---|---|---|
+| Informe final | 1 | 1 | Elaborado; listo para revisión | [Informe integrado](../academic/FINAL_REPORT.md) | Completar portada y contrastar con rúbrica. |
+| Guía de exposición | 1 | 1 | Elaborada; recorrido técnico ya ensayado | [Guía](../academic/PRESENTATION_GUIDE.md) | Presentación y dictamen del evaluador. |
+| Entrevista | 1 aplicación | 1 guion / 0 aplicaciones | Instrumento elaborado; no aplicado | [ENT-001](../requirements/elicitation/INTERVIEW.md) | Autorizar, recabar consentimiento, aplicar y documentar hallazgos reales. |
+| Encuesta | 1 aplicación | 1 cuestionario / 0 aplicaciones | Instrumento elaborado; no pilotado ni aplicado | [ENC-001](../requirements/elicitation/SURVEY.md) | Definir muestra y canal, hacer piloto y aplicar con autorización; analizar resultados reales. |
+| Requisitos funcionales | 15 | 15 | Elaborados; solo tramos RF-006–RF-009 implementados y verificados | [RF](../requirements/FUNCTIONAL_REQUIREMENTS.md), [matriz](../requirements/TRACEABILITY_MATRIX.md) | Confirmación con contraparte; otras funciones fuera del MVP. |
+| Requisitos no funcionales | 10 | 10 | Elaborados y clasificados; evidencia local parcial, sin evaluación integral | [RNF](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md) | Criterios y evaluaciones formales solo si se autorizan. |
+| Reglas de negocio | 5 | 5 | Elaboradas; aplicación limitada de RN-001, RN-002 y RN-004 | [RN](../requirements/BUSINESS_RULES.md) | Validar tasa, elegibilidad y políticas con la cafetería; sin aprobación registrada. |
+| Fichas de casos de uso | 8 | 8 | Elaboradas; CU-003 y CU-004 parcialmente implementados y verificados | [CU-001–CU-008](../requirements/use-cases/README.md) | Revisión de escenarios conceptuales y del alcance por la contraparte. |
+| Actores | 3 como mínimo | 3 conceptuales | Modelados, no implementados como roles | [Casos y actores](../modeling/uml/README.md) | Contrastar con rúbrica y levantamiento. |
+| Diagrama de procesos | 1 | 1 | Elaborado; AS-IS hipotético y TO-BE de demo separados | [Procesos](../modeling/processes/README.md) | Validar proceso actual mediante ENT-001. |
+| BPMN | 1 | 1 | Elaborado para el flujo local; no acredita proceso observado | [BPMN-001](../modeling/bpmn/README.md) | Revisión académica de la notación y alcance. |
+| Diagrama de casos de uso | 1 | 1 | Elaborado; distingue propuesta y tramos MVP | [UML](../modeling/uml/README.md) | Revisión académica. |
+| Modelo de dominio | 1 | 1 | Elaborado como modelo conceptual | [Modelo de dominio](../modeling/dominio.svg) | Contrastar conceptos y relaciones con la contraparte. |
+| Diagrama de clases UML | 1 | 1 | Elaborado como diseño conceptual | [Clases UML](../modeling/uml/clases.svg) | Revisión académica. |
+| Clases UML | 8 como mínimo | 10 conceptuales | Modeladas; no son clases Python ni tablas | [Catálogo y diagrama](../modeling/README.md) | Confirmar cantidad oficial con el docente. |
+| Diagrama entidad-relación | 1 | 1 | Elaborado a partir del DDL implementado | [ER físico](../modeling/entidad-relacion.svg), [DDL](../../sql/esquema.sql) | Revisión académica de la representación. |
+| Diagrama de arquitectura | 1 | 1 | Elaborado sobre el MVP implementado | [Arquitectura](../architecture/ARCHITECTURE.md) | Revisión académica. |
+| Diagrama de secuencia | 1 | 1 | Elaborado sobre el flujo implementado | [Secuencia de compra](../modeling/secuencia-compra.svg) | Revisión académica. |
+| Normas ISO de referencia | 3 | 3 | Prácticas vinculadas a evidencia; sin certificación | [Correspondencias ISO](../standards/ISO_STANDARDS.md) | Dictamen académico, no evaluación normativa integral. |
+| Modelos de madurez comparados | 5 | 5 | Comparados; MoProSoft principal y TMMi complementario | [Comparación](../standards/MATURITY_MODELS.md) | Revisión académica; sin nivel formal asignado. |
+| Validación y capturas | 1 informe; 3 capturas disponibles | 1 informe / 3 capturas reales | MVP verificado; resultado funcional aceptado por el arquitecto | [TASK-006](../quality/VALIDATION_REPORT.md) | Revisión de suficiencia académica; no se repiten pruebas ni compras para el expediente. |
 
-## Estados de maduración
+**Elaborado**: el artefacto existe y está listo para leerse. **Implementado**: el comportamiento está en el código o esquema vigente. **Verificado**: se dispone de evidencia ejecutada y acotada. **Aprobado**: hay decisión explícita de quien tiene autoridad para ese alcance. La aceptación funcional no sustituye una aprobación del cliente ni del docente.
 
-- **Propuesto:** existe solo una idea, guion, identificación o plan; no se acredita un entregable completo.
-- **Elaborado:** existe artefacto con contenido correspondiente, todavía sin dictamen de revisión formal.
-- **Revisado:** una persona asignada contrastó el artefacto con sus criterios y registró observaciones.
-- **Validado:** la contraparte competente comprobó pertinencia/corrección con evidencia.
-- **Aprobado:** el responsable competente dejó decisión explícita y trazable.
-
-Registrar cualquier transición con fecha, responsable, versión y evidencia real. Estos estados no sustituyen los estados de ejecución o validación de [AGENTS.md](../../AGENTS.md).
+**Trámite humano:** aportar la rúbrica oficial, completar campos institucionales, aplicar ENT-001 y ENC-001 si corresponde con consentimiento, y registrar revisión y dictamen. No se asignan responsables individuales sin confirmación.

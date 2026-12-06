@@ -1,0 +1,14 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Café Rewards" [level=1] [ref=e4]
+      - paragraph [ref=e5]: Fidelización de cafetería · Demostración con datos ficticios
+  - main [ref=e6]:
+    - region "Identificar cliente" [ref=e7]:
+      - heading "Identificar cliente" [level=2] [ref=e8]
+      - generic [ref=e9]:
+        - generic [ref=e10]:
+          - generic [ref=e11]: Código de demostración
+          - textbox "Código de demostración" [ref=e12]
+        - button "Consultar cliente" [ref=e13]
+      - paragraph [ref=e14]: Prueba con DEMO-001, DEMO-002 o DEMO-003.

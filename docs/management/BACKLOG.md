@@ -3,9 +3,10 @@
 | ID | Resultado | Estado |
 |---|---|---|
 | TASK-001 | Documentación inicial y ajuste a la demostración académica. | IN_REVIEW |
-| TASK-005 | [Arranque local y primera prueba](../project/INICIO_CODEX.md). Primera tarea de programación. | NOT_STARTED |
-| HU-002 | Selección manual de cliente ficticio, compra pagada, puntos, saldo e historial. Al comenzar, definir y aplicar el SQL mínimo de TASK-004. El canje del planteamiento original queda condicionado. | NOT_STARTED |
-| TASK-006 | Validación breve de puntos y persistencia; ensayo del recorrido. | NOT_STARTED |
-| TASK-007 | Demo e informe con evidencia y límites comprobados. | NOT_STARTED |
+| TASK-005 | [Arranque local y primera prueba](../project/INICIO_CODEX.md), aceptados por el arquitecto. | COMPLETED |
+| TASK-004 | Tres tablas y tres clientes ficticios aplicados en PostgreSQL 17 local. Integraciones verificadas en la base de pruebas aislada. | COMPLETED |
+| HU-002 | Selección de cliente, compra pagada, puntos, saldo e historial verificados por HTTP y PostgreSQL: 18 pruebas aprobadas, incluido duplicado y reversión transaccional. | COMPLETED |
+| TASK-006 | 18 pruebas aprobadas, recorrido manual verificado y guion preparado. [Informe y capturas](../quality/VALIDATION_REPORT.md). | COMPLETED |
+| TASK-007 | El arquitecto aceptó el MVP, la [validación funcional de TASK-006](../quality/VALIDATION_REPORT.md) (18/18) y la [integración académica](../academic/FINAL_REPORT.md). Desarrollo cerrado, sin bloqueos funcionales. Solo quedan pendientes académicos externos. | IN_REVIEW |
 
-TASK-002 y TASK-003 quedan condicionadas a la rúbrica (entrevista, encuesta, diagramas); HU-001 y HU-003, fuera de la primera entrega (portal del cliente y administración). No renumerar sus IDs ni afirmar que se completaron. El detalle original se conserva en las fuentes históricas listadas en el [índice](../README.md).
+**Pendientes externos:** obtener la rúbrica oficial, completar la portada institucional, aplicar ENT-001 y ENC-001 con autorización y consentimiento, obtener la aprobación docente y validar los requisitos y reglas con la cafetería. Los instrumentos de TASK-002 están preparados pero no aplicados. Los diagramas de TASK-003 no acreditan observación del AS-IS. HU-001 y HU-003 quedan fuera de la primera entrega. El detalle histórico se conserva en el [índice](../README.md).

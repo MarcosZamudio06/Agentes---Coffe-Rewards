@@ -1,0 +1,159 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Def_BPMN001" targetNamespace="urn:cafe-rewards:bpmn">
+  <bpmn:collaboration id="Colaboracion">
+    <bpmn:participant id="Participante" name="Café Rewards · demostración" processRef="Proceso" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso" name="Registrar compra y acreditar puntos" isExecutable="false">
+    <bpmn:laneSet id="Carriles">
+      <bpmn:lane id="Operador" name="Operación (expositor)">
+        <bpmn:flowNodeRef>Inicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Enviar</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Aplicacion" name="Aplicación local">
+        <bpmn:flowNodeRef>Validar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SonValidos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Registrar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SeConfirma</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirmar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Aceptar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Informar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Rechazar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Inicio" name="Compra ya pagada">
+      <bpmn:outgoing>Flujo1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Enviar" name="Consultar código y enviar compra">
+      <bpmn:incoming>Flujo1</bpmn:incoming>
+      <bpmn:outgoing>Flujo2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Validar" name="Validar datos y cliente">
+      <bpmn:incoming>Flujo2</bpmn:incoming>
+      <bpmn:outgoing>Flujo3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SonValidos" name="¿Datos y cliente válidos?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flujo3</bpmn:incoming>
+      <bpmn:outgoing>Flujo4</bpmn:outgoing>
+      <bpmn:outgoing>Flujo5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Registrar" name="Registrar compra y puntos en una transacción">
+      <bpmn:incoming>Flujo4</bpmn:incoming>
+      <bpmn:outgoing>Flujo6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SeConfirma" name="¿Se confirmó la transacción?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flujo6</bpmn:incoming>
+      <bpmn:outgoing>Flujo7</bpmn:outgoing>
+      <bpmn:outgoing>Flujo8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Confirmar" name="Presentar confirmación, saldo e historial">
+      <bpmn:incoming>Flujo7</bpmn:incoming>
+      <bpmn:outgoing>Flujo9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Aceptar" name="Compra registrada">
+      <bpmn:incoming>Flujo9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Informar" name="Informar rechazo o fallo">
+      <bpmn:incoming>Flujo5</bpmn:incoming>
+      <bpmn:incoming>Flujo8</bpmn:incoming>
+      <bpmn:outgoing>Flujo10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Rechazar" name="Sin nueva compra ni puntos">
+      <bpmn:incoming>Flujo10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flujo1" sourceRef="Inicio" targetRef="Enviar" />
+    <bpmn:sequenceFlow id="Flujo2" sourceRef="Enviar" targetRef="Validar" />
+    <bpmn:sequenceFlow id="Flujo3" sourceRef="Validar" targetRef="SonValidos" />
+    <bpmn:sequenceFlow id="Flujo4" sourceRef="SonValidos" targetRef="Registrar" name="Sí" />
+    <bpmn:sequenceFlow id="Flujo5" sourceRef="SonValidos" targetRef="Informar" name="No" />
+    <bpmn:sequenceFlow id="Flujo6" sourceRef="Registrar" targetRef="SeConfirma" />
+    <bpmn:sequenceFlow id="Flujo7" sourceRef="SeConfirma" targetRef="Confirmar" name="Sí" />
+    <bpmn:sequenceFlow id="Flujo8" sourceRef="SeConfirma" targetRef="Informar" name="No" />
+    <bpmn:sequenceFlow id="Flujo9" sourceRef="Confirmar" targetRef="Aceptar" />
+    <bpmn:sequenceFlow id="Flujo10" sourceRef="Informar" targetRef="Rechazar" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagrama">
+    <bpmndi:BPMNPlane id="Plano" bpmnElement="Colaboracion">
+      <bpmndi:BPMNShape id="Participante_di" bpmnElement="Participante" isHorizontal="true">
+        <dc:Bounds x="24" y="80" width="1235" height="382" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Operador_di" bpmnElement="Operador" isHorizontal="true">
+        <dc:Bounds x="53" y="80" width="1206" height="120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Aplicacion_di" bpmnElement="Aplicacion" isHorizontal="true">
+        <dc:Bounds x="53" y="200" width="1206" height="262" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inicio_di" bpmnElement="Inicio">
+        <dc:Bounds x="174" y="126" width="28" height="28" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Enviar_di" bpmnElement="Enviar">
+        <dc:Bounds x="246" y="105" width="209" height="67" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validar_di" bpmnElement="Validar">
+        <dc:Bounds x="305" y="237" width="164" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SonValidos_di" bpmnElement="SonValidos" isMarkerVisible="true">
+        <dc:Bounds x="515" y="252" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Registrar_di" bpmnElement="Registrar">
+        <dc:Bounds x="602" y="237" width="211" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SeConfirma_di" bpmnElement="SeConfirma" isMarkerVisible="true">
+        <dc:Bounds x="854" y="252" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmar_di" bpmnElement="Confirmar">
+        <dc:Bounds x="932" y="237" width="201" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Aceptar_di" bpmnElement="Aceptar">
+        <dc:Bounds x="1181" y="258" width="28" height="28" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Informar_di" bpmnElement="Informar">
+        <dc:Bounds x="932" y="367" width="201" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rechazar_di" bpmnElement="Rechazar">
+        <dc:Bounds x="1181" y="386" width="28" height="28" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flujo1_di" bpmnElement="Flujo1">
+        <di:waypoint x="202" y="140" />
+        <di:waypoint x="246" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo2_di" bpmnElement="Flujo2">
+        <di:waypoint x="350" y="172" />
+        <di:waypoint x="350" y="237" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo3_di" bpmnElement="Flujo3">
+        <di:waypoint x="469" y="272" />
+        <di:waypoint x="515" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo4_di" bpmnElement="Flujo4">
+        <di:waypoint x="555" y="272" />
+        <di:waypoint x="602" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo5_di" bpmnElement="Flujo5">
+        <di:waypoint x="535" y="292" />
+        <di:waypoint x="535" y="423" />
+        <di:waypoint x="932" y="423" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo6_di" bpmnElement="Flujo6">
+        <di:waypoint x="813" y="272" />
+        <di:waypoint x="854" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo7_di" bpmnElement="Flujo7">
+        <di:waypoint x="894" y="272" />
+        <di:waypoint x="932" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo8_di" bpmnElement="Flujo8">
+        <di:waypoint x="874" y="292" />
+        <di:waypoint x="874" y="395" />
+        <di:waypoint x="932" y="395" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo9_di" bpmnElement="Flujo9">
+        <di:waypoint x="1133" y="272" />
+        <di:waypoint x="1181" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo10_di" bpmnElement="Flujo10">
+        <di:waypoint x="1133" y="400" />
+        <di:waypoint x="1181" y="400" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="444" viewBox="0 0 1170 444" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Procesos de fidelización</title><desc id="descripcion">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<rect x="0" y="0" width="1170" height="444" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Procesos de fidelización</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</text>
+<rect x="24" y="80" width="1122" height="145" rx="12" fill="#fff4e7" stroke="#b48a6b" stroke-width="1"/>
+<text x="42" y="107" font-size="19" font-weight="700" fill="#765035" text-anchor="start">AS-IS · hipótesis sin trabajo de campo</text>
+<text x="42" y="131" font-size="15" font-weight="400" fill="#765035" text-anchor="start">Posible recorrido; no acredita prácticas, herramientas ni problemas observados del comercio.</text>
+<rect x="42" y="152" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="162.0" y="172.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Compra pagada</text>
+<text x="162.0" y="191.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">fuera del sistema</text>
+<rect x="317" y="152" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="437.0" y="172.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Identificación y referencia</text>
+<text x="437.0" y="191.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">por confirmar</text>
+<rect x="592" y="152" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="712.0" y="172.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Tratamiento de visitas</text>
+<text x="712.0" y="191.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">o fidelización: desconocido</text>
+<rect x="866" y="152" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="986.0" y="172.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Contrastar con ENT-001</text>
+<text x="986.0" y="191.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">e instrumentos sin aplicar</text>
+<path d="M282 177 L310 177" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<path d="M557 177 L585 177" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<path d="M832 177 L859 177" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
+<rect x="24" y="244" width="1122" height="176" rx="12" fill="#edf8f4" stroke="#7ba29c" stroke-width="1"/>
+<text x="42" y="271" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">TO-BE · objetivo de la demo local implementada</text>
+<text x="42" y="295" font-size="15" font-weight="400" fill="#125e59" text-anchor="start">Entrada: compra ya pagada y código de cliente ficticio. Salida: compra, puntos e historial persistidos.</text>
+<rect x="42" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="162.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Consultar código de cliente</text>
+<text x="162.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">en el navegador</text>
+<rect x="317" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="437.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Enviar referencia</text>
+<text x="437.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">e importe elegible</text>
+<rect x="592" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="712.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Guardar compra y puntos</text>
+<text x="712.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">en una transacción</text>
+<rect x="866" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
+<text x="986.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Consultar saldo e historial</text>
+<text x="986.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">y demostrar la recarga</text>
+<path d="M282 336 L310 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<path d="M557 336 L585 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<path d="M832 336 L859 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
+<text x="42" y="395" font-size="15" font-weight="500" fill="#183032" text-anchor="start">Excepciones: cliente inexistente, importe inválido o referencia duplicada → rechazo sin nueva compra ni acreditación.</text>
+</g></svg>

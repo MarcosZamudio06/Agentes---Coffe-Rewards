@@ -1,5 +1,7 @@
 # Informe de Foundation — Café Rewards
 
+> **Corte histórico de FASE 00.** El bloqueo de Git, el alcance conceptual en ese momento y las pruebas no ejecutadas describen exclusivamente aquella fase. El estado vigente figura en el [backlog](../management/BACKLOG.md), el [alcance aprobado](MVP_SCOPE.md) y el [informe final](../academic/FINAL_REPORT.md).
+
 | Campo | Resultado |
 |---|---|
 | TASK-ID | CAFE-REWARDS-FOUNDATION-001 |

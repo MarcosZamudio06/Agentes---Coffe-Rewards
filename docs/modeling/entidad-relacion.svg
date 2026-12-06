@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="489" viewBox="0 0 1350 489" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Entidad–relación · esquema físico PostgreSQL</title><desc id="descripcion">Fuente: sql/esquema.sql. PK = clave primaria; FK = clave foránea; UQ = unicidad; NN = NOT NULL.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<rect x="0" y="0" width="1350" height="489" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Entidad–relación · esquema físico PostgreSQL</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Fuente: sql/esquema.sql. PK = clave primaria; FK = clave foránea; UQ = unicidad; NN = NOT NULL.</text>
+<rect x="24" y="132" width="345" height="199" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
+<rect x="24" y="132" width="345" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
+<text x="37" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">clientes</text>
+<rect x="25" y="176" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="35" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
+<text x="35" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">codigo  VARCHAR(40) · NN · UQ</text>
+<rect x="25" y="238" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="35" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(codigo) &lt;&gt; &#x27;&#x27;)</text>
+<text x="35" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">nombre  VARCHAR(120) · NN</text>
+<rect x="25" y="300" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="35" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(nombre) &lt;&gt; &#x27;&#x27;)</text>
+<rect x="434" y="132" width="487" height="261" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
+<rect x="434" y="132" width="487" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
+<text x="447" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">compras</text>
+<rect x="435" y="176" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="445" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
+<text x="445" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">cliente_id  INTEGER · NN · FK → clientes(id)</text>
+<rect x="435" y="238" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="445" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">referencia  VARCHAR(100) · NN · UQ</text>
+<text x="445" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(referencia) &lt;&gt; &#x27;&#x27;)</text>
+<rect x="435" y="300" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="445" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">importe  NUMERIC(12, 2) · NN</text>
+<text x="445" y="350" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (importe &gt; 0 AND importe &lt;&gt; &#x27;NaN&#x27;::NUMERIC)</text>
+<rect x="435" y="362" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="445" y="381" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">fecha  TIMESTAMPTZ · NN · DEFAULT CURRENT_TIMESTAMP</text>
+<rect x="986" y="132" width="340" height="199" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
+<rect x="986" y="132" width="340" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
+<text x="999" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">movimientos_puntos</text>
+<rect x="987" y="176" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="997" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
+<text x="997" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">compra_id  INTEGER · NN · UQ</text>
+<rect x="987" y="238" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="997" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  FK → compras(id)</text>
+<text x="997" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">puntos  INTEGER · NN</text>
+<rect x="987" y="300" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
+<text x="997" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (puntos &gt;= 0)</text>
+<path d="M333 132 L333 106 L470 106 L470 132" fill="none" stroke="#526b6e" stroke-width="1.8"/>
+<path d="M885 132 L885 106 L1022 106 L1022 132" fill="none" stroke="#526b6e" stroke-width="1.8"/>
+<text x="340" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">1</text>
+<text x="444" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">0..N</text>
+<text x="892" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">1</text>
+<text x="994" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">0..1</text>
+<rect x="24" y="412" width="1302" height="52" rx="5" fill="#eff5f7" stroke="none" stroke-width="1"/>
+<text x="38" y="433" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Cardinalidad física: cada movimiento pertenece a una sola compra; la restricción UNIQUE impide un segundo movimiento.</text>
+<text x="38" y="453" font-size="14" font-weight="400" fill="#183032" text-anchor="start">La aplicación inserta exactamente un movimiento por compra aceptada (incluso cero puntos). El saldo no se almacena: se deriva al consultar.</text>
+</g></svg>

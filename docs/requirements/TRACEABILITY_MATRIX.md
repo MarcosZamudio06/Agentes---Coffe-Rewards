@@ -1,8 +1,21 @@
-# Matriz de trazabilidad inicial
+# Matriz de trazabilidad
 
-> **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
+Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md). Esta sección registra lo verificado en TASK-006; las tablas de Foundation que siguen se conservan como referencia histórica.
 
-El origen común es CAFE-REWARDS-FOUNDATION-001. Los módulos M01–M08 están en el [MVP](../project/MVP_SCOPE.md); los casos CU son solo identificaciones en [casos de uso](use-cases/README.md); los CP están definidos en el [plan de calidad](../quality/QUALITY_FOUNDATION.md). Los enlaces son asignaciones propuestas de cobertura, no resultados ni aprobación. **Todas las pruebas enlazadas están NOT_EXECUTED.**
+## Tramos del MVP verificados
+
+| RF | Tramo implementado | Evidencia de TASK-006 | Estado |
+|---|---|---|---|
+| RF-006 | Registro de compra ya pagada para cliente identificado; rechazo de duplicado, importe inválido y cliente inexistente. | [Recorrido manual](../quality/VALIDATION_REPORT.md#recorrido-manual-e-inspección-visual): 303 para el registro, 409 para el duplicado, 422 para el importe inválido y 404 para el cliente inexistente. Pytest comprobó además el rechazo del POST directo para el cliente inexistente. | PASS |
+| RF-007 | Cálculo en el servidor con tasa fija de 10 MXN por punto completo; registro de compra y acreditación en una transacción. | [Suite existente](../quality/VALIDATION_REPORT.md#suite-existente): 159 MXN → 15 puntos, 9 MXN → 0 puntos y reversión al fallar la acreditación. | PASS |
+| RF-008 | Consulta del saldo de un cliente ficticio identificado por código. | [Recorrido manual](../quality/VALIDATION_REPORT.md#recorrido-manual-e-inspección-visual): saldo de 0 a 15, sin aumento tras el duplicado. | PASS |
+| RF-009 | Historial de compras con fecha, referencia, importe y puntos acreditados. | [Recorrido manual y evidencia](../quality/VALIDATION_REPORT.md): historial conservado al volver a consultar y confirmado en PostgreSQL. | PASS |
+
+Estos resultados no validan los requisitos completos de Foundation. La identificación manual no valida RF-005 (QR), y no se declara cobertura de autenticación, cobros, canjes, anulaciones, configuración de tasas ni requisitos no funcionales de producción.
+
+## Referencia histórica de Foundation
+
+El origen común es CAFE-REWARDS-FOUNDATION-001. Los módulos M01–M08 corresponden a esa línea base; los casos CU son solo identificaciones en [casos de uso](use-cases/README.md); los CP están definidos en el [plan de calidad histórico](../quality/QUALITY_FOUNDATION.md). Los enlaces de las tablas siguientes son asignaciones propuestas, no resultados ni aprobación. El estado histórico `NOT_EXECUTED` de los casos de Foundation no sustituye los resultados parciales del MVP indicados arriba.
 
 ## Requisitos funcionales
 

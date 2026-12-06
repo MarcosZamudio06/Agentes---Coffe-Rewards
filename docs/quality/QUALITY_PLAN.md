@@ -1,6 +1,6 @@
 # Validación mínima de la demo
 
-No se ejecutaron pruebas de producto durante esta revisión. Usar Pytest y una pasada manual; no preparar QA separado, contenedores, pruebas de carga ni automatización de navegador.
+Plan mínimo aplicado a la demo. Los resultados finales pertenecen a [TASK-006](VALIDATION_REPORT.md): **18/18 pruebas aprobadas**, cuatro integraciones con PostgreSQL y un recorrido manual en navegador. TASK-007 reutiliza esa evidencia y no lanza nuevas pruebas.
 
 | Comprobación | Evidencia esperada |
 |---|---|
@@ -13,4 +13,4 @@ Para pruebas de persistencia, usar PostgreSQL en la misma instalación local, co
 
 **Guion manual:** elegir un cliente ficticio, registrar $159 MXN con una referencia nueva, observar 15 puntos adicionales y el registro en el historial, recargar y volver a enviar la referencia; el saldo debe quedar igual. Preparar el cliente y saldo de inicio antes de exponer.
 
-**CI:** omitir por defecto. Si la rúbrica la exige y ya hay pruebas locales reproducibles, usar un único job que ejecute las pruebas acordadas, sin Docker ni despliegue. Los demás casos CP de la línea base no son obligaciones activas; no reutilizar sus IDs.
+**Límites:** la revisión de escritorio y ventana estrecha no sustituye una evaluación de usuarios, accesibilidad certificada, pruebas de carga o móvil físico. No se ejecutó CI. Los CP de la [línea base histórica](QUALITY_FOUNDATION.md) no son obligaciones activas; sus identificadores no se reutilizan ni se acreditan íntegramente por cubrir un tramo del MVP.

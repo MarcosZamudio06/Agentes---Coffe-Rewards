@@ -1,52 +1,40 @@
-# Normas ISO aplicadas al proyecto
+# Referencias ISO y evidencia del MVP
 
-Café Rewards adopta prácticas seleccionadas para definir, construir y verificar el MVP. La correspondencia entre prácticas y entregables es una propuesta académica, no una declaración de conformidad. Las fichas públicas de ISO confirman las tres ediciones; no se realizó una revisión exhaustiva del texto normativo ni se reproducen cláusulas.
+Café Rewards aplica de forma selectiva prácticas de requisitos, calidad y ciclo de vida. Las ediciones se contrastaron con las fichas públicas de ISO. Las tablas relacionan prácticas del proyecto con evidencia disponible; no se revisaron exhaustivamente cláusulas ni se declara conformidad, certificación o aptitud para producción.
 
 ## ISO/IEC/IEEE 29148:2018 — Ingeniería de requisitos
 
-**Nombre oficial:** *Systems and software engineering — Life cycle processes — Requirements engineering*. **Edición:** segunda, publicada en noviembre de 2018. [Ficha oficial ISO](https://www.iso.org/standard/72089.html). El catálogo indica que una revisión está en desarrollo; no se usa ese borrador como referencia.
+La [ficha oficial](https://www.iso.org/standard/72089.html) describe procesos y elementos de información de la ingeniería de requisitos. En el proyecto se separan la solicitud inicial, las hipótesis por confirmar y los criterios que sí se pudieron probar.
 
-**Objetivo y justificación.** Organizar la obtención, especificación y gestión de requisitos durante el ciclo de vida. Es pertinente porque la solicitud inicial expresa una necesidad, pero no confirma el proceso actual, las excepciones ni los criterios de aceptación.
-
-| Aplicación y actividad | Entregable | Evidencia futura |
+| Práctica seleccionada | Entregable y evidencia | Límite |
 |---|---|---|
-| Entrevistar al negocio y encuestar usuarios; separar observaciones de supuestos. | [Entrevista](../requirements/elicitation/INTERVIEW.md) y [encuesta](../requirements/elicitation/SURVEY.md). | Registro autorizado de entrevista y resultados agregados, sin datos innecesarios. |
-| Revisar claridad, prioridad, conflictos y verificabilidad; acordar criterios de aceptación. | [SRS](../requirements/SRS.md), catálogos RF/RNF y reglas de negocio. | Comentarios resueltos y constancia de decisiones del responsable. |
-| Relacionar origen, requisito, regla, caso de uso y prueba; revisar impacto de cambios. | [Matriz de trazabilidad](../requirements/TRACEABILITY_MATRIX.md). | Vínculos revisados, resultados vinculados y registro de cambios. |
+| Preparar el levantamiento y documentar fuentes. | [SRS](../requirements/SRS.md), [ENT-001](../requirements/elicitation/INTERVIEW.md) y [ENC-001](../requirements/elicitation/SURVEY.md). | Instrumentos sin aplicar; el AS-IS no está observado. |
+| Especificar y clasificar requisitos, reglas y escenarios. | Catálogos RF/RNF/RN desde el SRS y [ocho fichas](../requirements/use-cases/README.md) con identificadores estables. | El diseño conceptual no se presenta como implementación. |
+| Verificar criterios y rastrear su evidencia. | [Matriz](../requirements/TRACEABILITY_MATRIX.md) enlaza los tramos RF-006–RF-009 con [pruebas e inspección real](../quality/VALIDATION_REPORT.md). | Verificación técnica del alcance de demo, no aprobación de requisitos por el cliente. |
 
-**Límite.** Los instrumentos no se han aplicado y la especificación es preliminar. Ni la aceptación del cliente ni una revisión normativa completa están acreditadas.
+## ISO/IEC 25010:2023 — Modelo de calidad del producto
 
-## ISO/IEC 25010:2023 — Calidad del producto
+Se utiliza la [ficha oficial del modelo SQuaRE](https://www.iso.org/standard/78176.html) como vocabulario para interpretar evidencias, no como un conjunto de umbrales impuestos por ISO.
 
-**Nombre oficial:** *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model*. **Edición:** segunda, publicada en noviembre de 2023. [Ficha oficial ISO](https://www.iso.org/standard/78176.html). La [vista pública de la adopción GSO](https://gso-sims-preview-doc-aws.s3-eu-west-1.amazonaws.com/gso-iso-iec-25010-2025-en.html) confirma la nomenclatura de la edición 2023.
-
-**Objetivo y justificación.** Proporcionar un vocabulario de calidad del producto para convertir expectativas generales en requisitos medibles. Se usa como guía en los [RNF](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md) y el [plan de calidad](../quality/QUALITY_PLAN.md).
-
-| Característica | Aplicación y actividad | Entregable o evidencia futura |
+| Criterio de la demo | Evidencia obtenida | Límite |
 |---|---|---|
-| Adecuación funcional | Verificar que compra, acreditación, canje y anulación satisfagan los criterios. | Matriz RF–CP y resultados. |
-| Eficiencia de desempeño | Medir p95 con la concurrencia propuesta sobre el servidor y PostgreSQL. | Protocolo y mediciones, RNF-001. |
-| Compatibilidad | Ejecutar recorridos en Chrome, Firefox, Edge y Safari; registrar versiones. | Matriz de navegadores, RNF-005. |
-| Capacidad de interacción | Observar registro de compras y comprobar formularios y vistas responsivas. | Evaluación de tareas y capturas, RNF-004 y RNF-006. |
-| Fiabilidad | Verificar atomicidad, concurrencia y restauración reproducible. | Evidencias SQL y de recuperación, RNF-007 y RNF-008. |
-| Seguridad | Verificar Argon2id, permisos de servidor, propiedad, privacidad y QR opacos. | Casos positivos y negativos, RNF-002, RNF-003 y RNF-010. |
-| Mantenibilidad | Revisar módulos y medir cobertura de la lógica crítica. | Revisión y reporte focalizado, RNF-009. |
-| Flexibilidad | Revisar que se pueda ejecutar el mismo monolito en entornos locales acordados sin cambios en la lógica. | Guía local probada en los entornos declarados; no implica escalamiento distribuido. |
-| Seguridad operacional (*safety*) | Revisar si un fallo crea peligros para personas, bienes o entorno; el MVP no controla equipos, pagos ni procesos físicos críticos. | Análisis de aplicabilidad en el registro de riesgos; no se propone un ensayo especializado salvo hallazgo que lo justifique. |
+| Adecuación funcional | Compra pagada, cálculo de puntos en servidor, recarga de saldo e historial; 18/18 en la suite de TASK-006 y ensayo en navegador. | Cobertura de RF-006–RF-009 solo en los tramos vigentes. |
+| Integridad de datos | [DDL](../../sql/esquema.sql) con claves, restricciones y referencias; la integración provocó un fallo de acreditación y confirmó la reversión de la compra. | Sin prueba de respaldo/restauración ni métricas operativas. |
+| Prevención de duplicados | Restricción `UNIQUE` sobre referencia; el navegador recibió 409 y PostgreSQL conservó una compra y un movimiento para la referencia del ensayo. | No se ejecutó prueba de concurrencia. |
+| Usabilidad básica y capacidad de interacción | Formularios legibles, saldo e historial visibles y avisos diferenciados; inspección en escritorio y ventana de 390 px con [capturas reales](../quality/VALIDATION_REPORT.md). | No hubo estudio con usuarios, matriz multinavegador, teléfono físico ni certificación de accesibilidad. |
+| Mantenibilidad | División acotada entre [rutas](../../principal.py), [reglas y datos](../../fidelizacion.py), plantillas y scripts SQL; [guía de arranque](../../README.md) y pruebas reproducibles. | Evidencia estructural, no cobertura medida ni auditoría de mantenibilidad. |
 
-**Límite.** La tabla no establece nuevas metas ni sustituye la evaluación de calidad en uso. Los umbrales de los RNF son propuestas del proyecto y no valores exigidos por ISO. Aún no existen mediciones del producto.
+Desempeño, seguridad de producción y recuperación no se dan por evaluados; los RNF históricos conservan sus metas como propuestas. El MVP no cobra ni controla procesos físicos.
 
 ## ISO/IEC/IEEE 12207:2026 — Ciclo de vida del software
 
-**Nombre oficial:** *Systems and software engineering — Software life cycle processes*. **Edición:** segunda, publicada en abril de 2026; sustituye a la edición 2017 retirada. [Ficha oficial ISO](https://www.iso.org/standard/90219.html).
+La [ficha oficial](https://www.iso.org/standard/90219.html) presenta un marco de procesos de ciclo de vida que no prescribe una metodología específica. La edición 2026 sucede a la de 2017, retirada.
 
-**Objetivo y justificación.** Dar un marco común para los procesos a lo largo del ciclo de vida. Es útil para distinguir las actividades de ingeniería de su calendarización: la adaptación académica de Scrum organiza el trabajo por iteraciones y no sustituye el análisis, la verificación ni la validación.
+| Actividad practicada | Entregable y evidencia |
+|---|---|
+| Definir alcance, diseñar e implementar por incrementos. | [Alcance](../project/MVP_SCOPE.md), [arquitectura](../architecture/ARCHITECTURE.md), iteraciones Rojo → Verde y etapas de [desarrollo](../project/DEVELOPMENT_METHODOLOGY.md). |
+| Integrar y verificar. | PostgreSQL de demo y de pruebas separados; pruebas automatizadas con cuatro integraciones reales y verificación de ausencia de esquemas temporales remanentes. |
+| Validar la demostración y preparar su revisión. | [Validación manual](../quality/VALIDATION_REPORT.md), capturas y [guion de exposición](../academic/PRESENTATION_GUIDE.md). |
+| Gestionar cambios, riesgos y bloqueos. | [Backlog](../management/BACKLOG.md), [cambios](../management/CHANGE_LOG.md) y [riesgos](../management/RISK_REGISTER.md). |
 
-| Aplicación y actividad | Entregable | Evidencia futura |
-|---|---|---|
-| Planificar, analizar y diseñar el alcance, los procesos, los datos y el control de acceso. | [Roadmap](../project/ROADMAP.md), SRS, modelos y decisiones de arquitectura. | Criterios de fase, revisiones y trazabilidad. |
-| Implementar e integrar por incrementos; verificar contratos, reglas e integridad en PostgreSQL. | Incrementos, pruebas y configuración de CI futura. | Revisión de cambios y resultados reproducibles. |
-| Validar el producto con el cliente y comprobar la rúbrica por separado. | Guion de demostración y documento final. | Observaciones, aprobación explícita si se obtiene y evidencia de demostración. |
-| Gestionar configuración, incidencias y mantenimiento básico. | Backlog, cambios, migraciones futuras numeradas y guía de respaldo/restauración. | Historial de decisiones y evidencia de recuperación local. |
-
-**Límite.** No se ejecuta el ciclo de vida completo en Foundation. No se pretende certificar al equipo, cubrir todos los procesos de la norma ni acreditar operación comercial.
+No se afirma haber cubierto todo el ciclo de vida: no se desplegó, no se operó en producción, no hubo CI y el dictamen docente sigue pendiente. TASK-007 integra evidencia previa sin volver a ejecutar pruebas.

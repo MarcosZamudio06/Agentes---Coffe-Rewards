@@ -4,6 +4,16 @@
 
 Las cinco reglas están **pendientes de aprobación**. Los casos definidos no representan prácticas verificadas de la cafetería. Véanse los [requisitos](FUNCTIONAL_REQUIREMENTS.md) y la [trazabilidad](TRACEABILITY_MATRIX.md).
 
+| Regla | Ámbito | Aplicación en la demo y límite |
+|---|---|---|
+| RN-001 | Tramo del MVP verificado | Tasa fija de un punto cada 10 MXN completos, sin redondeo al alza. La elegibilidad y la política comercial no se confirmaron. |
+| RN-002 | Tramo del MVP verificado | Referencia única, sin segundo registro ni doble acreditación; el pago ocurre fuera del sistema y se asume realizado. No se certifica un protocolo de concurrencia integral. |
+| RN-003 | Ampliación futura | El canje es una propuesta y no se implementó. |
+| RN-004 | Tramo del MVP delimitado | Los puntos se consultan por cliente ficticio; la demo solo acredita, no transfiere, monetiza ni aplica vencimientos. Esto no verifica una política comercial. |
+| RN-005 | Ampliación futura | No hay anulación ni compensación de compras confirmadas. El rollback verificado ante un fallo de acreditación no es una anulación. |
+
+La evidencia aplicable a la demo está en el [informe de validación](../quality/VALIDATION_REPORT.md). Las formulaciones que siguen conservan la propuesta conceptual de Foundation.
+
 ## RN-001 — Acumulación
 
 Por cada $10 MXN completos de consumo elegible se otorga un punto. No se redondea hacia arriba ni se arrastran fracciones de puntos por compra.

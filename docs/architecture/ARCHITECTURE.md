@@ -1,11 +1,15 @@
 # Arquitectura vigente de la demo
 
-El navegador envía formularios HTML a un único servidor FastAPI. Jinja2 renderiza páginas y FastAPI sirve el CSS compilado de Tailwind. PostgreSQL local almacena clientes ficticios, compras y movimientos de puntos. Psycopg 3 ejecuta SQL parametrizado, sin ORM.
+Café Rewards es un monolito local. El navegador envía formularios HTML a un único servidor FastAPI con Uvicorn. Jinja2 renderiza las vistas; FastAPI sirve el CSS que Tailwind genera antes del arranque. No hay JavaScript necesario para el flujo, aplicación frontend separada ni ORM.
 
-- Comenzar con una aplicación pequeña y agrupar funciones por responsabilidad solo cuando hagan falta. No crear capas vacías.
-- Conservar importes como `Decimal` en Python y `NUMERIC` en PostgreSQL; puntos enteros. Almacenar el importe y los puntos efectivos en el historial.
-- Poner la unicidad en PostgreSQL y usar una misma transacción para compra y movimiento. No depender solo de una búsqueda previa para detectar duplicados.
-- Servir exclusivamente en loopback; usar datos ficticios, configuración local no versionada para la conexión y permisos limitados en PostgreSQL antes de escribir datos.
-- Cuando corresponda, documentar un script SQL de esquema y otro de datos ficticios. No se necesitan contenedores, un servicio de frontend ni infraestructura de despliegue.
+![Arquitectura implementada y compilación de Tailwind fuera del camino en ejecución](../modeling/arquitectura.svg)
 
-La [primera tarea](../project/INICIO_CODEX.md) no crea la base de datos. Agregar el esquema con el recorrido de compra y documentar el arranque una vez verificado.
+| Responsabilidad | Elemento implementado |
+|---|---|
+| HTTP y vistas | [principal.py](../../principal.py), [plantilla Jinja2](../../plantillas/inicio.html) y estáticos locales. |
+| Reglas y persistencia | [fidelizacion.py](../../fidelizacion.py): validación de importe con `Decimal`, cálculo entero de puntos, acceso mediante Psycopg 3 y SQL parametrizado. |
+| Datos | PostgreSQL 17 local, `127.0.0.1:5434`. [Esquema SQL](../../sql/esquema.sql) y [datos ficticios](../../sql/clientes_demo.sql). No se guardan credenciales en los archivos del proyecto. |
+
+Antes de acceder a la base se validan código, referencia e importe. La restricción única de referencia evita un segundo registro; las dos escrituras (compra y movimiento) se confirman o revierten juntas. La consulta posterior deriva el saldo del historial persistido. Véanse la [secuencia de registro](../modeling/secuencia-compra.svg), el [modelo físico](../modeling/README.md#modelo-físico-de-postgresql) y los [resultados de TASK-006](../quality/VALIDATION_REPORT.md).
+
+La aplicación escucha en loopback (`127.0.0.1:8000`). Las instrucciones verificadas están en el [README](../../README.md). El alcance no incluye autenticación, pagos, red pública ni despliegue; los [ADR](ARCHITECTURE_DECISIONS.md) preservan las decisiones y propuestas de Foundation.

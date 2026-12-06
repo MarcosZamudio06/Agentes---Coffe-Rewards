@@ -1,5 +1,7 @@
 # Primera tarea para Codex — TASK-005
 
+> **Instrucción histórica, no activa.** TASK-005 fue completada y aceptada. El arranque actual está en el [README](../../README.md). El texto siguiente conserva las instrucciones previas al desarrollo.
+
 **Objetivo:** preparar el arranque local del monolito sin adelantar módulos. La aplicación todavía no existe. Para iniciar esta tarea, copiar el mensaje del final en un chat de Codex abierto en el proyecto.
 
 ## Alcance de la tarea
