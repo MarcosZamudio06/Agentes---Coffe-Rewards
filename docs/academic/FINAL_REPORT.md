@@ -3,7 +3,7 @@
 ## 1. Portada provisional
 
 **Proyecto:** Café Rewards — demostración local de fidelización para una cafetería.  
-**Estado:** el arquitecto aceptó el MVP funcional, la validación de TASK-006 (18/18) y la integración académica según las evidencias reportadas. El desarrollo funcional está cerrado y no quedan bloqueos funcionales. TASK-007 permanece `IN_REVIEW` exclusivamente por pendientes académicos externos.
+**Estado:** corrección CAFE-REWARDS-ACADEMIC-REMEDIATION-001 en revisión académica. Se conservan la aceptación histórica del arquitecto y las 18 pruebas de TASK-006 como evidencia de su corte; no sustituyen las pruebas nuevas ni el dictamen docente.
 
 | Campo institucional | Valor |
 |---|---|
@@ -24,7 +24,7 @@
 
 ## 3. Introducción
 
-Café Rewards es una aplicación web local para demostrar un recorrido sencillo de fidelización en una sola sucursal. Una persona, en el papel de quien atiende el negocio, identifica por código a un cliente ficticio, registra una compra ya pagada y consulta los puntos y el historial. El aporte académico consiste en relacionar los requisitos, el diseño y la verificación de ese recorrido sin atribuir al producto funciones que solo se plantearon de forma conceptual.
+Café Rewards es una demostración local de fidelización en una sola cafetería. Un cliente ficticio consulta sus puntos, acredita referencias propias con pago atestado y solicita recompensas. Un empleado autorizado confirma el canje antes del débito. No se procesan pagos ni se trata la identificación por correo como autenticación productiva.
 
 ## 4. Planteamiento del problema
 
@@ -36,7 +36,7 @@ El recorrido acotado permite verificar un problema de ingeniería completo: reci
 
 ## 6. Objetivo general
 
-Demostrar y documentar el registro local de compras ya pagadas, la acreditación consistente de puntos y su consulta persistente, con evidencia trazable para la revisión académica.
+Demostrar y documentar la acreditación por compras con evidencia interna de pago, el canje confirmado por un empleado autorizado y la consulta persistente de sus efectos, con trazabilidad hasta cada prueba.
 
 ## 7. Objetivos específicos
 
@@ -47,11 +47,11 @@ Demostrar y documentar el registro local de compras ya pagadas, la acreditación
 
 ## 8. Alcance y limitaciones
 
-El alcance de TASK-006 comprendía la identificación por código, el registro manual y la consulta de saldo e historial. El [alcance vigente](../project/MVP_SCOPE.md) añade el recorrido del cliente identificado por correo ficticio, la acreditación por referencia propia y el canje ficticio. No hay autenticación segura para producción, cobros, QR, anulación, operación multisucursal ni despliegue. La tasa de puntos y la referencia de compra son supuestos de la demo, no acuerdos comerciales.
+El [alcance vigente](../project/MVP_SCOPE.md) comprende perfiles ficticios, registro manual de empleado, acreditación por referencia propia y solicitudes de recompensa. El operador ficticio se configura fuera del código; no se administra personal desde la interfaz. El pago ocurre fuera de Café Rewards. El QR es solo un comprobante de un canje confirmado. Anulación, identificación por QR, administración, pagos, varias sucursales y despliegue quedan fuera de la demo.
 
 ## 9. Metodología de desarrollo
 
-La solicitud inicial se tradujo en requisitos, reglas y criterios acotados; después se eligió una arquitectura local. En TASK-005 se observó primero el fallo esperado porque aún no existía el módulo `principal`, y luego pasó la prueba de arranque. En HU-002, el primer corte sin base de datos produjo 13 fallos esperados antes de implementar, y luego 14 pruebas aprobadas con 4 omitidas por el impedimento de PostgreSQL. La integración en el clúster autorizado en el puerto 5434 permitió cerrar TASK-004 y HU-002 con evidencia real. TASK-006 verificó el recorrido y TASK-007 integra el material con el MVP congelado. Este proceso se describe en la [metodología](../project/DEVELOPMENT_METHODOLOGY.md); no se atribuyen ceremonias, reuniones ni estimaciones no registradas.
+Se aplicó un proceso **incremental** con alcance y evidencia por entrega. TASK-005 verificó el arranque; TASK-004/HU-002 y TASK-006 comprobaron el núcleo en PostgreSQL; TASK-008 y TASK-009/010/011 ampliaron la interfaz y los recorridos; esta remediación corrige dos desviaciones observadas. El [estudio comparativo](../project/DEVELOPMENT_METHODOLOGY.md) contrasta Cascada, Espiral, Scrum, XP e incremental por costo de coordinación, momento de verificación, respuesta al cambio y trazabilidad. Se adoptaron prácticas de prueba primero donde existe evidencia, no ceremonias Scrum ni XP completo.
 
 ## 10. Levantamiento de requisitos
 
@@ -59,15 +59,57 @@ Las fuentes disponibles fueron el encargo del proyecto, los catálogos de Founda
 
 ## 11. Especificación de requisitos
 
-La [especificación](../requirements/SRS.md) remite a 15 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) distingue únicamente los tramos verificados: RF-006 (compra y rechazos), RF-007 (cálculo y acreditación), RF-008 (saldo) y RF-009 (historial). La identificación por código no cubre RF-005, que se refiere a QR. La evidencia de uso en dos anchos y las pruebas de integridad son parciales; no validan todos los criterios no funcionales de Foundation.
+La [especificación](../requirements/SRS.md) remite a 15 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) separa los tramos implementados y verificados de las relaciones conceptuales. RF-006 exige evidencia de pago y RF-011 distingue solicitud y confirmación autorizada. Ni la identificación manual ni el QR de comprobante validan RF-005.
+
+
+### Tabla 16. Requisitos funcionales por caso de uso
+
+La [matriz canónica](../requirements/TRACEABILITY_MATRIX.md#relaciones-rfcu) define los tipos y la evidencia por criterio. La Tabla 16 orienta la lectura por caso de uso; la Tabla 17 ofrece los mismos enlaces en sentido inverso. Realización conceptual no equivale a implementación. La numeración se conserva para responder a la evaluación: el PDF técnico disponible no contiene las páginas numeradas de las dos tablas originales.
+
+<!-- tabla-16:inicio -->
+| CU | Realización | Dependencia | Consulta | Transversal |
+|---|---|---|---|---|
+| CU-001 | RF-001 | — | — | — |
+| CU-002 | RF-002 | — | — | RF-003 |
+| CU-003 | RF-006, RF-007 | RF-005 | — | RF-003 |
+| CU-004 | RF-004, RF-008, RF-009 | — | — | RF-003 |
+| CU-005 | RF-010, RF-011 | RF-005, RF-008 | — | RF-003 |
+| CU-006 | RF-012, RF-013 | — | — | RF-003 |
+| CU-007 | RF-014 | RF-002 | — | RF-003 |
+| CU-008 | RF-015 | — | RF-006, RF-007, RF-011 | RF-003 |
+<!-- tabla-16:fin -->
+
+### Tabla 17. Casos de uso por requisito funcional
+
+<!-- tabla-17:inicio -->
+| RF | Realización | Dependencia | Consulta | Transversal |
+|---|---|---|---|---|
+| RF-001 | CU-001 | — | — | — |
+| RF-002 | CU-002 | CU-007 | — | — |
+| RF-003 | — | — | — | CU-002, CU-003, CU-004, CU-005, CU-006, CU-007, CU-008 |
+| RF-004 | CU-004 | — | — | — |
+| RF-005 | — | CU-003, CU-005 | — | — |
+| RF-006 | CU-003 | — | CU-008 | — |
+| RF-007 | CU-003 | — | CU-008 | — |
+| RF-008 | CU-004 | CU-005 | — | — |
+| RF-009 | CU-004 | — | — | — |
+| RF-010 | CU-005 | — | — | — |
+| RF-011 | CU-005 | — | CU-008 | — |
+| RF-012 | CU-006 | — | — | — |
+| RF-013 | CU-006 | — | — | — |
+| RF-014 | CU-007 | — | — | — |
+| RF-015 | CU-008 | — | — | — |
+<!-- tabla-17:fin -->
+
+La [justificación de las cinco discrepancias](../requirements/TRACEABILITY_MATRIX.md#decisión-de-las-cinco-discrepancias) explica por qué RF-004 se realiza conceptualmente en CU-004, RF-005 es una dependencia de CU-003 y CU-008 solo consulta los resultados de RF-006, RF-007 y RF-011.
 
 ## 12. Reglas de negocio
 
 | Regla | Aplicación o límite en el MVP |
 |---|---|
 | RN-001 — Acumulación | Un punto por cada 10 MXN completos, sin redondeo al alza. |
-| RN-002 — Registro único | Una referencia identifica una sola compra ya pagada; el duplicado no añade otro movimiento. |
-| RN-003 — Canjes | TASK-011 aplica un canje ficticio con validación de saldo y costo histórico; no implementa el flujo presencial de la propuesta conceptual. |
+| RN-002 — Registro único | Una referencia con evidencia de pago identifica una sola compra; el duplicado no añade otro movimiento. |
+| RN-003 — Canjes | La solicitud no debita; al confirmar, el empleado autoriza el canje ficticio y el sistema revalida saldo, recompensa activa y costo. |
 | RN-004 — Naturaleza de los puntos | El saldo se consulta por cliente ficticio. La demo no transfiere, monetiza ni aplica vencimientos a los puntos. |
 | RN-005 — Anulación | Propuesta conceptual; deshacer una transacción fallida no equivale a anular una compra confirmada. |
 
@@ -75,41 +117,45 @@ Las [reglas completas](../requirements/BUSINESS_RULES.md) conservan su formulaci
 
 ## 13. Análisis y modelado
 
-El AS-IS plantea una secuencia hipotética por contrastar con ENT-001. El TO-BE propone el recorrido de la demo y sitúa el pago fuera de Café Rewards. El comportamiento de ese recorrido sí cuenta con evidencia técnica.
+El AS-IS es una hipótesis por contrastar con ENT-001. El TO-BE deja el cobro fuera de Café Rewards, incorpora atestación de pago y separa solicitud y confirmación de canje.
 
 ![Figura 1. Proceso AS-IS hipotético y recorrido TO-BE de la demostración.](../modeling/processes/procesos.svg)
 
-BPMN-001 detalla el paso de la operación a la aplicación, con decisiones de validación y confirmación. Los rechazos terminan sin registrar una compra nueva. Las ocho figuras SVG se verificaron en un navegador. La [fuente BPMN editable no ejecutable](../modeling/bpmn/BPMN-001.bpmn) requiere un modelador compatible para editarse como diagrama; el SVG es la vista para lectura directa.
+La [fuente BPMN editable no ejecutable](../modeling/bpmn/BPMN-001.bpmn) documenta actores, condiciones y finales alternativos. El SVG facilita su lectura sin modelador.
 
-![Figura 2. BPMN de compra y acreditación con carriles, compuertas y finales alternativos.](../modeling/bpmn/BPMN-001.svg)
+![Figura 2. BPMN de la demostración.](../modeling/bpmn/BPMN-001.svg)
 
-Las ocho [fichas de casos de uso](../requirements/use-cases/README.md) conservan tres actores conceptuales. Solo se verificaron tramos de CU-003 y CU-004: el expositor opera como empleado para registrar y consultar, sin cuentas ni autorización por rol.
+Las ocho [fichas](../requirements/use-cases/README.md) conservan tres actores conceptuales. ADMIN, registro público, identidad QR y anulación no se implementan. Los roles de cliente y operador de la demo no son el modelo completo de cuentas de Foundation.
 
-![Figura 3. Casos de uso del sistema conceptual con los tramos de compra y consulta resaltados.](../modeling/uml/casos-de-uso.svg)
+![Figura 3. Casos de uso conceptuales y tramos de la demo.](../modeling/uml/casos-de-uso.svg)
 
-El modelo de dominio separa los conceptos de su representación técnica. El diagrama UML añade responsabilidades y relaciones a diez clases conceptuales, no a diez clases Python ni a diez tablas.
+El dominio y las clases UML relacionan conceptos y multiplicidades; no equivalen a módulos Python ni a tablas físicas.
 
-![Figura 4. Dominio conceptual con clientes, compras, puntos y conceptos fuera de la demo.](../modeling/dominio.svg)
+![Figura 4. Dominio conceptual y conceptos fuera de la demo.](../modeling/dominio.svg)
 
-![Figura 5. Clases UML conceptuales, responsabilidades y multiplicidades.](../modeling/uml/clases.svg)
+![Figura 5. Clases UML, responsabilidades y multiplicidades.](../modeling/uml/clases.svg)
 
 ## 14. Arquitectura del software
 
-La [arquitectura implementada](../architecture/ARCHITECTURE.md) es un monolito local: FastAPI recibe formularios HTML, Jinja2 genera las vistas y Tailwind compila el CSS antes del arranque. Psycopg 3 ejecuta SQL parametrizado en PostgreSQL. La aplicación se verifica en loopback, sin ORM, frontend independiente ni infraestructura de producción.
+La [arquitectura](../architecture/ARCHITECTURE.md) conserva un monolito local: presentación (FastAPI, Jinja2, HTML y Tailwind), servicios (validación y reglas de compra/canje) y persistencia (Psycopg 3 y SQL parametrizado). Los servicios coordinan las transacciones; los módulos de acceso a datos no deciden la elegibilidad. No se añadió ORM ni infraestructura.
 
-![Figura 6. Flujo navegador, FastAPI y PostgreSQL; compilación de Tailwind separada de la ejecución.](../modeling/arquitectura.svg)
+![Figura 6. Presentación, reglas y persistencia del monolito.](../modeling/arquitectura.svg)
 
 ## 15. Diseño de base de datos
 
-El [DDL](../../sql/esquema.sql) define exactamente tres tablas: `clientes`, `compras` y `movimientos_puntos`. El importe usa `NUMERIC(12, 2)`, la fecha usa `TIMESTAMPTZ` y los puntos son enteros no negativos. El código de cliente y la referencia de compra son únicos; la unicidad de `compra_id` en los movimientos limita el esquema físico a cero o un movimiento por compra. El flujo aceptado escribe exactamente uno, incluso si la acreditación es de cero puntos. El saldo se deriva de los movimientos y no se almacena como otra columna.
+El [esquema original](../../sql/esquema.sql) tenía tres tablas. Las migraciones vigentes agregan referencias, recompensas, canjes y solicitudes; [003](../../sql/003_remediacion_academica.sql) agrega evidencia de pago y vincula solicitudes a canjes sin alterar operaciones históricas. Los importes mantienen `NUMERIC(12, 2)`, las marcas temporales usan `TIMESTAMPTZ` y el saldo se deriva de créditos no negativos y débitos de canje. No se creó una columna redundante de saldo.
 
-![Figura 7. Esquema físico PostgreSQL con tablas, tipos, claves, restricciones y cardinalidades.](../modeling/entidad-relacion.svg)
+![Figura 7. Esquema físico vigente con claves y cardinalidades.](../modeling/entidad-relacion.svg)
 
 ## 16. Implementación
 
-La aplicación valida el código, la referencia y el importe antes del registro; calcula los puntos en el servidor y guarda compra y movimiento dentro de una sola transacción. Confirma el éxito solo cuando se completa esa transacción. En caso de fallo de acreditación se revierte la compra, y una referencia repetida se rechaza sin aumentar el saldo. Al consultar de nuevo, se recupera el historial persistido, sin necesitar el parámetro de confirmación de la compra.
+**RF-006.** La compra precargada sin atestación se rechaza. Cuando el pago está atestado, compra, crédito y consumo de referencia se confirman juntos. El registro manual también exige atestación por empleado autenticado.
 
-![Figura 8. Secuencia real de registro con validación, transacción, confirmación y rechazos.](../modeling/secuencia-compra.svg)
+![Figura 8. Secuencia de atestación, compra y acreditación.](../modeling/secuencia-compra.svg)
+
+**RF-011.** La solicitud del cliente no mueve puntos ni muestra un QR definitivo. El empleado confirma en una sesión autorizada. Con saldo suficiente y recompensa vigente, se guardan el canje, el débito y su vínculo con la solicitud como una unidad; una repetición no vuelve a descontar.
+
+![Figura 9. Secuencia de solicitud y confirmación de canje.](../modeling/secuencia-canje.svg)
 
 ## 17. Normas ISO
 
@@ -127,29 +173,32 @@ La [comparación](../standards/MATURITY_MODELS.md) incluye CMMI, SPICE, MoProSof
 
 ## 19. Gestión del proyecto
 
-El [backlog](../management/BACKLOG.md) distingue el alcance por tarea y sus criterios de cierre. El [registro de cambios](../management/CHANGE_LOG.md) conserva decisiones y el [registro de riesgos](../management/RISK_REGISTER.md) recoge límites y asuntos por tratar. La integración no se dio por verificada mientras faltaba un destino PostgreSQL autorizado; se documentó la omisión y se incorporó el resultado real tras resolver el impedimento. TASK-007 prepara la revisión del expediente, que todavía depende del dictamen y de los insumos externos.
+El [plan del proyecto](../project/PROJECT_PLAN.md) incluye EDT, estimación PERT, dependencias, responsables por rol, hitos y cronograma. El roadmap original no fijaba fechas ni esfuerzo. Los cortes Git del 5 y 6 de diciembre acreditan entregables en esas fechas, no horas ni duración real.
+
+| Periodo | Esfuerzo esperado | Calendario y límite |
+|---|---:|---|
+| Reconstrucción retrospectiva | 44 h-persona | Inicio, duración y horas reales no registrados; se consignan solo los cortes históricos con fuente. |
+| Corrección y preparación de entrega | 17,83 h-persona | Calendario prospectivo de cinco días relativos con 4 h/día y una persona como supuesto; dictamen externo sin fecha. |
+
+El [backlog](../management/BACKLOG.md) identifica el trabajo y el [registro de cambios](../management/CHANGE_LOG.md) conserva DEF-001 y DEF-002 como correcciones de la línea base, no como rebaja de sus criterios.
 
 ## 20. Aseguramiento de la calidad
 
-El [plan de calidad](../quality/QUALITY_PLAN.md) y la trazabilidad relacionan los criterios con pruebas automatizadas, integraciones en esquemas aislados y comprobación manual. La restricción de referencia única y la transacción única atienden integridad y duplicados; la recarga verifica consulta persistente y la revisión visual aporta evidencia básica de usabilidad. Se preservó la distinción entre casos aprobados, casos no ejecutados y alcance conceptual. TASK-007 no repitió la suite ni realizó auditorías nuevas.
+El [plan de calidad](../quality/QUALITY_PLAN.md) registra entradas, precondiciones, pasos, resultados esperados y vínculos a evidencia por criterio. Se verifica el límite HTTP y el efecto persistido en conexiones independientes mediante esquemas desechables. La matriz separa PASS, cobertura parcial y criterios no ejecutados o conceptuales.
 
 ## 21. Pruebas y resultados
 
-TASK-006 registra **18/18 pruebas aprobadas**, cuatro de integración real con PostgreSQL 17.12 en el puerto 5434. La ejecución duró 0.36 s, sin fallos ni omisiones; hubo una advertencia de deprecación de Starlette/AnyIO y no quedaron esquemas de prueba. Las integraciones cubrieron el cálculo, la persistencia, el duplicado, el cliente inexistente y la reversión ante un fallo de acreditación.
-
-En navegador, con Diego Robledo (`DEMO-002`), la compra de 159 MXN con referencia `ENSAYO-T006-20261205-R1` llevó el saldo de 0 a 15 puntos. La consulta posterior conservó la compra y PostgreSQL confirmó una sola compra y un solo movimiento. El duplicado devolvió 409, el importe cero 422 y la consulta del cliente inexistente 404. Se revisó un escritorio de 1200 px y una ventana de 390 × 844 px, no un dispositivo físico. El [informe de validación](../quality/VALIDATION_REPORT.md) contiene los casos y las limitaciones completas.
+La línea base local anterior a la corrección obtuvo **40 aprobadas, sin omisiones**. Dos pruebas nuevas reprodujeron los defectos: se acreditaba sin evidencia y una solicitud debitaba puntos sin empleado. La suite corregida obtuvo **54 aprobadas sin omisiones** sobre PostgreSQL aislado. El navegador comprobó 230 → 245 puntos tras la compra, 245 al solicitar y 195 al confirmar como empleado. El [acta](../quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución) detalla transacciones, migración, trazabilidad y límites. El [informe TASK-006](../quality/VALIDATION_REPORT.md) conserva las 18 pruebas y el ensayo histórico por separado.
 
 ## 22. Demostración del producto
 
-La [guía de exposición](PRESENTATION_GUIDE.md) usa el arranque del [README](../../README.md) y el perfil `marina@example.com` para mostrar acceso, acreditación y canje. Marina Flores (`DEMO-003`, 0 compras y 0 puntos al cierre de TASK-006) pertenece al recorrido histórico; se conserva su historial.
-
-La [evidencia de la ampliación](../quality/TASK-009-011.md) distingue el ensayo del cliente y la revisión visual pendiente. Se conservan las capturas de [TASK-008](../quality/TASK-008_UI_UX.md) y el [ensayo histórico de TASK-006](../quality/VALIDATION_REPORT.md) como evidencia del recorrido anterior.
+La [guía de exposición](PRESENTATION_GUIDE.md) usa el [arranque local](../../README.md) y dos sesiones. Demuestra la atestación y acreditación de una referencia, la solicitud de recompensa sin débito y el comprobante posterior a la confirmación del empleado. Las [capturas históricas](../quality/TASK-009-011.md) no prueban el nuevo límite de autorización.
 
 ## 23. Conclusiones
 
-El MVP demuestra el recorrido de compra ya pagada, acreditación y consulta persistente. La verificación técnica permite sostener el resultado dentro de ese alcance, no inferir que el sistema está listo para producción ni que las reglas corresponden a una práctica comercial validada. El dictamen del arquitecto acepta el cierre funcional y la integración académica, pero no equivale a aprobación docente ni a validación de la cafetería.
+La corrección reúne trazabilidad, planificación, cambios, metodología, pruebas y arquitectura en el mismo expediente. El pago no se procesa y el QR no autoriza. El dictamen previo del arquitecto se conserva en su alcance histórico.
 
-TASK-007 permanece `IN_REVIEW` hasta atender los [pendientes externos](../project/ACADEMIC_DELIVERABLES.md): obtener la rúbrica oficial, completar la portada institucional, aplicar la entrevista y la encuesta con autorización y consentimiento, obtener la aprobación docente y validar con la cafetería. No se registraron fechas, firmas ni aprobaciones externas.
+La remediación y TASK-007 permanecen en revisión académica. Quedan pendientes el cotejo con las Tablas 16 y 17 del ejemplar original evaluado, la rúbrica oficial, la portada institucional, la aplicación autorizada de instrumentos y el dictamen del docente y de la cafetería según su competencia.
 
 ## 24. Referencias
 
@@ -161,6 +210,7 @@ TASK-007 permanece `IN_REVIEW` hasta atender los [pendientes externos](../projec
 
 ## 25. Anexos
 
+- [Acta de corrección](../quality/ACADEMIC_REMEDIATION.md), [plan del proyecto](../project/PROJECT_PLAN.md) y [casos de prueba](../quality/QUALITY_PLAN.md).
 - [Inventario provisional y pendientes](../project/ACADEMIC_DELIVERABLES.md).
 - [Instrumento de entrevista](../requirements/elicitation/INTERVIEW.md) e [instrumento de encuesta](../requirements/elicitation/SURVEY.md), sin aplicación.
 - [Fichas CU-001 a CU-008](../requirements/use-cases/README.md), [matriz](../requirements/TRACEABILITY_MATRIX.md) e [índice de diagramas](../modeling/README.md).

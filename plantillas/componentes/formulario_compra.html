@@ -6,6 +6,7 @@
     <p>{{ cliente.nombre }} <span aria-hidden="true">·</span> {{ cliente.codigo }}</p>
   </header>
   <form id="formulario-compra" method="post" action="/empleado/compras">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="codigo" value="{{ cliente.codigo }}">
     {% if errores.compra %}<p class="mensaje-error" role="alert" tabindex="-1">{{ errores.compra }}</p>{% endif %}
     <div class="grupo-campo">
@@ -27,6 +28,15 @@
         placeholder="Ej. TICKET-024"
         {% if errores.referencia %}aria-invalid="true" aria-describedby="error-referencia"{% endif %}>
       {% if errores.referencia %}<p class="error-campo" id="error-referencia">{{ errores.referencia }}</p>{% endif %}
+    </div>
+    <div class="grupo-campo">
+      <label class="atestacion-pago" for="pago-confirmado">
+        <input type="checkbox" id="pago-confirmado" name="pago_confirmado" value="1" required
+          {% if borrador and borrador.pago_confirmado %}checked{% endif %}
+          {% if errores.pago %}aria-invalid="true" aria-describedby="error-pago"{% endif %}>
+        Confirmo que la compra se pagó fuera de Café Rewards.
+      </label>
+      {% if errores.pago %}<p class="error-campo" id="error-pago">{{ errores.pago }}</p>{% endif %}
     </div>
     <div class="estimacion" hidden>
       <label for="puntos-estimados">Puntos estimados</label>

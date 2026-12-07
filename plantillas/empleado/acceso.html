@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="registro" aria-labelledby="titulo-acceso-empleado">
+  <header class="registro__cabecera">
+    <h1 id="titulo-acceso-empleado">Acceso de empleado</h1>
+    <p>Usa la clave asignada para autorizar las operaciones de demostración.</p>
+  </header>
+  {% if error %}<p class="mensaje-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/empleado/acceso">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grupo-campo">
+      <label for="clave-empleado">Clave de empleado</label>
+      <input type="password" id="clave-empleado" name="clave" required maxlength="128"
+        autocomplete="current-password">
+    </div>
+    <div class="registro__acciones">
+      <button class="boton boton--principal" type="submit">Entrar como empleado</button>
+      <a class="boton boton--secundario" href="/">Volver al acceso de clientes</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

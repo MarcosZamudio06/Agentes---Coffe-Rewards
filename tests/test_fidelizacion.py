@@ -3,8 +3,10 @@ from decimal import Decimal
 import pytest
 from fastapi.testclient import TestClient
 
+from empleado_pruebas import configurar_empleado, entrar_empleado
 
-@pytest.mark.parametrize(("texto", "esperado"), [("159", 15), ("9", 0), ("19.99", 1)])
+
+@pytest.mark.parametrize(("texto", "esperado"), [("150", 15), ("159", 15), ("9", 0), ("19.99", 1)])
 def test_calcula_puntos_por_cada_diez_pesos_completos(texto, esperado):
     from fidelizacion import calcular_puntos, interpretar_importe
 
@@ -28,12 +30,12 @@ def test_rechaza_importes_invalidos(texto):
 def test_rechaza_formulario_invalido_sin_necesitar_base(monkeypatch, referencia, importe):
     from principal import aplicacion
 
-    monkeypatch.setenv("CAFE_DEMO_EMPLEADO", "1")
+    configurar_empleado(monkeypatch)
     monkeypatch.delenv("CAFE_DATABASE_URL", raising=False)
     with TestClient(aplicacion) as cliente:
         respuesta = cliente.post(
             "/empleado/compras",
-            data={"codigo": "DEMO-001", "referencia": referencia, "importe": importe},
+            data={"codigo": "DEMO-001", "referencia": referencia, "importe": importe, "csrf": entrar_empleado(cliente)},
         )
 
     assert respuesta.status_code == 422

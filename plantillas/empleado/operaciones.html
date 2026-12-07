@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="cuenta">
+  <header class="cuenta__cabecera">
+    <h1>Operaciones de empleado</h1>
+    <nav class="flex flex-wrap gap-3" aria-label="Opciones de empleado">
+      <a href="/empleado" class="boton boton--secundario">Compras manuales</a>
+      <form method="post" action="/empleado/salir">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="boton boton--secundario">Cerrar sesión de empleado</button>
+      </form>
+    </nav>
+  </header>
+  {% if mensaje %}
+  <p class="{{ 'mensaje-error' if error else 'confirmacion' }}" role="{{ 'alert' if error else 'status' }}">{{ mensaje }}</p>
+  {% endif %}
+  <section class="registro" aria-labelledby="titulo-solicitudes">
+    <header class="registro__cabecera">
+      <h2 id="titulo-solicitudes">Canjes pendientes</h2>
+      <p>Revisa la referencia y confirma solo el canje que corresponda.</p>
+    </header>
+    <form method="get" action="/empleado/canjes">
+      <div class="grupo-campo">
+        <label for="operacion">Referencia de solicitud</label>
+        <input type="text" id="operacion" name="operacion" required maxlength="36" value="{{ operacion or '' }}">
+      </div>
+      <div class="registro__acciones">
+        <button type="submit" class="boton boton--secundario">Buscar solicitud pendiente</button>
+        {% if operacion %}<a href="/empleado/canjes" class="boton boton--secundario">Ver pendientes</a>{% endif %}
+      </div>
+    </form>
+    {% if pendientes %}
+    <ul class="grid gap-4 divide-y">
+      {% for item in pendientes %}
+      <li class="grid gap-2 pt-3">
+        <p><strong>{{ item.recompensa }}</strong> · {{ item.costo_solicitado }} puntos · {{ item.cliente }}</p>
+        <p class="ayuda">Referencia: <code class="break-all">{{ item.operacion }}</code></p>
+        <form method="post" action="/empleado/canjes/{{ item.operacion }}/confirmar">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="boton boton--principal"
+            aria-label="Confirmar canje de {{ item.recompensa }} para {{ item.cliente }}">Confirmar canje</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ayuda">No encontramos solicitudes pendientes.</p>
+    {% endif %}
+  </section>
+  <section class="registro" aria-labelledby="titulo-pago">
+    <header class="registro__cabecera">
+      <h2 id="titulo-pago">Confirmar pago externo</h2>
+      <p>Contrasta la referencia con el comprobante externo. Aquí no se cobra ni se acreditan puntos.</p>
+    </header>
+    <form method="post" action="/empleado/referencias/confirmar-pago">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="grupo-campo">
+        <label for="referencia-pago">Referencia de compra precargada</label>
+        <input type="text" id="referencia-pago" name="referencia" maxlength="100" required>
+      </div>
+      <label class="atestacion-pago" for="pago-externo">
+        <input type="checkbox" id="pago-externo" name="pago_confirmado" value="1" required>
+        Confirmo que el pago se realizó fuera de Café Rewards.
+      </label>
+      <button type="submit" class="boton boton--principal">Guardar confirmación de pago</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

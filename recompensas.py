@@ -1,8 +1,8 @@
-"""Catálogo y transacción de canje sobre el libro de puntos."""
+"""Solicitud y confirmación de canjes sobre el libro de puntos."""
 from uuid import UUID
 
-from fidelizacion import _conectar
-from perfiles import bloquear_perfil, saldo_cliente
+import persistencia as datos
+from perfiles import bloquear_perfil
 
 
 class RecompensaNoDisponible(Exception):
@@ -22,71 +22,76 @@ class CostoDeRecompensaModificado(Exception):
     pass
 
 
-def consultar_recompensas(cliente_id: int, canje_id: int | None = None):
-    with _conectar() as conexion:
-        catalogo = conexion.execute(
-            """
-            SELECT id, nombre, descripcion, costo_puntos, imagen
-            FROM recompensas WHERE activa ORDER BY id
-            """
-        ).fetchall()
-        recientes = conexion.execute(
-            """
-            SELECT ca.fecha, ca.puntos_descontados, r.nombre
-            FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
-            WHERE ca.cliente_id = %s ORDER BY ca.fecha DESC, ca.id DESC LIMIT 5
-            """,
-            (cliente_id,),
-        ).fetchall()
-        confirmado = None
-        if canje_id is not None:
-            confirmado = conexion.execute(
-                """
-                SELECT ca.puntos_descontados, r.nombre
-                FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
-                WHERE ca.cliente_id = %s AND ca.id = %s
-                """,
-                (cliente_id, canje_id),
-            ).fetchone()
-    return catalogo, recientes, confirmado
+class SolicitudNoEncontrada(Exception):
+    pass
 
 
-def canjear(cliente_id: int, recompensa_id: int, operacion: UUID, costo_confirmado: int) -> int:
-    with _conectar() as conexion:
-        conexion.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+def consultar_recompensas(cliente_id: int, canje_id: int | None = None, operacion: UUID | None = None):
+    with datos.conectar() as conexion:
+        catalogo = datos.catalogo_activo(conexion)
+        recientes = datos.canjes_recientes(conexion, cliente_id)
+        solicitudes = datos.solicitudes_del_cliente(conexion, cliente_id)
+        solicitud = datos.solicitud_del_cliente(conexion, cliente_id, operacion) if operacion else None
+        if solicitud is not None:
+            canje_id = solicitud["canje_id"]
+        confirmado = datos.canje_del_cliente(conexion, cliente_id, canje_id) if canje_id else None
+    return catalogo, recientes, solicitudes, solicitud, confirmado
+
+
+def _validar_canje(conexion, cliente_id, recompensa_id, costo_solicitado):
+    recompensa = datos.recompensa_para_canje(conexion, recompensa_id)
+    if recompensa is None or not recompensa["activa"]:
+        raise RecompensaNoDisponible
+    costo = recompensa["costo_puntos"]
+    if costo_solicitado != costo:
+        raise CostoDeRecompensaModificado
+    saldo = datos.saldo_cliente(conexion, cliente_id)
+    if saldo < costo:
+        raise SaldoInsuficiente(costo - saldo)
+    return costo
+
+
+def solicitar_canje(cliente_id: int, recompensa_id: int, operacion: UUID, costo_solicitado: int) -> UUID:
+    with datos.conectar() as conexion:
+        datos.usar_lectura_confirmada(conexion)
         bloquear_perfil(conexion, cliente_id)
-        previo = conexion.execute(
-            "SELECT id, recompensa_id FROM canjes WHERE cliente_id = %s AND operacion = %s",
-            (cliente_id, operacion),
-        ).fetchone()
-        if previo is not None:
-            if previo["recompensa_id"] != recompensa_id:
+        previa = datos.bloquear_solicitud(conexion, operacion)
+        if previa is not None:
+            if previa["cliente_id"] != cliente_id or previa["recompensa_id"] != recompensa_id:
                 raise OperacionDeCanjeReutilizada
-            return previo["id"]
+            return operacion
+        if datos.canje_por_operacion(conexion, cliente_id, operacion) is not None:
+            raise OperacionDeCanjeReutilizada
+        costo = _validar_canje(conexion, cliente_id, recompensa_id, costo_solicitado)
+        if datos.guardar_solicitud(conexion, operacion, cliente_id, recompensa_id, costo) is None:
+            raise OperacionDeCanjeReutilizada
+    return operacion
 
-        recompensa = conexion.execute(
-            "SELECT costo_puntos FROM recompensas WHERE id = %s AND activa FOR SHARE",
-            (recompensa_id,),
-        ).fetchone()
-        if recompensa is None:
-            raise RecompensaNoDisponible
 
-        costo = recompensa["costo_puntos"]
-        if costo_confirmado != costo:
-            raise CostoDeRecompensaModificado
-        saldo = saldo_cliente(conexion, cliente_id)
-        if saldo < costo:
-            raise SaldoInsuficiente(costo - saldo)
+def confirmar_canje(operacion: UUID, empleado_id: str) -> int:
+    with datos.conectar() as conexion:
+        datos.usar_lectura_confirmada(conexion)
+        referencia = datos.solicitud_para_bloqueo(conexion, operacion)
+        if referencia is None:
+            raise SolicitudNoEncontrada
+        cliente_id = referencia["cliente_id"]
+        bloquear_perfil(conexion, cliente_id)
+        solicitud = datos.bloquear_solicitud(conexion, operacion)
+        if solicitud["canje_id"] is not None:
+            return solicitud["canje_id"]
+        recompensa_id = solicitud["recompensa_id"]
+        costo = _validar_canje(conexion, cliente_id, recompensa_id, solicitud["costo_solicitado"])
+        canje = datos.guardar_canje(conexion, cliente_id, recompensa_id, costo, operacion)
+        datos.guardar_debito(conexion, canje, -costo)
+        datos.enlazar_canje(conexion, operacion, canje, empleado_id)
+    return canje
 
-        canje = conexion.execute(
-            """
-            INSERT INTO canjes (cliente_id, recompensa_id, puntos_descontados, operacion)
-            VALUES (%s, %s, %s, %s) RETURNING id
-            """,
-            (cliente_id, recompensa_id, costo, operacion),
-        ).fetchone()
-        conexion.execute(
-            "INSERT INTO movimientos_puntos (canje_id, puntos) VALUES (%s, %s)",
-            (canje["id"], -costo),
-        )
-        return canje["id"]
+
+def consultar_solicitudes_pendientes(operacion: UUID | None = None):
+    with datos.conectar() as conexion:
+        return datos.solicitudes_pendientes(conexion, operacion)
+
+
+def solicitud_con_canje_confirmado(operacion: UUID) -> bool:
+    with datos.conectar() as conexion:
+        return datos.solicitud_con_canje_confirmado(conexion, operacion)

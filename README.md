@@ -1,8 +1,8 @@
 # Café Rewards
 
-Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras ya pagadas, consulta su saldo y canjea recompensas. No procesa pagos, pedidos ni entregas.
+Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y solicita recompensas que confirma un empleado autorizado. No procesa pagos, pedidos ni entregas.
 
-**Ampliación en revisión:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
+**[Corrección de observaciones](docs/quality/ACADEMIC_REMEDIATION.md):** evidencia de pago y confirmación de canje en backend. **Ampliación histórica:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
 
 ## Arranque local
 
@@ -37,13 +37,14 @@ Si falta alguna base, sigue la [preparación de un entorno nuevo](#preparación-
 
 #### Aplica la ampliación de datos
 
-Si la base de demostración ya tiene el esquema original, aplica únicamente las ampliaciones incrementales en una transacción:
+Si la base autorizada ya contiene 001 y 002, aplica **solo** `003_remediacion_academica.sql` con la misma envoltura transaccional de abajo. La migración no se aplica al arrancar la aplicación y no atribuye pagos ni autorizaciones históricas. Si la base de demostración solo tiene el esquema original, aplica todas las ampliaciones incrementales en una transacción:
 
 ```sh
 PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
   -v ON_ERROR_STOP=1 --single-transaction \
   -f sql/001_perfiles_referencias.sql -f sql/perfiles_demo.sql \
-  -f sql/002_recompensas_canjes.sql -f sql/recompensas_demo.sql
+  -f sql/002_recompensas_canjes.sql -f sql/recompensas_demo.sql \
+  -f sql/003_remediacion_academica.sql
 ```
 
 Para una base vacía, aplica antes el [esquema base](#preparación-de-un-entorno-nuevo). Los scripts de demostración no duplican filas ni reponen referencias ya utilizadas. Si un código o referencia de semilla está ocupado por un registro anterior, la carga se detiene y revierte; no borres ni renombres registros para forzarla.
@@ -67,6 +68,16 @@ Si el sandbox de macOS impide que Node lea su configuración de OpenSSL, antepó
 
 ### 3. Arranca FastAPI y abre la aplicación
 
+Para el recorrido de empleado, configura deliberadamente un solo operador de demostración antes de iniciar el servidor (sin añadir su clave a Git ni a la URL). El identificador admite de 1 a 40 letras ASCII, dígitos, guiones o guiones bajos. Si falta la configuración o el formato no es válido, las rutas de empleado no se habilitan. Ejemplo para Bash o Zsh:
+
+```sh
+export CAFE_DEMO_EMPLEADO=1 CAFE_EMPLEADO_ID=empleado-demo
+printf 'Clave local de demostración (12–128 caracteres): '
+read -rs CAFE_EMPLEADO_CLAVE
+printf '\n'
+export CAFE_EMPLEADO_CLAVE
+```
+
 ```sh
 "$entorno/venv/bin/python" -B -m uvicorn principal:aplicacion --host 127.0.0.1 --port 8000
 ```
@@ -75,16 +86,17 @@ Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Si el puerto ya está ocu
 
 ## Guion de exposición
 
-1. Entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**, diez compras históricas y diez referencias disponibles.
-2. En **Compras → Pendientes**, acredita `PENDIENTE-MARINA-01`: **$159 MXN → 15 puntos**. Verifica que aparece en el historial y ya no en Pendientes.
-3. En **Recompensas**, confirma un **Espresso (50 puntos)**. Se abre el comprobante con su QR de referencia. Si partiste del saldo de semilla, el saldo queda en **195 puntos**. Cierra el comprobante y consulta el canje reciente.
-4. Pulsa **Cambiar cuenta** y entra con **ana@example.com**. Verás solo las compras y el saldo de Ana.
+1. En un navegador, entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**. En un perfil de navegador separado, inicia sesión como empleado en **/empleado/acceso**.
+2. En **Compras → Pendientes**, comprueba que `PENDIENTE-MARINA-01` no puede acreditarse sin evidencia. Como empleado, registra la atestación de pago externo para esa referencia. Como cliente, acredita **$159 MXN → 15 puntos** y comprueba el historial.
+3. Como cliente, solicita un **Espresso (50 puntos)**. Comprueba que el estado es pendiente y el saldo sigue en **245** si partiste del saldo de semilla.
+4. Como empleado, confirma la solicitud en **/empleado/canjes**. Vuelve a **Recompensas** como cliente y abre el comprobante. Comprueba el QR, el canje reciente y los **195 puntos** restantes en el ejemplo.
+5. Pulsa **Cambiar cuenta** y entra con **ana@example.com**. Comprueba que solo muestra sus propios datos.
 
 Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres el historial. La reserva histórica `DEMO-003` (Marina Flores) no se utiliza en este guion.
 
 **Perfiles ficticios:** `ana@example.com`, `diego@example.com`, `marina@example.com`, `lucia@example.com`, `mateo@example.com`, `sofia@example.com`, `daniel@example.com`, `valeria@example.com`, `alex@example.com` y `camila@example.com`.
 
-**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual histórico está separado y desactivado por defecto. Para mostrarlo deliberadamente, inicia FastAPI con `CAFE_DEMO_EMPLEADO=1` y abre `/empleado` en la misma dirección local.
+**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual en `/empleado` exige sesión del operador y atestación explícita del pago externo. El operador no se puede crear desde la aplicación. Esta habilitación local no sustituye un sistema de identidades.
 
 ## Pruebas
 
@@ -92,7 +104,7 @@ Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres e
 "$entorno/venv/bin/python" -B -m pytest -p no:cacheprovider -q -rs tests/
 ```
 
-Consulta el [resultado ejecutado](docs/quality/TASK-009-011.md#verificación). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
+Consulta el [resultado ejecutado](docs/quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
 
 ## Preparación de un entorno nuevo
 

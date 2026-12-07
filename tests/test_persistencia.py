@@ -7,9 +7,11 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
+from empleado_pruebas import EMPLEADO_PRUEBA, configurar_empleado, entrar_empleado
+
 
 @pytest.fixture
-def base_aislada(monkeypatch):
+def base_aislada(monkeypatch, request):
     url = os.environ.get("CAFE_TEST_DATABASE_URL")
     if not url:
         pytest.skip("Configura CAFE_TEST_DATABASE_URL con una base local desechable.")
@@ -47,10 +49,11 @@ def base_aislada(monkeypatch):
                 for archivo in (
                     "esquema.sql", "clientes_demo.sql", "001_perfiles_referencias.sql",
                     "002_recompensas_canjes.sql",
+                    *(() if getattr(request, "param", None) == "previa_003" else ("003_remediacion_academica.sql",)),
                 ):
                     conexion.execute((scripts / archivo).read_text(encoding="utf-8"))
             monkeypatch.setenv("CAFE_DATABASE_URL", url_aislada)
-            monkeypatch.setenv("CAFE_DEMO_EMPLEADO", "1")
+            configurar_empleado(monkeypatch)
             yield url_aislada
         finally:
             administrador.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(identificador))
@@ -83,8 +86,10 @@ def test_compra_persiste_muestra_saldo_y_rechaza_duplicado(base_aislada, importe
         "referencia": "DEMO-VENTA",
         "importe": importe,
         "puntos": "999",
+        "pago_confirmado": "1",
     }
     with TestClient(aplicacion) as cliente:
+        formulario["csrf"] = entrar_empleado(cliente)
         seleccion = cliente.get("/empleado", params={"codigo": "DEMO-001"})
         assert seleccion.status_code == 200
         assert "Ana Rivera" in seleccion.text
@@ -101,6 +106,7 @@ def test_compra_persiste_muestra_saldo_y_rechaza_duplicado(base_aislada, importe
         assert duplicado.status_code == 409
 
     with TestClient(aplicacion) as cliente_nuevo:
+        entrar_empleado(cliente_nuevo)
         recarga = cliente_nuevo.get("/empleado", params={"codigo": "DEMO-001"})
     assert recarga.status_code == 200
     assert "Ana Rivera" in recarga.text
@@ -111,6 +117,11 @@ def test_compra_persiste_muestra_saldo_y_rechaza_duplicado(base_aislada, importe
     assert compras == [("DEMO-VENTA", Decimal(importe))]
     assert len(movimientos) == 1
     assert sum(acreditados for _, acreditados in movimientos) == puntos
+    import psycopg
+    with psycopg.connect(base_aislada) as bd:
+        assert bd.execute("SELECT pago_confirmado_por, pago_confirmado_en IS NOT NULL FROM compras").fetchone() == (
+            EMPLEADO_PRUEBA, True,
+        )
 
 
 def test_cliente_inexistente_no_genera_compra_ni_puntos(base_aislada):
@@ -119,7 +130,8 @@ def test_cliente_inexistente_no_genera_compra_ni_puntos(base_aislada):
     with TestClient(aplicacion) as cliente:
         respuesta = cliente.post(
             "/empleado/compras",
-            data={"codigo": "DEMO-999", "referencia": "DEMO-VENTA", "importe": "159"},
+            data={"codigo": "DEMO-999", "referencia": "DEMO-VENTA", "importe": "159",
+                  "pago_confirmado": "1", "csrf": entrar_empleado(cliente)},
         )
 
     assert respuesta.status_code == 404
@@ -132,6 +144,9 @@ def test_duplicado_conserva_contexto_y_permite_corregir_referencia(base_aislada)
     previa = {"codigo": "DEMO-001", "referencia": "VENTA-ANTERIOR", "importe": "159"}
     borrador = dict(previa, importe="24.50")
     with TestClient(aplicacion) as cliente:
+        csrf = entrar_empleado(cliente)
+        previa.update(csrf=csrf, pago_confirmado="1")
+        borrador.update(csrf=csrf, pago_confirmado="1")
         assert cliente.post("/empleado/compras", data=previa, follow_redirects=False).status_code == 303
         respuesta = cliente.post("/empleado/compras", data=borrador)
         assert respuesta.status_code == 409
@@ -155,7 +170,8 @@ def test_datos_invalidos_conservan_cliente_y_borrador(base_aislada):
 
     with TestClient(aplicacion) as cliente:
         respuesta = cliente.post(
-            "/empleado/compras", data={"codigo": "DEMO-002", "referencia": "", "importe": "0"}
+            "/empleado/compras",
+            data={"codigo": "DEMO-002", "referencia": "", "importe": "0", "csrf": entrar_empleado(cliente)}
         )
     assert respuesta.status_code == 422
     _verificar_saldo(respuesta.text, 0)
@@ -177,8 +193,55 @@ def test_si_falla_la_acreditacion_se_revierte_la_compra(base_aislada):
     with TestClient(aplicacion, raise_server_exceptions=False) as cliente:
         respuesta = cliente.post(
             "/empleado/compras",
-            data={"codigo": "DEMO-001", "referencia": "DEMO-VENTA", "importe": "159"},
+            data={"codigo": "DEMO-001", "referencia": "DEMO-VENTA", "importe": "159",
+                  "pago_confirmado": "1", "csrf": entrar_empleado(cliente)},
         )
 
-    assert respuesta.status_code >= 400
+    assert respuesta.status_code == 500
     assert _filas_guardadas(base_aislada) == ([], [])
+
+
+def test_empleado_manual_requiere_atestacion(base_aislada):
+    from principal import aplicacion
+
+    formulario = {"codigo": "DEMO-001", "referencia": "VENTA-SIN-PAGO", "importe": "159"}
+    with TestClient(aplicacion) as cliente:
+        assert cliente.post("/empleado/compras", data=formulario).status_code == 403
+        csrf = entrar_empleado(cliente)
+        respuesta = cliente.post("/empleado/compras", data={**formulario, "csrf": csrf})
+    assert respuesta.status_code == 409
+    assert "Confirma el pago externo" in respuesta.text
+    assert _filas_guardadas(base_aislada) == ([], [])
+
+
+@pytest.mark.parametrize("base_aislada", ["previa_003"], indirect=True)
+def test_migracion_003_preserva_historico_y_es_repetible(base_aislada):
+    import psycopg
+
+    ruta = Path(__file__).resolve().parents[1] / "sql"
+    with psycopg.connect(base_aislada) as bd:
+        for archivo in ("perfiles_demo.sql", "recompensas_demo.sql"):
+            bd.execute((ruta / archivo).read_text(encoding="utf-8"))
+        canje = bd.execute("""
+            INSERT INTO canjes (cliente_id, recompensa_id, puntos_descontados, operacion)
+            SELECT cl.id, r.id, r.costo_puntos, %s
+            FROM clientes cl CROSS JOIN recompensas r WHERE cl.codigo='CLIENTE-MARINA' AND r.nombre='Espresso'
+            RETURNING id
+        """, (uuid4(),)).fetchone()[0]
+        bd.execute("INSERT INTO movimientos_puntos (canje_id, puntos) VALUES (%s, %s)", (canje, -50))
+        consultas = (
+            "SELECT id, cliente_id, referencia, importe, fecha FROM compras ORDER BY id",
+            "SELECT * FROM canjes ORDER BY id",
+            "SELECT referencia, cliente_id, importe, fecha, compra_id FROM referencias_pendientes ORDER BY referencia",
+            "SELECT * FROM movimientos_puntos ORDER BY id",
+        )
+        previo = [bd.execute(consulta).fetchall() for consulta in consultas]
+        assert list(map(len, previo)) == [100, 1, 100, 101]
+        for _ in range(2):
+            bd.execute((ruta / "003_remediacion_academica.sql").read_text(encoding="utf-8"))
+        assert [bd.execute(consulta).fetchall() for consulta in consultas] == previo
+        for tabla in ("compras", "referencias_pendientes"):
+            assert bd.execute(
+                f"SELECT DISTINCT pago_confirmado_por, pago_confirmado_en FROM {tabla}"
+            ).fetchall() == [(None, None)]
+        assert bd.execute("SELECT COUNT(*) FROM solicitudes_canjes").fetchone() == (0,)

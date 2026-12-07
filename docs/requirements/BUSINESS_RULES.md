@@ -7,12 +7,12 @@ Las cinco reglas están **pendientes de aprobación**. Los casos definidos no re
 | Regla | Ámbito | Aplicación en la demo y límite |
 |---|---|---|
 | RN-001 | Tramo del MVP verificado | Tasa fija de un punto cada 10 MXN completos, sin redondeo al alza. La elegibilidad y la política comercial no se confirmaron. |
-| RN-002 | Tramo ampliado · TASK-010 | Una referencia precargada pertenece a un solo cliente, determina el importe y se utiliza en la misma transacción que acredita los puntos. El pago se asume realizado. |
-| RN-003 | Tramo autorizado · TASK-011 | El cliente confirma un canje ficticio de una recompensa activa. Se valida el saldo bajo bloqueo, se guarda el costo aplicado y se descuenta una sola vez por operación. Si cambió el costo mostrado, se exige nueva confirmación sin débito. No hay entrega física ni inventario. |
+| RN-002 | Tramo corregido · DEF-001 | Una referencia precargada pertenece a un solo cliente y determina el importe. La acreditación exige fecha y operador de la atestación interna de pago; consumo y crédito se confirman juntos. |
+| RN-003 | Tramo corregido · DEF-002 | El cliente solicita sin débito; un empleado autorizado confirma si recompensa, costo y saldo siguen vigentes. Se guarda el costo aplicado y se debita una sola vez. Si cambia el costo, se necesita otra solicitud. No hay entrega física ni inventario. |
 | RN-004 | Tramo ampliado · TASK-011 | El saldo suma créditos y débitos del cliente de la sesión; los puntos no se transfieren, monetizan ni vencen. Esto no verifica una política comercial. |
 | RN-005 | Ampliación futura | No hay anulación ni compensación de compras confirmadas. El rollback verificado ante un fallo de acreditación no es una anulación. |
 
-La evidencia aplicable a la demo está en el [informe de validación](../quality/VALIDATION_REPORT.md). Las formulaciones que siguen conservan la propuesta conceptual de Foundation.
+La evidencia aplicable a la demo está en el [acta de remediación](../quality/ACADEMIC_REMEDIATION.md) y en el [informe histórico](../quality/VALIDATION_REPORT.md). Las formulaciones que siguen conservan la propuesta conceptual de Foundation.
 
 ## RN-001 — Acumulación
 

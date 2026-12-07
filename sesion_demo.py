@@ -19,6 +19,8 @@ class Sesion:
     cliente_id: int | None
     csrf: str
     caduca: float
+    empleado_id: str | None = None
+    version_empleado: bytes | None = None
 
 
 def sesion_actual(solicitud: Request) -> Sesion | None:
@@ -31,10 +33,15 @@ def sesion_actual(solicitud: Request) -> Sesion | None:
         return sesion
 
 
-def crear_sesion(solicitud: Request, cliente_id: int | None = None) -> tuple[str, Sesion]:
+def crear_sesion(
+    solicitud: Request, cliente_id: int | None = None, *,
+    empleado_id: str | None = None, version_empleado: bytes | None = None,
+) -> tuple[str, Sesion]:
+    if cliente_id is not None and empleado_id is not None:
+        raise ValueError("Una sesión no puede representar dos cuentas.")
     identificador = token_urlsafe(32)
     ahora = monotonic()
-    sesion = Sesion(cliente_id, token_urlsafe(32), ahora + _DURACION)
+    sesion = Sesion(cliente_id, token_urlsafe(32), ahora + _DURACION, empleado_id, version_empleado)
     with _cerrojo:
         _sesiones.pop(solicitud.cookies.get(COOKIE), None)
         for clave, anterior in tuple(_sesiones.items()):

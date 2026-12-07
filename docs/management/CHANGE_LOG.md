@@ -34,3 +34,14 @@ El arquitecto autorizó TASK-009 (identidad editorial móvil), TASK-010 (perfile
 4. Aplicar cambios autorizados y enlazar evidencia, artefactos, versión y validación. Mantener identificadores estables y el historial previo.
 
 **Criterio de cierre de un CR:** decisión, persona responsable, razón y evidencia verificables. No se crearán registros ficticios.
+
+## Corrección de las desviaciones observadas por el docente — 07/12/2026
+
+Solicitante: responsable del proyecto, a partir de la evaluación docente. Autorización: encargo explícito CAFE-REWARDS-ACADEMIC-REMEDIATION-001. Estas son correcciones de defectos para restaurar la línea base, no cambios retroactivos al significado de los requisitos. No se atribuye una aprobación docente o de cafetería.
+
+| ID | Especificado → observado | Impacto y alternativas | Decisión aplicada | Componentes y verificación |
+|---|---|---|---|---|
+| DEF-001 · RF-006 CA1–CA2 | Acreditar solo una compra pagada → se aceptaba la referencia sin evidencia de pago (RED: 303 en vez de 409). | Afectaba compra, crédito y saldo; asumir que una precarga equivale a pago no demuestra el criterio. Integrar un pago real excede el alcance. | Exigir atestación interna de un empleado autenticado y registrar fecha/actor; una referencia sin evidencia no escribe ningún crédito. No inferir evidencia de filas previas. | Servicios de compra, rutas de empleado/cliente, persistencia y migración 003. CP-031, CP-032 y CP-037 en el [plan](../quality/QUALITY_PLAN.md). |
+| DEF-002 · RF-011 CA1–CA4 | El cliente solicita y un empleado confirma → el cliente ejecutaba el débito (RED: canje de 50 y movimiento de −50). | Afectaba el libro, el estado del canje y el QR; ocultar el botón no controla la ruta. Una administración multirol no es necesaria. | Separar solicitud sin débito de confirmación por operador autenticado; revalidar condiciones y persistir canje, movimiento y vínculo conjuntamente. QR solo al confirmar. | Servicios de canje, sesión, plantillas, persistencia y migración 003. CP-033 a CP-037 en el [plan](../quality/QUALITY_PLAN.md). |
+
+Estado: remediación en revisión académica. El [informe de remediación](../quality/ACADEMIC_REMEDIATION.md) separa lo reproducido, lo corregido y lo que aún requiere revisión externa.

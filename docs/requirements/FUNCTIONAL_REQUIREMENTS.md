@@ -10,15 +10,15 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 |---|---|---|
 | RF-001 | Diseño conceptual | El registro de cuentas está documentado; la demo solo tiene clientes ficticios precargados. |
 | RF-002 | Tramo autorizado · TASK-010 | Entrada por correo precargado y salida de la sesión del cliente ficticio; no verifica posesión del correo ni implementa credenciales reales. |
-| RF-003 | Tramo autorizado · TASK-010 | La sesión determina el perfil y la propiedad de cada operación del cliente. No implementa los roles ni los permisos de Foundation. |
+| RF-003 | Tramo autorizado · TASK-010 | La sesión determina el perfil y la propiedad de cada operación del cliente. Un operador preconfigurado autoriza pagos y canjes; no se implementa la administración de roles de Foundation. |
 | RF-004 | Ampliación futura | Generar y mostrar un QR requiere autorización y diseño de identidad; no se implementó. |
 | RF-005 | Ampliación futura | No se implementó ni se validó QR. La consulta manual por código no acredita este requisito. |
-| RF-006 | Tramo ampliado · TASK-010 | El cliente acredita una referencia propia precargada, sin enviar el importe. Permanece el recorrido manual separado del empleado; no se verifica el pago. |
+| RF-006 | Tramo corregido · DEF-001 | La compra manual exige atestación de pago por el empleado autenticado. Una referencia propia precargada solo acredita tras una atestación interna persistida, sin obtener el importe ni el estado de pago del cliente. No se procesa el pago. |
 | RF-007 | Tramo del MVP verificado | Tasa fija de un punto por cada 10 MXN completos y confirmación o reversión conjunta con la compra. No hay tasa configurable. |
 | RF-008 | Tramo ampliado · TASK-010/011 | Saldo del cliente de la sesión derivado de créditos y débitos persistidos. |
 | RF-009 | Tramo ampliado · TASK-010 | Historial propio con fecha, referencia, importe y puntos, separado de las referencias pendientes. |
 | RF-010 | Tramo autorizado · TASK-011 | Catálogo de recompensas activas, costo, imagen y disponibilidad según saldo. |
-| RF-011 | Tramo autorizado · TASK-011 | Canje ficticio desde el perfil, con confirmación, saldo suficiente e historial del costo aplicado. No implica entrega física ni verificación por empleado. |
+| RF-011 | Tramo corregido · DEF-002 | Solicitud sin débito desde el perfil y confirmación exclusiva por empleado autorizado. Se revalida recompensa, costo y saldo; no se implementa entrega física ni QR de identificación. |
 | RF-012 | Ampliación futura | Administración de recompensas; no se implementó. |
 | RF-013 | Ampliación futura | Tasa configurable; no se implementó. |
 | RF-014 | Ampliación futura | Gestión administrativa de empleados; no se implementó. |

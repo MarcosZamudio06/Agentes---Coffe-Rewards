@@ -34,7 +34,7 @@
     </form>
   </details>
   <section class="cliente-seccion" aria-labelledby="titulo-pendientes">
-    <div class="cliente-seccion__cabecera"><h2 id="titulo-pendientes">Compras disponibles</h2></div>
+    <div class="cliente-seccion__cabecera"><h2 id="titulo-pendientes">Compras pendientes</h2></div>
     {% if pendientes %}
       <ul class="cliente-lista">
         {% for compra in pendientes %}
@@ -44,12 +44,16 @@
               <p class="cliente-fila__titulo">{{ compra.referencia }}</p>
               <p class="cliente-fila__meta"><time datetime="{{ compra.fecha.isoformat() }}">{{ compra.fecha | fecha_corta }}</time> · &#36;{{ "%.2f"|format(compra.importe) }} MXN</p>
             </div>
+            {% if compra.pago_confirmado_en %}
             <form class="cliente-fila__accion" method="post" action="/compras/acreditar" data-envio="Acreditando…">
               <input type="hidden" name="csrf" value="{{ csrf }}">
               <input type="hidden" name="referencia" value="{{ compra.referencia }}">
               <button class="cliente-boton cliente-boton--secundario cliente-boton--compacto" type="submit"
                 aria-label="Acreditar {{ compra.referencia }}">Acreditar</button>
             </form>
+            {% else %}
+            <p class="cliente-fila__meta">Pago por confirmar</p>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>

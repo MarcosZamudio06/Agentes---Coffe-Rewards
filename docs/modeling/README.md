@@ -1,56 +1,41 @@
 # Modelado académico de Café Rewards
 
-Ocho diagramas para la revisión académica. El proceso real de la cafetería no se levantó: el **AS-IS es hipotético**. El **TO-BE** modela el recorrido propuesto para el MVP; su comportamiento técnico está respaldado por [TASK-006](../quality/VALIDATION_REPORT.md). El sistema conceptual de Foundation incluye ampliaciones que no existen en la aplicación congelada.
+Las figuras distinguen **hipótesis**, **diseño conceptual** y **recorrido local**. El AS-IS no se observó en una cafetería. En el TO-BE no se procesan pagos: se usa evidencia interna, y el cliente solicita canjes sin debitarlos hasta que un empleado autorizado confirme. La [matriz RF–CU](../requirements/TRACEABILITY_MATRIX.md) define la trazabilidad de los modelos.
 
-| Figura | Nivel representado | Evidencia o fuente |
+| Vista | Nivel representado | Evidencia o fuente |
 |---|---|---|
-| 1. [Procesos AS-IS y TO-BE](processes/README.md) | Hipótesis y objetivo académico | [Alcance](../project/MVP_SCOPE.md) y [ENT-001 pendiente](../requirements/elicitation/INTERVIEW.md). |
-| 2. [BPMN-001](bpmn/README.md) | TO-BE de compra y acreditación | CU-003 y CU-004; fuente editable no ejecutable. |
-| 3. [Casos de uso UML](uml/README.md#casos-de-uso) | Sistema conceptual | Tres actores y ocho fichas; CU-003 y CU-004 tienen un tramo verificado. |
-| 4. [Modelo de dominio](dominio.svg) | Sistema conceptual | Conceptos y relaciones de negocio, sin tecnología. |
-| 5. [Clases UML](uml/README.md#clases) | Sistema conceptual | Diez clases con responsabilidades y multiplicidades; no son clases Python. |
-| 6. [Entidad–relación](entidad-relacion.svg) | PostgreSQL físico histórico | Tres tablas del esquema original. Véase el [modelo físico ampliado](#modelo-físico-ampliado-task-010011). |
-| 7. [Arquitectura](arquitectura.svg) | MVP implementado | Aplicación monolítica local y ruta a PostgreSQL. |
-| 8. [Secuencia de registro](secuencia-compra.svg) | MVP implementado | Validación, transacción y consulta posterior; no incluye cobro. |
+| [Procesos AS-IS y TO-BE](processes/README.md) | Hipótesis y objetivo académico | [Alcance](../project/MVP_SCOPE.md) y [ENT-001 pendiente](../requirements/elicitation/INTERVIEW.md). |
+| [BPMN-001](bpmn/README.md) | TO-BE de compra y acreditación | CU-003; fuente editable no ejecutable con decisión de pago. |
+| [Casos de uso UML](uml/README.md#casos-de-uso) | Sistema conceptual y tramos locales | Tres actores y ocho fichas; CU-002–CU-005 con tramos locales. |
+| [Modelo de dominio](dominio.svg) | Sistema conceptual | Conceptos de negocio, incluida la separación solicitud/canje. |
+| [Clases UML](uml/README.md#clases) | Sistema conceptual | Once clases, no equivalentes a clases Python. |
+| [Entidad–relación](entidad-relacion.svg) | PostgreSQL físico | Esquema y migraciones acumuladas. |
+| [Arquitectura](arquitectura.svg) | Monolito local | Presentación, reglas, persistencia y límite transaccional. |
+| [Secuencia de compra](secuencia-compra.svg) | Tramo local CU-003 | Comprueba pago externo de forma interna antes de acreditar. |
+| [Secuencia de canje](secuencia-canje.svg) | Tramo local CU-005 | Solicitud, confirmación separada, débito y comprobante. |
 
-## Clases conceptuales propuestas
+## Clases conceptuales
 
-| N.º | Concepto | Propósito en el dominio |
+| N.º | Clase | Responsabilidad |
 |---:|---|---|
-| 1 | Usuario | Persona con identidad para autenticación y acceso. |
-| 2 | Cliente | Participante con puntos, historial y derecho a solicitar recompensas. |
-| 3 | Empleado | Operador que identifica clientes y registra compras y canjes. |
-| 4 | Administrador | Responsable de configuración, supervisión y anulaciones autorizadas. |
-| 5 | Compra | Registro de consumo ya pagado con referencia y estado conceptual. |
-| 6 | MovimientoPuntos | Efecto histórico y auditable de una operación sobre el saldo. |
-| 7 | Recompensa | Beneficio con costo en puntos, vigencia y disponibilidad manual. |
-| 8 | Canje | Registro de una entrega autorizada y del costo aplicado. |
-| 9 | CodigoQR | Identificador opaco empleado para reconocer al cliente. |
+| 1 | Usuario | Identidad conceptual para autenticación y acceso. |
+| 2 | Cliente | Participante que tiene historial y puede solicitar recompensas. |
+| 3 | Empleado | Operador que atesta un pago externo y autoriza un canje. |
+| 4 | Administrador | Configuración, supervisión y anulaciones (diseño futuro). |
+| 5 | Compra | Registro de consumo con referencia, importe y evidencia de pago externo. |
+| 6 | MovimientoPuntos | Efecto de una compra o un canje sobre el saldo. |
+| 7 | Recompensa | Beneficio con costo en puntos y vigencia. |
+| 8 | Canje | Resultado confirmado por empleado, con el costo histórico aplicado. |
+| 9 | CodigoQR | Identificador opaco de cliente en el diseño futuro; no es el comprobante de canje. |
 | 10 | ProgramaFidelizacion | Configuración y políticas de acumulación y canje. |
+| 11 | SolicitudCanje | Petición identificable, sin débito mientras está pendiente. |
 
-Estas diez clases conceptuales **no implican diez tablas ni diez clases Python**. El modelo de dominio expresa conceptos y vínculos; las clases UML añaden atributos, responsabilidades y multiplicidades, sin imponer estructura de implementación.
+## Modelo físico ampliado
 
-## Modelo físico ampliado (TASK-010/011)
+El [DDL original](../../sql/esquema.sql) se conserva. La [migración 001](../../sql/001_perfiles_referencias.sql) añade correos precargados y referencias con cliente e importe. Una referencia consumida apunta a una compra con la misma identidad. La [migración 002](../../sql/002_recompensas_canjes.sql) añade catálogo y canjes. Cada movimiento tiene **una compra o un canje como origen, nunca ambos**, y el saldo se deriva de sus movimientos.
 
-```mermaid
-erDiagram
-  CLIENTES ||--o{ COMPRAS : realiza
-  CLIENTES ||--o{ REFERENCIAS_PENDIENTES : posee
-  COMPRAS |o--o| REFERENCIAS_PENDIENTES : consume
-  CLIENTES ||--o{ CANJES : confirma
-  RECOMPENSAS ||--o{ CANJES : identifica
-  COMPRAS |o--o| MOVIMIENTOS_PUNTOS : acredita
-  CANJES |o--o| MOVIMIENTOS_PUNTOS : descuenta
-```
+La [migración 003](../../sql/003_remediacion_academica.sql) añade `pago_confirmado_en` y `pago_confirmado_por` a referencias y compras. Estos campos no se completan retrospectivamente. `solicitudes_canjes` guarda la operación, cliente, recompensa y costo solicitado; el estado pendiente/confirmado se deriva de su vínculo único al canje. La confirmación conserva `confirmada_por`; el vínculo compuesto evita que apunte a un canje de otro cliente, recompensa u operación. Los canjes históricos pueden no tener solicitud asociada. Si la confirmación falla o el costo cambió, no se realiza débito ni se emite comprobante.
 
-El [DDL original](../../sql/esquema.sql) se conserva. La [migración de perfiles](../../sql/001_perfiles_referencias.sql) agrega correo canónico único (nulo para registros históricos sin cuenta) y referencias con importe, fecha y cliente. Una referencia consumida apunta a su compra; la clave foránea compuesta exige que coincidan cliente y referencia.
+## Modelo físico original (TASK-006, histórico)
 
-La [migración de canjes](../../sql/002_recompensas_canjes.sql) agrega catálogo y canjes, y amplía los orígenes posibles del movimiento. Cada movimiento apunta a **una compra o un canje, nunca ambos**. El saldo no se almacena: suma movimientos del cliente. Cada canje guarda su costo histórico; la aplicación crea un único débito dentro de la misma transacción y serializa decisiones de saldo por cliente.
-
-## Modelo físico de PostgreSQL (TASK-006, histórico)
-
-![Tres tablas PostgreSQL con tipos, unicidad y restricciones](entidad-relacion.svg)
-
-La fuente es [esquema.sql](../../sql/esquema.sql). Las tres claves primarias son `INTEGER GENERATED ALWAYS AS IDENTITY`. Todo campo no clave de las tres tablas es `NOT NULL` y las claves foráneas no declaran borrado en cascada. El DDL exige un cliente por compra y permite de cero a varias compras por cliente; cada movimiento apunta a exactamente una compra y solo se admite cero o un movimiento por compra a nivel físico. En el camino de éxito, la aplicación confirma **una compra y un movimiento**, incluso si la acreditación es cero, en la misma transacción. No existe columna de saldo: la consulta lo deriva de los movimientos persistidos.
-
-**Estado documental:** figuras elaboradas para revisión; pendientes de contraste del AS-IS con la cafetería, rúbrica oficial y aprobación académica. Ninguno de esos pendientes convierte un modelo conceptual en funcionalidad entregada.
+[Consultar la figura histórica de tres tablas](entidad-relacion-task-006.svg). Su propósito es documentar el esquema de cierre de TASK-006, no describir el estado actual. Las figuras actuales tampoco acreditan un proceso real ni aprobación académica; consulta el [plan de calidad](../quality/QUALITY_PLAN.md) y el informe de ejecución.

@@ -7,8 +7,8 @@
 | Informe integrado y exposición | [Informe final](academic/FINAL_REPORT.md), [guía de exposición](academic/PRESENTATION_GUIDE.md) |
 | Alcance y criterios de la demostración | [MVP](project/MVP_SCOPE.md) |
 | Arranque de la demo | [README del proyecto](../README.md); [TASK-005](project/INICIO_CODEX.md) como antecedente |
-| Método y orden de trabajo | [Método](project/DEVELOPMENT_METHODOLOGY.md), [plan](project/ROADMAP.md), [backlog](management/BACKLOG.md) |
-| Solución, modelos y evidencia | [Arquitectura](architecture/ARCHITECTURE.md), [diagramas](modeling/README.md), [plan de calidad](quality/QUALITY_PLAN.md), [validación con capturas](quality/VALIDATION_REPORT.md) |
+| Método y orden de trabajo | [Método](project/DEVELOPMENT_METHODOLOGY.md), [roadmap](project/ROADMAP.md), [plan y estimaciones](project/PROJECT_PLAN.md), [backlog](management/BACKLOG.md) |
+| Solución, modelos y evidencia | [Arquitectura](architecture/ARCHITECTURE.md), [diagramas](modeling/README.md), [plan de calidad](quality/QUALITY_PLAN.md), [validación histórica](quality/VALIDATION_REPORT.md), [remediación](quality/ACADEMIC_REMEDIATION.md) |
 | Evidencia académica y decisiones | [Inventario](project/ACADEMIC_DELIVERABLES.md), [registro de cambios](management/CHANGE_LOG.md) |
 | Requisitos y levantamiento | [SRS](requirements/SRS.md), [trazabilidad](requirements/TRACEABILITY_MATRIX.md), [casos de uso](requirements/use-cases/README.md), [entrevista](requirements/elicitation/INTERVIEW.md) y [encuesta](requirements/elicitation/SURVEY.md) no aplicadas |
 | Referencias de ingeniería | [Normas ISO](standards/ISO_STANDARDS.md), [modelos de madurez](standards/MATURITY_MODELS.md) |

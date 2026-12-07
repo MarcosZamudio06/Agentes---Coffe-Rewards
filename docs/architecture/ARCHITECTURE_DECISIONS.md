@@ -2,7 +2,7 @@
 
 > **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
 
-Las restricciones **ESTABLISHED** proceden del encargo inicial; no son evidencia de validación con el cliente. Los detalles **PROPOSED** requieren revisión. Los estados de la tabla pertenecen a Foundation; para distinguir lo construido de lo conceptual, consultar la [arquitectura vigente](ARCHITECTURE.md). Sesiones, QR y CI no forman parte de la demo implementada.
+Las restricciones **ESTABLISHED** proceden del encargo inicial; no son evidencia de validación con el cliente. Los detalles **PROPOSED** requieren revisión. Los estados de la tabla pertenecen a Foundation; para distinguir lo construido de lo conceptual, consultar la [arquitectura vigente](ARCHITECTURE.md). En esta línea base todavía no se habían implementado sesiones, QR ni CI. El estado vigente se indica al final.
 
 | ID y tema | Contexto | Decisión | Justificación | Alternativas y tradeoffs | Consecuencias | Estado |
 |---|---|---|---|---|---|---|
@@ -18,3 +18,15 @@ Las restricciones **ESTABLISHED** proceden del encargo inicial; no son evidencia
 | ADR-010 — Pruebas y CI simplificadas | Se requiere evidencia académica proporcionada y repetible. | Pytest, TestClient, PostgreSQL aislado, Ruff; único job Ubuntu en GitHub Actions sin contenedores ni CD. | Verifica reglas e integración con una secuencia breve. | Solo pruebas manuales no dan evidencia repetible; matrices/automatización E2E agregan costo y quedan fuera. | Exigir CI sin ocultar fallos y pruebas manuales de navegador como complemento. | ESTABLISHED para pruebas pequeñas y CI sencillo; fixtures, umbral y versiones PROPOSED. |
 
 La [arquitectura](ARCHITECTURE.md) desarrolla estos criterios. Registrar solicitudes de modificación en el [control de cambios](../management/CHANGE_LOG.md). Ninguna propuesta habilita tecnologías prohibidas.
+
+## ADR-011 — Separación mínima y atestación local
+
+**Decisión vigente de la corrección académica (07/12/2026).** Mantener un monolito y concentrar SQL en un módulo de persistencia. Los servicios controlan el límite transaccional y las reglas; las rutas determinan actor y sesión. No se incorpora ORM, gestor de identidades, pasarela ni infraestructura distinta.
+
+| Alternativa | Consecuencia |
+|---|---|
+| Conservar SQL y decisiones en una función | Menos módulos a corto plazo, pero no permite explicar ni comprobar el límite entre reglas y persistencia. |
+| Introducir capas genéricas de repositorios, una autoridad externa o un sistema de cobro | Aumenta el costo y excede el alcance local. |
+| Separar funciones Python y reutilizar sesión opaca con operador preconfigurado | Demuestra el control de backend y conserva la atomicidad; no constituye autenticación productiva ni verificación bancaria. |
+
+Los ADR anteriores conservan sus estados históricos. Para QR, la demo vigente solo implementa un comprobante, no la identificación propuesta en ADR-008. La sesión implementada reside en memoria y no en PostgreSQL como proponía ADR-006.

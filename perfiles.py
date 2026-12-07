@@ -1,115 +1,60 @@
 """Consultas y acreditación de compras para perfiles ficticios."""
+import persistencia as datos
 from fidelizacion import (
     ClienteNoEncontrado,
+    PagoNoConfirmado,
     ReferenciaDuplicada,
-    _conectar,
+    ReferenciaNoDisponible,
     calcular_puntos,
 )
 
 
-class ReferenciaNoDisponible(Exception):
-    pass
-
-
 def buscar_perfil(correo: str):
-    with _conectar() as conexion:
-        return conexion.execute(
-            "SELECT id, nombre, correo FROM clientes WHERE correo = %s", (correo,)
-        ).fetchone()
-
-
-def saldo_cliente(conexion, cliente_id: int) -> int:
-    fila = conexion.execute(
-        """
-        SELECT COALESCE(SUM(m.puntos), 0) AS saldo
-        FROM movimientos_puntos m
-        LEFT JOIN compras c ON c.id = m.compra_id
-        LEFT JOIN canjes ca ON ca.id = m.canje_id
-        WHERE c.cliente_id = %s OR ca.cliente_id = %s
-        """,
-        (cliente_id, cliente_id),
-    ).fetchone()
-    return fila["saldo"]
+    with datos.conectar() as conexion:
+        return datos.buscar_perfil(conexion, correo)
 
 
 def consultar_perfil(cliente_id: int):
-    with _conectar() as conexion:
-        perfil = conexion.execute(
-            "SELECT id, nombre, correo FROM clientes WHERE id = %s AND correo IS NOT NULL",
-            (cliente_id,),
-        ).fetchone()
+    with datos.conectar() as conexion:
+        perfil = datos.obtener_perfil(conexion, cliente_id)
         if perfil is None:
             raise ClienteNoEncontrado
-        return perfil, saldo_cliente(conexion, cliente_id)
+        return perfil, datos.saldo_cliente(conexion, cliente_id)
 
 
 def historial_compras(cliente_id: int, limite: int | None = None):
-    with _conectar() as conexion:
-        return conexion.execute(
-            """
-            SELECT c.id, c.referencia, c.importe, c.fecha, m.puntos
-            FROM compras c JOIN movimientos_puntos m ON m.compra_id = c.id
-            WHERE c.cliente_id = %s ORDER BY c.fecha DESC, c.id DESC LIMIT %s
-            """,
-            (cliente_id, limite),
-        ).fetchall()
+    with datos.conectar() as conexion:
+        return datos.historial_compras(conexion, cliente_id, limite)
 
 
 def compras_pendientes(cliente_id: int):
-    with _conectar() as conexion:
-        return conexion.execute(
-            """
-            SELECT referencia, importe, fecha
-            FROM referencias_pendientes WHERE cliente_id = %s AND compra_id IS NULL
-            ORDER BY fecha DESC, referencia
-            """,
-            (cliente_id,),
-        ).fetchall()
+    with datos.conectar() as conexion:
+        return datos.compras_pendientes(conexion, cliente_id)
 
 
 def bloquear_perfil(conexion, cliente_id: int) -> None:
     """Serializa operaciones sobre el libro de un único cliente."""
-    perfil = conexion.execute(
-        "SELECT id FROM clientes WHERE id = %s AND correo IS NOT NULL FOR UPDATE",
-        (cliente_id,),
-    ).fetchone()
-    if perfil is None:
+    if datos.bloquear_perfil(conexion, cliente_id) is None:
         raise ClienteNoEncontrado
 
 
 def acreditar_compra(cliente_id: int, referencia: str) -> int:
-    with _conectar() as conexion:
+    with datos.conectar() as conexion:
+        datos.usar_lectura_confirmada(conexion)
         bloquear_perfil(conexion, cliente_id)
-        pendiente = conexion.execute(
-            """
-            SELECT importe, fecha, compra_id FROM referencias_pendientes
-            WHERE referencia = %s AND cliente_id = %s FOR UPDATE
-            """,
-            (referencia, cliente_id),
-        ).fetchone()
+        pendiente = datos.bloquear_referencia(conexion, referencia, cliente_id)
         if pendiente is None:
             raise ReferenciaNoDisponible
         if pendiente["compra_id"] is not None:
             raise ReferenciaDuplicada
-
-        compra = conexion.execute(
-            """
-            INSERT INTO compras (cliente_id, referencia, importe, fecha)
-            VALUES (%s, %s, %s, %s)
-            ON CONFLICT (referencia) DO NOTHING
-            RETURNING id
-            """,
-            (cliente_id, referencia, pendiente["importe"], pendiente["fecha"]),
-        ).fetchone()
+        if pendiente["pago_confirmado_en"] is None or pendiente["pago_confirmado_por"] is None:
+            raise PagoNoConfirmado
+        compra = datos.guardar_compra(
+            conexion, cliente_id, referencia, pendiente["importe"], pendiente["pago_confirmado_por"],
+            fecha=pendiente["fecha"], pago_en=pendiente["pago_confirmado_en"],
+        )
         if compra is None:
             raise ReferenciaDuplicada
-
-        conexion.execute(
-            "INSERT INTO movimientos_puntos (compra_id, puntos) VALUES (%s, %s)",
-            (compra["id"], calcular_puntos(pendiente["importe"])),
-        )
-        conexion.execute(
-            "UPDATE referencias_pendientes SET compra_id = %s WHERE referencia = %s",
-            (compra["id"], referencia),
-        )
+        datos.guardar_credito(conexion, compra["id"], calcular_puntos(pendiente["importe"]))
+        datos.enlazar_compra(conexion, referencia, compra["id"])
         return compra["id"]

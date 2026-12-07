@@ -1,53 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1350" height="489" viewBox="0 0 1350 489" role="img" aria-labelledby="titulo descripcion">
-<title id="titulo">Entidad–relación · esquema físico PostgreSQL</title><desc id="descripcion">Fuente: sql/esquema.sql. PK = clave primaria; FK = clave foránea; UQ = unicidad; NN = NOT NULL.</desc>
-<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="630" viewBox="0 0 1120 630" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Entidad–relación · PostgreSQL local</title><desc id="descripcion">Esquema acumulado de la demo: esquema.sql y migraciones 001–003. Se muestran claves y campos del recorrido.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
-<rect x="0" y="0" width="1350" height="489" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
-<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Entidad–relación · esquema físico PostgreSQL</text>
-<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Fuente: sql/esquema.sql. PK = clave primaria; FK = clave foránea; UQ = unicidad; NN = NOT NULL.</text>
-<rect x="24" y="132" width="345" height="199" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
-<rect x="24" y="132" width="345" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
-<text x="37" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">clientes</text>
-<rect x="25" y="176" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="35" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
-<text x="35" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">codigo  VARCHAR(40) · NN · UQ</text>
-<rect x="25" y="238" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="35" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(codigo) &lt;&gt; &#x27;&#x27;)</text>
-<text x="35" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">nombre  VARCHAR(120) · NN</text>
-<rect x="25" y="300" width="343" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="35" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(nombre) &lt;&gt; &#x27;&#x27;)</text>
-<rect x="434" y="132" width="487" height="261" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
-<rect x="434" y="132" width="487" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
-<text x="447" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">compras</text>
-<rect x="435" y="176" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="445" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
-<text x="445" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">cliente_id  INTEGER · NN · FK → clientes(id)</text>
-<rect x="435" y="238" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="445" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">referencia  VARCHAR(100) · NN · UQ</text>
-<text x="445" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (btrim(referencia) &lt;&gt; &#x27;&#x27;)</text>
-<rect x="435" y="300" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="445" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">importe  NUMERIC(12, 2) · NN</text>
-<text x="445" y="350" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (importe &gt; 0 AND importe &lt;&gt; &#x27;NaN&#x27;::NUMERIC)</text>
-<rect x="435" y="362" width="485" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="445" y="381" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">fecha  TIMESTAMPTZ · NN · DEFAULT CURRENT_TIMESTAMP</text>
-<rect x="986" y="132" width="340" height="199" rx="4" fill="#fff" stroke="#526b6e" stroke-width="1.3"/>
-<rect x="986" y="132" width="340" height="39" rx="4" fill="#edf8f4" stroke="#526b6e" stroke-width="1.3"/>
-<text x="999" y="158" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">movimientos_puntos</text>
-<rect x="987" y="176" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="997" y="195" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">id  INTEGER · IDENTITY ALWAYS · PK</text>
-<text x="997" y="226" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">compra_id  INTEGER · NN · UQ</text>
-<rect x="987" y="238" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="997" y="257" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  FK → compras(id)</text>
-<text x="997" y="288" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">puntos  INTEGER · NN</text>
-<rect x="987" y="300" width="338" height="28" rx="0" fill="#f4f8f8" stroke="none" stroke-width="1"/>
-<text x="997" y="319" font-size="13.7" font-weight="400" fill="#183032" text-anchor="start">  CHECK (puntos &gt;= 0)</text>
-<path d="M333 132 L333 106 L470 106 L470 132" fill="none" stroke="#526b6e" stroke-width="1.8"/>
-<path d="M885 132 L885 106 L1022 106 L1022 132" fill="none" stroke="#526b6e" stroke-width="1.8"/>
-<text x="340" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">1</text>
-<text x="444" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">0..N</text>
-<text x="892" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">1</text>
-<text x="994" y="101" font-size="13" font-weight="700" fill="#183032" text-anchor="start">0..1</text>
-<rect x="24" y="412" width="1302" height="52" rx="5" fill="#eff5f7" stroke="none" stroke-width="1"/>
-<text x="38" y="433" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Cardinalidad física: cada movimiento pertenece a una sola compra; la restricción UNIQUE impide un segundo movimiento.</text>
-<text x="38" y="453" font-size="14" font-weight="400" fill="#183032" text-anchor="start">La aplicación inserta exactamente un movimiento por compra aceptada (incluso cero puntos). El saldo no se almacena: se deriva al consultar.</text>
+<rect width="1120" height="630" fill="#fff"/>
+<text x="28" y="37" font-size="25" text-anchor="start" font-weight="700">Entidad–relación · PostgreSQL local</text>
+<text x="28" y="63" font-size="15" text-anchor="start" font-weight="450">Esquema acumulado de la demo: esquema.sql y migraciones 001–003. Se muestran claves y campos del recorrido.</text>
+<rect x="35" y="106" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="170.0" y="152.0" font-size="14" text-anchor="middle" font-weight="700">clientes</text>
+<text x="170.0" y="170.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), código y correo único</text>
+<rect x="425" y="106" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="560.0" y="134.0" font-size="14" text-anchor="middle" font-weight="700">referencias_pendientes</text>
+<text x="560.0" y="152.0" font-size="14" text-anchor="middle" font-weight="450">referencia (PK), cliente (FK)</text>
+<text x="560.0" y="170.0" font-size="14" text-anchor="middle" font-weight="450">importe, compra vinculada (FK)</text>
+<text x="560.0" y="188.0" font-size="14" text-anchor="middle" font-weight="450">pago_confirmado_en / _por</text>
+<rect x="815" y="106" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="950.0" y="134.0" font-size="14" text-anchor="middle" font-weight="700">compras</text>
+<text x="950.0" y="152.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), cliente (FK), referencia única</text>
+<text x="950.0" y="170.0" font-size="14" text-anchor="middle" font-weight="450">importe y fecha de compra</text>
+<text x="950.0" y="188.0" font-size="14" text-anchor="middle" font-weight="450">pago_confirmado_en / _por</text>
+<rect x="35" y="307" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="170.0" y="353.0" font-size="14" text-anchor="middle" font-weight="700">recompensas</text>
+<text x="170.0" y="371.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), costo y vigencia</text>
+<rect x="425" y="307" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="560.0" y="344.0" font-size="14" text-anchor="middle" font-weight="700">solicitudes_canjes</text>
+<text x="560.0" y="362.0" font-size="14" text-anchor="middle" font-weight="450">operación UUID (PK), cliente (FK)</text>
+<text x="560.0" y="380.0" font-size="14" text-anchor="middle" font-weight="450">recompensa (FK), costo solicitado</text>
+<text x="560" y="393" font-size="13" text-anchor="middle">canje_id (FK), confirmada_por</text>
+<rect x="815" y="307" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="950.0" y="335.0" font-size="14" text-anchor="middle" font-weight="700">canjes</text>
+<text x="950.0" y="353.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), cliente y recompensa (FK)</text>
+<text x="950.0" y="371.0" font-size="14" text-anchor="middle" font-weight="450">operación / costo histórico</text>
+<text x="950.0" y="389.0" font-size="14" text-anchor="middle" font-weight="450">fecha de confirmación</text>
+<rect x="815" y="494" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="950.0" y="531.0" font-size="14" text-anchor="middle" font-weight="700">movimientos_puntos</text>
+<text x="950.0" y="549.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), puntos con signo</text>
+<text x="950.0" y="567.0" font-size="14" text-anchor="middle" font-weight="450">compra (FK) XOR canje (FK)</text>
+<path d="M305 163 L425 163" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="365.0" y="153" font-size="13" text-anchor="middle" font-weight="450">1 ↔ 0..N</text>
+<path d="M695 163 L815 163" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="755.0" y="153" font-size="13" text-anchor="middle" font-weight="450">0..1 ↔ 0..1</text>
+<path d="M305 361 L425 361" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="365.0" y="351" font-size="13" text-anchor="middle" font-weight="450">1 ↔ 0..N</text>
+<path d="M695 361 L815 361" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="755.0" y="351" font-size="13" text-anchor="middle" font-weight="450">0..1 ↔ 0..1</text>
+<path d="M297 199 H319 V293 H551 V307" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M298 111 V89 H990 V106" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M300 198 H310 V429 H846 V407" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M296 397 H317 V467 H955 V407" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M1085 197 H1102 V522 H1085" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M946 407 L946 494" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="952" y="86" font-size="12" text-anchor="middle" font-weight="450">cliente 1 · compras 0..N</text>
+<text x="386" y="287" font-size="12" text-anchor="start" font-weight="450">cliente 1 · solicitudes 0..N</text>
+<text x="535" y="424" font-size="12" text-anchor="middle" font-weight="450">cliente 1 · canjes 0..N</text>
+<text x="535" y="461" font-size="12" text-anchor="middle" font-weight="450">recompensa 1 · canjes 0..N</text>
+<text x="887" y="484" font-size="12" text-anchor="middle" font-weight="450">canje 1 · débito 0..1</text>
+<text x="38" y="543" font-size="14" text-anchor="start" font-weight="450">Por restricción: compra 1 · crédito 0..1. El flujo exitoso siempre escribe el movimiento.</text>
+<text x="38" y="569" font-size="14" text-anchor="start" font-weight="450">Solicitud sin canje vinculado = pendiente. El canje histórico puede no tener solicitud.</text>
+<text x="38" y="596" font-size="14" text-anchor="start" font-weight="450">Compra histórica: evidencia de pago nula si nunca se registró. No se reescribe el pasado.</text>
 </g></svg>

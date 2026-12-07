@@ -1,63 +1,119 @@
-# Matriz de trazabilidad
+# Matriz de trazabilidad — fuente canónica RF–CU
 
-Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md). La evidencia anterior y las tablas de Foundation se conservan como referencia histórica.
+La tabla de relaciones de este documento es la **única fuente de asignaciones RF–CU**. Las Tablas 16 y 17 del [informe final](../academic/FINAL_REPORT.md) y el apartado de requisitos de cada [ficha CU](use-cases/README.md) son proyecciones de las mismas relaciones, no una segunda línea base. Consulta las formulaciones completas de [RF](FUNCTIONAL_REQUIREMENTS.md), [RNF](NON_FUNCTIONAL_REQUIREMENTS.md) y [RN](BUSINESS_RULES.md).
 
-## Ampliación autorizada en revisión
+- **Realización:** el flujo ejecuta el requisito, incluso si ese ramal sigue siendo conceptual.
+- **Dependencia:** el flujo necesita un resultado obtenido por otra operación; no implementa ese requisito.
+- **Consulta:** el flujo lee el resultado previo para supervisarlo, sin ejecutar el registro original.
+- **Transversal:** la autorización se verifica en varios casos, no es el objetivo funcional de esos flujos.
 
-| Tarea | Requisitos y reglas | Evidencia prevista para dictamen |
+«Tramo demo» no significa que el requisito completo esté implementado. La evidencia histórica acredita solo el escenario ejecutado a esa fecha. Los CP de Foundation son referencias de diseño, no resultados de la suite actual. Los criterios se numeran conforme a su ficha RF, sin reasignarlos.
+
+## Relaciones RF–CU
+
+<!-- relaciones-rf-cu:inicio -->
+| RF | CU | Tipo | Criterios RF | Reglas | CP de Foundation | Componente responsable | Implementación | Verificación |
+|---|---|---|---|---|---|---|---|---|
+| RF-001 | CU-001 | Realización | 1–2 | — | CP-001, CP-009, CP-022 | Alta de cuentas | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-002 | CU-002 | Realización | 1–3 | — | CP-002, CP-010, CP-022 | Sesiones de cliente y de empleado | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
+| RF-002 | CU-007 | Dependencia | 1, 3 | — | CP-010, CP-016 | Sesiones administrativas | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-003 | CU-002 | Transversal | 1 | — | CP-003, CP-010 | Protección del ámbito | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
+| RF-003 | CU-003 | Transversal | 1–2 | RN-002, RN-004 | CP-003, CP-014 | Autorización de empleado y titularidad de referencia | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-003 | CU-004 | Transversal | 1–2 | RN-004 | CP-003, CP-011 | Acceso al perfil y consulta operativa | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-003 | CU-005 | Transversal | 1–2 | RN-003, RN-004 | CP-003, CP-006, CP-007 | Solicitud propia y confirmación por empleado | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-003 | CU-006 | Transversal | 3 | — | CP-003, CP-016 | Gestión administrativa | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-003 | CU-007 | Transversal | 3 | — | CP-003, CP-016 | Gestión administrativa | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-003 | CU-008 | Transversal | 3 | RN-005 | CP-003, CP-016 | Supervisión y anulación administrativas | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-004 | CU-004 | Realización | 1–2 | — | CP-012, CP-027 | QR de identidad en perfil | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-005 | CU-003 | Dependencia | 1–4 | — | CP-013, CP-027 | Identificación QR previa; no comprobante | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-005 | CU-005 | Dependencia | 1–4 | — | CP-013, CP-020, CP-027 | Identificación QR previa; no comprobante | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-006 | CU-003 | Realización | 1–2 | RN-002 | CP-004, CP-005, CP-014, CP-023, CP-024 | Compra y evidencia interna de pago | Tramo demo | CP-031–032; véase estado por criterio |
+| RF-006 | CU-008 | Consulta | 1 | RN-005 | CP-021 | Consulta de compras registradas por CU-003 | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-007 | CU-003 | Realización | 1–3 | RN-001, RN-002 | CP-004, CP-005, CP-019, CP-024 | Cálculo y registro de puntos | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
+| RF-007 | CU-008 | Consulta | 1–2 | RN-005 | CP-021 | Consulta de puntos históricos de la compra | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-008 | CU-004 | Realización | 1–2 | RN-004 | CP-003, CP-011, CP-014 | Saldo derivado del libro de puntos | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
+| RF-008 | CU-005 | Dependencia | 1–2 | RN-003, RN-004 | CP-006, CP-007, CP-029 | Saldo necesario para decidir el canje | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-009 | CU-004 | Realización | 1–2 | RN-004, RN-005 | CP-003, CP-008, CP-011, CP-029 | Compras propias y movimientos | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
+| RF-010 | CU-005 | Realización | 1–2 | RN-003 | CP-011, CP-015 | Catálogo y disponibilidad académica | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-011 | CU-005 | Realización | 1–4 | RN-003, RN-004 | CP-006, CP-007, CP-015, CP-020, CP-023, CP-024, CP-029 | Solicitud, confirmación y débito | Tramo demo / conceptual | CP-033–036; véase estado por criterio |
+| RF-011 | CU-008 | Consulta | 1 | RN-005 | CP-021 | Consulta de canjes ya registrados por CU-005 | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-012 | CU-006 | Realización | 1–4 | RN-003 | CP-006, CP-015, CP-016 | Administración del catálogo | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-013 | CU-006 | Realización | 1–2 | RN-001 | CP-004, CP-016, CP-019 | Configuración de tasa | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-014 | CU-007 | Realización | 1–3 | — | CP-003, CP-016 | Administración de empleados | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-015 | CU-008 | Realización | 1–5 | RN-005 | CP-003, CP-008, CP-016, CP-021, CP-023, CP-024 | Supervisión, conteos y anulación | Fuera de alcance | No implementado / NO EJECUTADO |
+<!-- relaciones-rf-cu:fin -->
+
+## Decisión de las cinco discrepancias
+
+| Relación | Decisión sustentada en el flujo |
+|---|---|
+| RF-004 → CU-004 | **Realización conceptual.** El cliente puede abrir su QR de identidad desde su perfil en el diseño. La demo muestra saldo e historial, no genera ese identificador. Un QR de comprobante de canje no satisface RF-004. |
+| RF-005 → CU-003 | **Dependencia conceptual.** La identificación del cliente ocurre antes de registrar la compra. El recorrido de la demo usa sesión propia o búsqueda manual en el puesto de empleado; no se registra ejecución de la identificación por QR ni se homologa automáticamente la alternativa. |
+| RF-006 → CU-008 | **Consulta conceptual.** El administrador lee compras ya existentes y puede efectuar una anulación con RF-015; no confirma pagos ni registra compras. |
+| RF-007 → CU-008 | **Consulta conceptual.** La operación usa puntos históricos para visualizar o compensar una compra. No vuelve a calcular ni acredita puntos de una venta. |
+| RF-011 → CU-008 | **Consulta conceptual.** Los canjes aparecen como registros ya confirmados (con sus estados); consultar no autoriza, confirma ni vuelve a debitar. |
+
+**Procedencia:** los cinco señalamientos pertenecen a la evaluación docente comunicada al proyecto. El PDF técnico disponible («Herramientas, alcance y modelos de Ingeniería de Software», 15 páginas) no presenta las Tablas 16/17 numeradas. En los equivalentes del repositorio se comprobó que las fichas mezclaban enlaces conceptuales y de supervisión y que la matriz no incluía los tres enlaces de consulta de CU-008. Las dos vistas corregidas se publican aquí y en el informe como reconstrucción, no como reproducción de las páginas evaluadas.
+
+## Evidencia por criterio del tramo local
+
+El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y resultados esperados. Consulta el [resultado de ejecución de la remediación](../quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución), no lo infieras del CP previsto. «Histórico» identifica evidencia anterior a esta corrección; no la convierte en verificación de un requisito completo.
+
+| Criterio | Escenario local y mecanismo | Evidencia / estado |
 |---|---|---|
-| TASK-009 | RNF-005 y RNF-006, solo presentación y navegación | [Capturas reales por tamaño y estado](../quality/TASK-009-011.md#capturas). No acredita QR ni accesibilidad certificada. |
-| TASK-010 | RF-002/003, RF-006–009; RN-001/002/004 | [Pruebas HTTP/PostgreSQL](../../tests/test_perfiles.py): correo, cambio de sesión, datos propios, referencia, duplicado y reversión. |
-| TASK-011 | RF-008, RF-010/011; RN-003/004 | [Verificación del canje](../quality/TASK-009-011.md#verificación): catálogo, saldo, idempotencia, persistencia y concurrencia. |
+| RF-002.1 | Entrada del cliente ficticio por correo precargado, no prueba posesión del correo; autenticación mínima de empleado para las operaciones correctivas. | [Perfiles](../../tests/test_perfiles.py): evidencia histórica de entrada del cliente. No acredita credenciales para todos los roles. |
+| RF-002.2 | Correo inválido o no precargado no abre un perfil. | [Perfiles](../../tests/test_perfiles.py): evidencia histórica; gestión de cuentas deshabilitadas fuera de alcance. |
+| RF-002.3 | Cambio o cierre de sesión; un cliente sin sesión no accede a su perfil. | [Perfiles](../../tests/test_perfiles.py): evidencia histórica; no acredita revocación integral de Foundation. |
+| RF-003.1 | Protección backend de operaciones de empleado y de cliente para compra y canje. | [Perfiles](../../tests/test_perfiles.py) y [canjes](../../tests/test_canjes.py); solo el tramo local, no matriz de roles de Foundation. |
+| RF-003.2 | Datos y referencias de otro perfil quedan fuera de su sesión. | [Perfiles](../../tests/test_perfiles.py) y [canjes](../../tests/test_canjes.py); sin QR de identidad ni permisos administrativos. |
+| RF-003.3 | Separación de operaciones administrativas. | No implementado / NO EJECUTADO. |
+| RF-006.1 | Antes de compra/puntos se exige evidencia local de pago externo; no se procesa el pago. Se contrasta estado persistido y compra a través de una conexión distinta. | [Perfiles](../../tests/test_perfiles.py) y [persistencia](../../tests/test_persistencia.py); [CP-031 y CP-032](../quality/QUALITY_PLAN.md); el ensayo TASK-006 por sí solo no acredita este criterio. |
+| RF-006.2 | Pago no confirmado, referencia duplicada o importe inválido: no registrar compra ni movimiento adicional; un fallo intermedio deja las escrituras sin confirmar. | [Perfiles](../../tests/test_perfiles.py), [persistencia](../../tests/test_persistencia.py) y [validación de datos](../../tests/test_fidelizacion.py); [CP-031 y CP-032](../quality/QUALITY_PLAN.md). |
+| RF-007.1 | $150 y $159 producen 15 puntos; $9 produce cero. | [Cálculo](../../tests/test_fidelizacion.py) y [TASK-006](../quality/VALIDATION_REPORT.md): tramo fijo histórico. |
+| RF-007.2 | Registra compra y movimiento juntos; el fallo intermedio revierte toda escritura. | [Persistencia](../../tests/test_persistencia.py) y [perfiles](../../tests/test_perfiles.py). |
+| RF-007.3 | Cambio de tasa y conservación de tasa aplicada. | No implementado / NO EJECUTADO. |
+| RF-008.1 | El saldo propio refleja créditos y débitos de la demo. | [Perfiles](../../tests/test_perfiles.py) y [canjes](../../tests/test_canjes.py); compensaciones fuera de alcance. |
+| RF-008.2 | Consulta por código en el recorrido de empleado autorizado. | [Persistencia](../../tests/test_persistencia.py) y evidencia histórica de [TASK-006](../quality/VALIDATION_REPORT.md); no verifica todos los permisos de Foundation. |
+| RF-009.1 | Historial propio con referencia, fecha, importe y puntos. | [Perfiles](../../tests/test_perfiles.py) y [persistencia](../../tests/test_persistencia.py); no existe anulación ni su estado. |
+| RF-009.2 | Se observa el efecto de créditos y débitos; el historial propio de canjes no expone registros de otros. | [Canjes](../../tests/test_canjes.py); no hay historial unificado de compensaciones. |
+| RF-010.1 | Catálogo de recompensas activas, costo y disponibilidad según saldo. | [Canjes](../../tests/test_canjes.py). |
+| RF-010.2 | Una recompensa inactiva o sin saldo suficiente no se ofrece como canjeable. | [Canjes](../../tests/test_canjes.py); no existe inventario ni panel de disponibilidad administrativa. |
+| RF-011.1 | El empleado confirma una solicitud válida y registro/débito se confirman juntos; el reintento no duplica; un fallo revierte el conjunto. | [Canjes](../../tests/test_canjes.py); [CP-034 y CP-036](../quality/QUALITY_PLAN.md); entrega física fuera de alcance. |
+| RF-011.2 | Una recompensa desactivada después de solicitar no puede confirmarse. | [Canjes](../../tests/test_canjes.py); [CP-035](../quality/QUALITY_PLAN.md). |
+| RF-011.3 | Se revalida saldo; solicitudes simultáneas no sobregiran la cuenta. | [Canjes](../../tests/test_canjes.py); [CP-035 y CP-036](../quality/QUALITY_PLAN.md). |
+| RF-011.4 | Cliente solicita sin débito; no puede confirmar, y un anónimo tampoco. QR solo después de confirmar y visible al titular. | [Canjes](../../tests/test_canjes.py); [CP-033 y CP-034](../quality/QUALITY_PLAN.md); el QR es comprobante y no autoriza. |
 
-## Tramos del MVP verificados
+Los criterios de RF-001, RF-004, RF-005 y RF-012–RF-015 son diseño fuera de alcance: **NO EJECUTADO**. La supervisión de CU-008 no acredita ninguno de los criterios de RF-006, RF-007 o RF-011.
 
-| RF | Tramo implementado | Evidencia de TASK-006 | Estado |
+## Métodos para requisitos no funcionales
+
+El [catálogo RNF](NON_FUNCTIONAL_REQUIREMENTS.md#objetivos-y-protocolos-históricos-de-foundation) conserva objetivos y protocolos; no se certifica su cumplimiento íntegro.
+
+<!-- metodos-rnf:inicio -->
+| RNF | Método | CP previstos | Evidencia / límite |
 |---|---|---|---|
-| RF-006 | Registro de compra ya pagada para cliente identificado; rechazo de duplicado, importe inválido y cliente inexistente. | [Recorrido manual](../quality/VALIDATION_REPORT.md#recorrido-manual-e-inspección-visual): 303 para el registro, 409 para el duplicado, 422 para el importe inválido y 404 para el cliente inexistente. Pytest comprobó además el rechazo del POST directo para el cliente inexistente. | PASS |
-| RF-007 | Cálculo en el servidor con tasa fija de 10 MXN por punto completo; registro de compra y acreditación en una transacción. | [Suite existente](../quality/VALIDATION_REPORT.md#suite-existente): 159 MXN → 15 puntos, 9 MXN → 0 puntos y reversión al fallar la acreditación. | PASS |
-| RF-008 | Consulta del saldo de un cliente ficticio identificado por código. | [Recorrido manual](../quality/VALIDATION_REPORT.md#recorrido-manual-e-inspección-visual): saldo de 0 a 15, sin aumento tras el duplicado. | PASS |
-| RF-009 | Historial de compras con fecha, referencia, importe y puntos acreditados. | [Recorrido manual y evidencia](../quality/VALIDATION_REPORT.md): historial conservado al volver a consultar y confirmado en PostgreSQL. | PASS |
+| RNF-001 | Carga HTTP y P95, según protocolo | CP-025 | NO EJECUTADO |
+| RNF-002 | Inspección de hash Argon2id y pruebas de credenciales | CP-001, CP-002, CP-022 | NO EJECUTADO |
+| RNF-003 | Roles/propiedad y controles backend por operación; comprobación de estado posterior | CP-003, CP-010, CP-016 | Evidencia parcial en perfiles y canjes; no matriz completa |
+| RNF-004 | Tasa de éxito de 10 intentos guiados por el mismo guion | CP-014, CP-028 | NO EJECUTADO con usuarios; solo ensayo interno histórico |
+| RNF-005 | Matriz de navegadores y cámara donde corresponda | CP-013, CP-017 | Chromium histórico; no matriz ni cámara |
+| RNF-006 | Inspección visual y teclado en anchos objetivo | CP-017 | Capturas históricas; no acreditan todos los anchos y hardware |
+| RNF-007 | Integración PostgreSQL, rollback, duplicados y concurrencia | CP-004, CP-005, CP-006, CP-007, CP-008, CP-023, CP-024 | Tramo compra/canje; anulación no implementada |
+| RNF-008 | Backup y restauración en base distinta con cotejo | CP-018 | NO EJECUTADO |
+| RNF-009 | Medición de cobertura y validación de lógica crítica | CP-019, CP-020, CP-021, CP-026 | Pruebas de lógica; umbral no medido |
+| RNF-010 | Revisión de transporte, datos y ausencia de identidad/credenciales en QR | CP-003, CP-012, CP-013, CP-027 | Demo en loopback, datos ficticios; no HTTPS ni QR de identidad |
+<!-- metodos-rnf:fin -->
 
-Estos resultados no validan los requisitos completos de Foundation. La identificación manual no valida RF-005 (QR), y no se declara cobertura de autenticación, cobros, canjes, anulaciones, configuración de tasas ni requisitos no funcionales de producción.
+## Reglas de negocio y verificación
 
-## Referencia histórica de Foundation
+<!-- reglas-rn:inicio -->
+| RN | RF | CU | Escenario / límite |
+|---|---|---|---|
+| RN-001 | RF-007, RF-013 | CU-003, CU-006 | Cálculo fijo y crédito; cambio de tasa futuro |
+| RN-002 | RF-006, RF-007 | CU-003 | Rechazo de pago no confirmado/duplicado y atomicidad |
+| RN-003 | RF-010, RF-011, RF-012 | CU-005, CU-006 | Solicitud sin débito, autorización y disponibilidad al confirmar |
+| RN-004 | RF-008, RF-009, RF-011 | CU-004, CU-005 | Saldo propio derivado y débito de recompensa; sin transferencias |
+| RN-005 | RF-015 | CU-008 | CP-008, CP-021; futuro, no confundir con rollback |
+<!-- reglas-rn:fin -->
 
-El origen común es CAFE-REWARDS-FOUNDATION-001. Los módulos M01–M08 corresponden a esa línea base; los casos CU son solo identificaciones en [casos de uso](use-cases/README.md); los CP están definidos en el [plan de calidad histórico](../quality/QUALITY_FOUNDATION.md). Los enlaces de las tablas siguientes son asignaciones propuestas, no resultados ni aprobación. El estado histórico `NOT_EXECUTED` de los casos de Foundation no sustituye los resultados parciales del MVP indicados arriba.
-
-## Requisitos funcionales
-
-| RF | Módulos | CU | RN relacionadas | CP previstos |
-|---|---|---|---|---|
-| RF-001 | M01, M02 | CU-001 | — | CP-001, CP-009, CP-022 |
-| RF-002 | M01 | CU-002 | — | CP-002, CP-010, CP-022 |
-| RF-003 | M01, M02, M08 | CU-002, CU-003, CU-004, CU-005, CU-006, CU-007, CU-008 | RN-004, RN-005 | CP-003, CP-010, CP-016, CP-027 |
-| RF-004 | M02, M03 | CU-004 | — | CP-012, CP-027 |
-| RF-005 | M03 | CU-003, CU-005 | — | CP-013, CP-020, CP-027 |
-| RF-006 | M04, M05 | CU-003 | RN-002 | CP-004, CP-005, CP-014, CP-023, CP-024 |
-| RF-007 | M05 | CU-003 | RN-001, RN-002 | CP-004, CP-005, CP-014, CP-019, CP-024 |
-| RF-008 | M02, M05 | CU-004, CU-005 | RN-003, RN-004, RN-005 | CP-003, CP-011, CP-014, CP-029 |
-| RF-009 | M02, M04, M05 | CU-004 | RN-004, RN-005 | CP-003, CP-008, CP-011, CP-029 |
-| RF-010 | M06 | CU-005 | RN-003 | CP-011, CP-015 |
-| RF-011 | M05, M07 | CU-005 | RN-003, RN-004 | CP-006, CP-007, CP-015, CP-020, CP-023, CP-024, CP-029 |
-| RF-012 | M06, M08 | CU-006 | RN-003 | CP-006, CP-015, CP-016 |
-| RF-013 | M05, M08 | CU-006 | RN-001 | CP-004, CP-016, CP-019 |
-| RF-014 | M01, M08 | CU-007 | — | CP-003, CP-016 |
-| RF-015 | M04, M05, M07, M08 | CU-008 | RN-005 | CP-003, CP-008, CP-016, CP-021, CP-023, CP-024 |
-
-## Requisitos no funcionales
-
-| RNF | Ámbito verificable | CP previstos |
-|---|---|---|
-| RNF-001 | RF-006, RF-008, RF-011 | CP-025 |
-| RNF-002 | RF-001, RF-002, RF-014 | CP-001, CP-002, CP-022 |
-| RNF-003 | RF-003 y operaciones protegidas de los demás RF | CP-003, CP-010, CP-016 |
-| RNF-004 | RF-005, RF-006 | CP-014, CP-028 |
-| RNF-005 | Presentación y QR | CP-013, CP-017 |
-| RNF-006 | Presentación y navegación | CP-017 |
-| RNF-007 | RF-006, RF-007, RF-011, RF-015 | CP-004, CP-005, CP-006, CP-007, CP-008, CP-023, CP-024 |
-| RNF-008 | Datos persistidos y recuperación | CP-018 |
-| RNF-009 | Lógica crítica de puntos y canjes | CP-019, CP-020, CP-021, CP-026 |
-| RNF-010 | RF-003, RF-004, RF-005 y transporte | CP-003, CP-012, CP-013, CP-027 |
-
-**Criterio de mantenimiento:** enlazar posteriormente cada fila a hallazgos reales ENT/ENC cuando proceda, criterio, revisión del código, evidencia y resultado. Ante un CR aprobado, actualizar requisito afectado, CU, diseño y CP; conservar los identificadores y la versión anterior en el historial.
+Para actualizar: modifica primero las relaciones canónicas, proyecta por CU y por RF en el informe y por CU en las fichas, y ejecuta `python -m pytest tests/test_trazabilidad.py`. Conserva cambios históricos en Git y en el [registro de cambios](../management/CHANGE_LOG.md), no como otra matriz activa.

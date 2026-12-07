@@ -1,22 +1,26 @@
-from os import environ
 from pathlib import Path
 from urllib.parse import urlencode
 
 import psycopg
-from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import Depends, FastAPI, Form, Request
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from fidelizacion import (
     ClienteNoEncontrado,
+    PagoNoConfirmado,
     ReferenciaDuplicada,
     consultar_cliente,
     interpretar_importe,
     registrar_compra,
 )
 
+from sesion_demo import Sesion, sesion_actual
 from sitio_cliente import rutas_cliente
+from sitio_empleado import (
+    NO_CACHE, exigir_csrf, exigir_empleado, redirigir_empleado, rutas_empleado, sesion_empleado,
+)
 
 
 DIRECTORIO_PROYECTO = Path(__file__).resolve().parent
@@ -28,12 +32,8 @@ aplicacion.mount(
     name="estaticos",
 )
 aplicacion.include_router(rutas_cliente)
+aplicacion.include_router(rutas_empleado)
 plantillas = Jinja2Templates(directory=DIRECTORIO_PROYECTO / "plantillas")
-
-
-def _solo_empleado_demo():
-    if environ.get("CAFE_DEMO_EMPLEADO") != "1":
-        raise HTTPException(404)
 
 
 def _url_cliente(codigo, **parametros):
@@ -45,10 +45,12 @@ def _pagina(
     abrir_compra=False, confirmacion=None, estado=200,
 ):
     cliente, saldo, historial = datos if datos is not None else (None, None, ())
+    sesion = sesion_actual(solicitud)
     return plantillas.TemplateResponse(
         request=solicitud,
         name="inicio.html",
         context={
+            "csrf": sesion.csrf if sesion else "",
             "codigo": codigo,
             "cliente": cliente,
             "saldo": saldo,
@@ -61,6 +63,7 @@ def _pagina(
             "url_registrar": _url_cliente(codigo, registrar="1") + "#registro",
         },
         status_code=estado,
+        headers=NO_CACHE,
     )
 
 
@@ -104,8 +107,10 @@ def _recuperar_compra(solicitud, codigo, borrador, errores, estado):
     )
 
 
-@aplicacion.get("/empleado", response_class=HTMLResponse, dependencies=[Depends(_solo_empleado_demo)])
+@aplicacion.get("/empleado", response_class=HTMLResponse)
 def inicio(solicitud: Request, codigo: str | None = None, compra: str = "", registrar: str = ""):
+    if sesion_empleado(solicitud) is None:
+        return redirigir_empleado("/empleado/acceso")
     if codigo is None:
         return _pagina(solicitud)
     codigo = codigo.strip()
@@ -135,15 +140,19 @@ def inicio(solicitud: Request, codigo: str | None = None, compra: str = "", regi
     )
 
 
-@aplicacion.post("/empleado/compras", response_class=HTMLResponse, dependencies=[Depends(_solo_empleado_demo)])
+@aplicacion.post("/empleado/compras", response_class=HTMLResponse)
 def crear_compra(
     solicitud: Request,
     codigo: str = Form(""),
     referencia: str = Form(""),
     importe: str = Form(""),
+    pago_confirmado: str = Form(""),
+    csrf: str = Form(""),
+    sesion: Sesion = Depends(exigir_empleado),
 ):
+    exigir_csrf(sesion, csrf)
     codigo = codigo.strip()
-    borrador = {"referencia": referencia, "importe": importe}
+    borrador = {"referencia": referencia, "importe": importe, "pago_confirmado": pago_confirmado == "1"}
     if not _texto_valido(codigo, 40):
         return _pagina(
             solicitud, codigo, borrador=borrador, estado=422,
@@ -163,7 +172,15 @@ def crear_compra(
         return _recuperar_compra(solicitud, codigo, borrador, errores, 422)
 
     try:
-        compra = registrar_compra(codigo, referencia, importe_validado)
+        compra = registrar_compra(
+            codigo, referencia, importe_validado,
+            pago_confirmado=pago_confirmado == "1", empleado_id=sesion.empleado_id,
+        )
+    except PagoNoConfirmado:
+        return _recuperar_compra(
+            solicitud, codigo, borrador,
+            {"pago": "Confirma el pago externo antes de registrar la compra."}, 409,
+        )
     except ClienteNoEncontrado:
         return _cliente_no_encontrado(solicitud, codigo, borrador)
     except ReferenciaDuplicada:
@@ -179,4 +196,4 @@ def crear_compra(
             _estado_bd(excepcion),
         )
 
-    return RedirectResponse(url=_url_cliente(codigo, compra=compra), status_code=303)
+    return redirigir_empleado(_url_cliente(codigo, compra=compra))

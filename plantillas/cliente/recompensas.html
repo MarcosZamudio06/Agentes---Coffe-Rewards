@@ -2,7 +2,7 @@
 {% from "cliente/componentes.html" import encabezado %}
 {% from "componentes/iconos.html" import icono %}
 
-{% block titulo %}{{ "Canje confirmado" if confirmacion else "Recompensas" }} · Café Rewards{% endblock %}
+{% block titulo %}{{ "Canje confirmado" if comprobante else "Solicitud pendiente" if consulta and not consulta.canje_id else "Recompensas" }} · Café Rewards{% endblock %}
 
 {% macro confirmar(recompensa=none) %}
 <div class="cliente-hoja__contenido">
@@ -13,21 +13,38 @@
   <dl class="cliente-hoja__datos">
     <div><dt>Costo</dt><dd><span data-canje-costo>{{ recompensa.costo_puntos if recompensa else '' }}</span> puntos</dd></div>
     <div><dt>Saldo actual</dt><dd>{{ saldo }} puntos</dd></div>
-    <div><dt>Saldo después del canje</dt><dd><strong data-canje-restante>{{ recompensa.restante if recompensa else '' }}</strong> puntos</dd></div>
+    <div><dt>Saldo si se confirma</dt><dd><strong data-canje-restante>{{ recompensa.restante if recompensa else '' }}</strong> puntos</dd></div>
   </dl>
-  <form class="cliente-hoja__acciones" method="post" action="/recompensas/canjear" data-envio="Confirmando…">
+  <p class="cliente-ayuda">Solo un empleado puede confirmar el canje y descontar los puntos.</p>
+  <form class="cliente-hoja__acciones" method="post" action="/recompensas/canjear" data-envio="Solicitando…">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="recompensa_id" value="{{ recompensa.id if recompensa else '' }}">
     <input type="hidden" name="operacion" value="{{ recompensa.operacion if recompensa else '' }}">
     <input type="hidden" name="costo_confirmado" value="{{ recompensa.costo_puntos if recompensa else '' }}">
     <a class="cliente-boton cliente-boton--secundario" href="/recompensas" data-cancelar-canje>Cancelar</a>
-    <button type="submit" class="cliente-boton">Confirmar canje</button>
+    <button type="submit" class="cliente-boton">Solicitar canje</button>
   </form>
 </div>
 {% endmacro %}
 
 {% block contenido %}
 {{ encabezado("Recompensas", saldo, "Disfruta algo especial con tus puntos.") }}
+{% if consulta and not consulta.canje_id %}
+<p class="cliente-ayuda">Referencia para el empleado: <code class="break-all">{{ consulta.operacion }}</code></p>
+{% endif %}
+{% if comprobante %}
+  <section class="cliente-comprobante cliente-comprobante--en-linea" data-comprobante-canje
+    aria-labelledby="titulo-comprobante" aria-describedby="detalle-comprobante">
+    <span class="cliente-comprobante__sello">{{ icono("hecho") }}</span>
+    <h2 class="cliente-comprobante__titulo" id="titulo-comprobante" tabindex="-1">Canje confirmado</h2>
+    <p id="detalle-comprobante">{{ comprobante.detalle }}</p>
+    <img class="cliente-comprobante__qr" src="{{ comprobante.qr }}" width="192" height="192"
+      alt="Código QR de la referencia del canje">
+    <p class="cliente-comprobante__nota">Comprobante de demostración</p>
+    <code class="cliente-comprobante__referencia">{{ comprobante.referencia }}</code>
+    <a href="/recompensas" class="cliente-boton" data-cerrar-comprobante>Volver a recompensas</a>
+  </section>
+{% endif %}
 {% if elegida %}
   <section class="cliente-canje-en-linea" aria-labelledby="titulo-canje">
     {{ confirmar(elegida) }}
@@ -44,17 +61,17 @@
       <div class="cliente-producto__accion">
         {% if recompensa.faltantes %}
         <button class="cliente-boton" type="button" disabled aria-describedby="faltan-{{ recompensa.id }}"
-          aria-label="Canjear {{ recompensa.nombre }}">Canjear</button>
+          aria-label="Solicitar {{ recompensa.nombre }}">Solicitar</button>
         <p class="cliente-producto__faltan" id="faltan-{{ recompensa.id }}">{{
           "Te falta 1 punto." if recompensa.faltantes == 1 else "Te faltan " ~ recompensa.faltantes ~ " puntos."
         }}</p>
         {% else %}
         <a class="cliente-boton" href="/recompensas?elegir={{ recompensa.id }}"
-          aria-label="Canjear {{ recompensa.nombre }}" data-elegir-canje
+          aria-label="Solicitar {{ recompensa.nombre }}" data-elegir-canje
           data-nombre="{{ recompensa.nombre }}" data-descripcion="{{ recompensa.descripcion }}"
           data-imagen="{{ recompensa.imagen }}" data-costo="{{ recompensa.costo_puntos }}"
           data-restante="{{ recompensa.restante }}" data-recompensa="{{ recompensa.id }}"
-          data-operacion="{{ recompensa.operacion }}">Canjear</a>
+          data-operacion="{{ recompensa.operacion }}">Solicitar</a>
         {% endif %}
       </div>
     </li>
@@ -68,6 +85,27 @@
   </dialog>
 {% endif %}
 
+{% if solicitudes %}
+<section class="cliente-seccion" aria-labelledby="titulo-solicitudes-recientes">
+  <h2 id="titulo-solicitudes-recientes">Solicitudes recientes</h2>
+  <ul class="cliente-lista">
+    {% for item in solicitudes %}
+    <li class="cliente-fila">
+      <span class="cliente-fila__icono">{{ icono("regalo") }}</span>
+      <div class="cliente-fila__cuerpo">
+        <p class="cliente-fila__titulo">{{ item.nombre }}</p>
+        <p class="cliente-fila__meta">{{ "Confirmada" if item.canje_id else "Pendiente" }} ·
+          <time datetime="{{ item.fecha.isoformat() }}">{{ item.fecha | fecha_corta }}</time></p>
+        <a class="cliente-enlace" href="/recompensas?solicitud_canje={{ item.operacion }}"
+          aria-label="{{ "Ver comprobante de" if item.canje_id else "Ver solicitud de" }} {{ item.nombre }}">
+          {{ "Ver comprobante" if item.canje_id else "Ver solicitud" }}</a>
+      </div>
+      <span class="cliente-fila__puntos">{{ item.costo_solicitado }} pts</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% if recientes %}
 <section class="cliente-seccion" aria-labelledby="titulo-canjes-recientes">
   <h2 id="titulo-canjes-recientes">Canjes recientes</h2>
@@ -79,7 +117,8 @@
         <p class="cliente-fila__titulo">{{ canje.nombre }}</p>
         <p class="cliente-fila__meta"><time datetime="{{ canje.fecha.isoformat() }}">{{ canje.fecha | fecha_corta }}</time></p>
       </div>
-      <span class="cliente-fila__puntos">−{{ canje.puntos_descontados }} pts</span>
+      <a class="cliente-enlace" href="/recompensas?canje={{ canje.id }}" aria-label="Ver comprobante de {{ canje.nombre }}">
+        −{{ canje.puntos_descontados }} pts</a>
     </li>
     {% endfor %}
   </ul>

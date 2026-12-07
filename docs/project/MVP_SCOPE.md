@@ -1,20 +1,16 @@
-# Ampliación autorizada: TASK-009, TASK-010 y TASK-011
+# Alcance vigente de Café Rewards
 
-Café Rewards es una aplicación web local para una sola cafetería. El cliente ficticio entra con su correo precargado, consulta su saldo y actividad, acredita compras mediante referencias asignadas y canjea recompensas del catálogo. La interfaz prioriza el móvil: Inicio, Compras y Recompensas.
+Aplicación web local para una cafetería y datos ficticios. El cliente consulta saldo, compras y recompensas desde Inicio, Compras y Recompensas. La corrección académica ajusta dos desviaciones de TASK-010/011 sin agregar pagos ni un panel administrativo.
 
-| Actor | Recorrido autorizado |
+| Actor | Recorrido |
 |---|---|
-| Cliente de demostración | Identificarse, cambiar de cuenta, consultar el historial y acreditar referencias propias. Los importes provienen de PostgreSQL. |
-| Cliente de demostración | Confirmar un canje ficticio contra el saldo real, ver su comprobante con QR y consultar los canjes previos. |
-| Empleado de demostración | Usar el flujo histórico de compra manual en una pantalla separada y habilitada explícitamente. |
+| Cliente ficticio | Identificarse por correo precargado, consultar sus datos, acreditar referencias propias con evidencia de pago anterior, solicitar recompensas sin débito y consultar el resultado. |
+| Empleado ficticio autorizado | Iniciar sesión con una credencial configurada fuera del código, atestar pagos externos simulados y confirmar solicitudes de canje. Conserva el registro manual separado. |
 
-## Reglas y límites
+- Un punto por cada $10 MXN completos. La evidencia de pago es interna: referencia, fecha de atestación y operador; la aplicación no cobra ni consulta a un tercero. Compra, crédito y consumo de la referencia se confirman juntos.
+- La solicitud de canje no cambia el saldo. La confirmación revalida la recompensa, su costo y el saldo y guarda autorización, canje y débito de manera atómica e idempotente. La demo no administra disponibilidad por inventario ni implementa un rechazo definitivo; si la confirmación no prospera, la solicitud sigue pendiente y se indica la causa.
+- El QR contiene solo la referencia de un **canje ya confirmado**. No identifica al cliente, no valida entregas y no autoriza operaciones.
+- Un correo precargado identifica un perfil ficticio; conocerlo basta para acceder como cliente. No hay registro público, sistema multirol, cámara, escáner, pagos, caja, POS, administración, reportes, inventario ni despliegue.
+- PostgreSQL en `127.0.0.1:5434`; `cafe_rewards` para demo y `cafe_rewards_test` con esquemas desechables para pruebas. La migración agrega estructura sin inferir pagos ni autorizaciones sobre historial.
 
-- Un punto por cada $10 MXN completos. El pago se asume realizado fuera de la aplicación. Cada referencia acredita como máximo una vez; compra, crédito y consumo de la referencia se confirman juntos.
-- Los canjes solo operan sobre recompensas activas y con saldo suficiente. Canje y débito se confirman juntos, el costo queda en el historial y no se permite gastar el mismo saldo dos veces.
-- El QR del comprobante solo contiene una referencia del canje; no incluye datos personales ni sirve para identificar al cliente, validar entregas o volver a canjear.
-- El correo solo identifica un perfil ficticio: quien lo conoce puede entrar. No es autenticación para producción. No hay registro público, contraseña, OTP, OAuth, cámara, escáner, pagos, caja, POS, administración, reportes, inventario, logística ni despliegue.
-- Usar PostgreSQL local en `127.0.0.1:5434`, `cafe_rewards` para demo y `cafe_rewards_test` con esquemas desechables para pruebas. Ampliar con SQL incremental, sin eliminar registros.
-- Los datos nuevos sustituyen el guion basado en el saldo cero de `DEMO-003`, no su historial. Las evidencias académicas previas permanecen intactas.
-
-Los [criterios históricos de TASK-006](../quality/VALIDATION_REPORT.md) y [TASK-008](../quality/TASK-008_UI_UX.md) documentan el recorrido anterior. La [rúbrica oficial y otros pendientes](ACADEMIC_DELIVERABLES.md) no quedan aprobados por esta ampliación.
+Las capturas y resultados de [TASK-006](../quality/VALIDATION_REPORT.md), [TASK-008](../quality/TASK-008_UI_UX.md) y [TASK-009/010/011](../quality/TASK-009-011.md) se conservan como cortes históricos. No constituyen una aprobación docente ni una validación con la cafetería.

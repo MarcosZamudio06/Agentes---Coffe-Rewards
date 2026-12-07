@@ -1,15 +1,20 @@
 # Arquitectura vigente de la demo
 
-Café Rewards es un monolito local. El navegador envía formularios HTML a un único servidor FastAPI con Uvicorn. Jinja2 renderiza las vistas; FastAPI sirve el CSS que Tailwind genera antes del arranque. No hay JavaScript necesario para el flujo, aplicación frontend separada ni ORM.
+Café Rewards es un monolito local. Un navegador envía formularios HTML a un único servidor FastAPI; Jinja2 genera las vistas y Tailwind se compila antes del arranque. No hay ORM, contenedores, servicios de pago ni un frontend separado.
 
-![Arquitectura implementada y compilación de Tailwind fuera del camino en ejecución](../modeling/arquitectura.svg)
+![Presentación, servicios y acceso a datos del monolito](../modeling/arquitectura.svg)
 
-| Responsabilidad | Elemento implementado |
+| Límite | Responsabilidad y archivos |
 |---|---|
-| HTTP y vistas | [principal.py](../../principal.py), [plantilla Jinja2](../../plantillas/inicio.html) y estáticos locales. |
-| Reglas y persistencia | [fidelizacion.py](../../fidelizacion.py): validación de importe con `Decimal`, cálculo entero de puntos, acceso mediante Psycopg 3 y SQL parametrizado. |
-| Datos | PostgreSQL 17 local, `127.0.0.1:5434`. [Esquema SQL](../../sql/esquema.sql) y [datos ficticios](../../sql/clientes_demo.sql). No se guardan credenciales en los archivos del proyecto. |
+| Presentación HTTP | [principal.py](../../principal.py), [sitio_cliente.py](../../sitio_cliente.py), [sitio_empleado.py](../../sitio_empleado.py) y plantillas Jinja2: formularios, sesión, CSRF, autorización de rutas, vista y respuesta. [sesion_demo.py](../../sesion_demo.py) conserva sesiones opacas en memoria. |
+| Aplicación y reglas | [fidelizacion.py](../../fidelizacion.py), [perfiles.py](../../perfiles.py) y [recompensas.py](../../recompensas.py): elegibilidad de pago, cálculo con Decimal, propiedad, transición de canje, saldo, precio e idempotencia. Coordinan cada transacción. |
+| Persistencia | [persistencia.py](../../persistencia.py) abre la conexión local, consulta, bloquea y escribe mediante Psycopg 3 y SQL parametrizado; no decide cuántos puntos se acreditan ni si se autoriza el canje. [SQL](../../sql/) define claves, restricciones y migraciones. |
 
-Antes de acceder a la base se validan código, referencia e importe. La restricción única de referencia evita un segundo registro; las dos escrituras (compra y movimiento) se confirman o revierten juntas. La consulta posterior deriva el saldo del historial persistido. Véanse la [secuencia de registro](../modeling/secuencia-compra.svg), el [modelo físico](../modeling/README.md#modelo-físico-de-postgresql) y los [resultados de TASK-006](../quality/VALIDATION_REPORT.md).
+## Límites transaccionales
 
-La aplicación escucha en loopback (`127.0.0.1:8000`). Las instrucciones verificadas están en el [README](../../README.md). El alcance no incluye autenticación, pagos, red pública ni despliegue; los [ADR](ARCHITECTURE_DECISIONS.md) preservan las decisiones y propuestas de Foundation.
+- **Compra manual:** empleado autorizado, atestación explícita y datos válidos. La compra con evidencia y su movimiento se guardan juntos. Una referencia repetida no añade otro crédito.
+- **Referencia precargada:** la atestación del empleado queda registrada antes de acreditar; la acreditación bloquea el perfil y la referencia, exige evidencia existente y confirma compra, crédito y consumo de la referencia juntos. La atestación previa no se elimina si falla la acreditación.
+- **Solicitud de canje:** el cliente registra su solicitud pendiente sin movimiento ni comprobante definitivo. La confirmación verifica la sesión de empleado en HTTP; el servicio bloquea y revalida antes de guardar el canje, un único movimiento negativo y el vínculo con la solicitud en la misma transacción. Una confirmación repetida devuelve el resultado anterior sin otro débito.
+- **Histórico:** el saldo se deriva de movimientos y no se reescribe. La migración es aditiva: no atribuye pruebas de pago ni responsables a operaciones anteriores.
+
+La aplicación se ejecuta en loopback, con un único proceso y un operador ficticio preconfigurado. El acceso por correo del cliente identifica un perfil, no acredita su identidad para producción. Véanse la [secuencia de compra](../modeling/secuencia-compra.svg), el [modelo físico](../modeling/entidad-relacion.svg), el [arranque](../../README.md) y las [decisiones](ARCHITECTURE_DECISIONS.md).

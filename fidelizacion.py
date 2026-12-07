@@ -1,10 +1,7 @@
-import os
 import re
 from decimal import Decimal
 
-import psycopg
-from psycopg.conninfo import conninfo_to_dict
-from psycopg.rows import dict_row
+import persistencia as datos
 
 
 def interpretar_importe(texto: str) -> Decimal:
@@ -29,38 +26,17 @@ class ReferenciaDuplicada(Exception):
     pass
 
 
-def _conectar():
-    url = os.environ.get("CAFE_DATABASE_URL")
-    if not url:
-        raise psycopg.OperationalError("Falta configurar la conexión local.")
-    parametros = conninfo_to_dict(url)
-    if (
-        parametros.get("host") != "127.0.0.1"
-        or parametros.get("hostaddr", "127.0.0.1") != "127.0.0.1"
-        or parametros.get("port") != "5434"
-        or parametros.get("dbname") not in {"cafe_rewards", "cafe_rewards_test"}
-        or parametros.get("service")
-    ):
-        raise psycopg.OperationalError("Configura PostgreSQL local en 127.0.0.1:5434.")
-    return psycopg.connect(url, row_factory=dict_row, hostaddr="127.0.0.1", connect_timeout=3)
+class ReferenciaNoDisponible(Exception):
+    pass
+
+
+class PagoNoConfirmado(Exception):
+    pass
 
 
 def consultar_cliente(codigo: str):
-    with _conectar() as conexion:
-        filas = conexion.execute(
-            """
-            SELECT cl.codigo, cl.nombre, c.id AS compra_id, c.referencia,
-                   c.importe, c.fecha, m.puntos,
-                   COALESCE(SUM(m.puntos) OVER (), 0) AS saldo
-            FROM clientes cl
-            LEFT JOIN compras c ON c.cliente_id = cl.id
-            LEFT JOIN movimientos_puntos m ON m.compra_id = c.id
-            WHERE cl.codigo = %s AND cl.correo IS NULL
-            ORDER BY c.fecha DESC, c.id DESC
-            """,
-            (codigo,),
-        ).fetchall()
-
+    with datos.conectar() as conexion:
+        filas = datos.filas_compras_manuales(conexion, codigo)
     if not filas:
         raise ClienteNoEncontrado
     primera = filas[0]
@@ -69,34 +45,38 @@ def consultar_cliente(codigo: str):
     return cliente, primera["saldo"], historial
 
 
-def registrar_compra(codigo: str, referencia: str, importe: Decimal) -> int:
-    with _conectar() as conexion:
-        cliente = conexion.execute(
-            "SELECT id FROM clientes WHERE codigo = %s AND correo IS NULL", (codigo,)
-        ).fetchone()
+def registrar_compra(codigo: str, referencia: str, importe: Decimal, *, pago_confirmado: bool,
+                     empleado_id: str) -> int:
+    if not pago_confirmado:
+        raise PagoNoConfirmado
+    with datos.conectar() as conexion:
+        cliente = datos.cliente_manual(conexion, codigo)
         if cliente is None:
             raise ClienteNoEncontrado
-
-        reservada = referencia.upper().startswith(("PENDIENTE-", "HISTORICA-"))
-        if reservada or conexion.execute(
-            "SELECT 1 FROM referencias_pendientes WHERE referencia = %s", (referencia,)
-        ).fetchone():
+        if referencia.upper().startswith(("PENDIENTE-", "HISTORICA-")) or datos.referencia_registrada(
+            conexion, referencia,
+        ):
             raise ReferenciaDuplicada
-
-        compra = conexion.execute(
-            """
-            INSERT INTO compras (cliente_id, referencia, importe)
-            VALUES (%s, %s, %s)
-            ON CONFLICT (referencia) DO NOTHING
-            RETURNING id
-            """,
-            (cliente["id"], referencia, importe),
-        ).fetchone()
+        compra = datos.guardar_compra(conexion, cliente["id"], referencia, importe, empleado_id)
         if compra is None:
             raise ReferenciaDuplicada
-
-        conexion.execute(
-            "INSERT INTO movimientos_puntos (compra_id, puntos) VALUES (%s, %s)",
-            (compra["id"], calcular_puntos(importe)),
-        )
+        datos.guardar_credito(conexion, compra["id"], calcular_puntos(importe))
     return compra["id"]
+
+
+def confirmar_pago_referencia(referencia: str, *, pago_confirmado: bool, empleado_id: str) -> None:
+    if not pago_confirmado:
+        raise PagoNoConfirmado
+    with datos.conectar() as conexion:
+        pendiente = datos.bloquear_referencia(conexion, referencia)
+        if pendiente is None:
+            raise ReferenciaNoDisponible
+        if pendiente["compra_id"] is not None:
+            raise ReferenciaDuplicada
+        if pendiente["pago_confirmado_en"] is None:
+            datos.guardar_evidencia_referencia(conexion, referencia, empleado_id)
+
+
+def referencia_con_pago_confirmado(referencia: str) -> bool:
+    with datos.conectar() as conexion:
+        return datos.referencia_con_pago_confirmado(conexion, referencia)

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1290" height="508" viewBox="0 0 1290 508" role="img" aria-labelledby="titulo descripcion">
-<title id="titulo">BPMN-001 · compra y acreditación</title><desc id="descripcion">TO-BE de alcance académico. El pago ocurre antes del inicio y fuera de Café Rewards.</desc>
+<title id="titulo">BPMN-001 · compra y acreditación</title><desc id="descripcion">TO-BE de alcance académico. Café Rewards verifica evidencia interna; no procesa el pago.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
 <rect x="0" y="0" width="1290" height="508" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
 <text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">BPMN-001 · compra y acreditación</text>
-<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">TO-BE de alcance académico. El pago ocurre antes del inicio y fuera de Café Rewards.</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">TO-BE de alcance académico. Café Rewards verifica evidencia interna; no procesa el pago.</text>
 <rect x="24" y="80" width="1235" height="382" rx="0" fill="#fff" stroke="#526b6e" stroke-width="1.6"/>
 <rect x="24" y="80" width="29" height="382" rx="0" fill="#eff5f7" stroke="#526b6e" stroke-width="1"/>
 <rect x="53" y="80" width="104" height="120" rx="0" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
@@ -12,7 +12,8 @@
 <path d="M157 200 L1259 200" fill="none" stroke="#526b6e" stroke-width="1.3"/>
 <text x="39" y="271" font-size="15" font-weight="700" fill="#183032" text-anchor="middle" transform="rotate(-90 39 271)">Café Rewards · demo</text>
 <text x="105" y="135.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">Operación</text>
-<text x="105" y="154.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">(expositor)</text>
+<text x="105" y="154.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">empleado /</text>
+<text x="105" y="173.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">cliente</text>
 <text x="105" y="327.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">Aplicación</text>
 <text x="105" y="346.26" font-size="14" font-weight="650" fill="#183032" text-anchor="middle">local</text>
 <path d="M202 140 L246 140" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
@@ -27,17 +28,17 @@
 <path d="M1133 400 L1181 400" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
 <text x="565" y="260" font-size="13" font-weight="700" fill="#125e59" text-anchor="start">Sí</text>
 <text x="899" y="259" font-size="13" font-weight="700" fill="#125e59" text-anchor="start">Sí</text>
-<text x="547" y="413" font-size="13" font-weight="700" fill="#873b31" text-anchor="start">No: datos inválidos o cliente inexistente</text>
+<text x="547" y="413" font-size="13" font-weight="700" fill="#873b31" text-anchor="start">No: sin pago o datos inválidos</text>
 <text x="685" y="391" font-size="13" font-weight="700" fill="#873b31" text-anchor="start">No: referencia repetida o error de BD</text>
 <circle cx="188.0" cy="140.0" r="14" fill="#fff" stroke="#125e59" stroke-width="1.65"/>
 <rect x="246" y="105" width="209" height="67" rx="9" fill="#fff" stroke="#526b6e" stroke-width="1.5"/>
-<text x="350.5" y="134.1" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Consultar código</text>
-<text x="350.5" y="153.1" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">y enviar compra</text>
+<text x="350.5" y="134.1" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Atestar pago o</text>
+<text x="350.5" y="153.1" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">enviar referencia</text>
 <circle cx="258" cy="114" r="2.7" fill="none" stroke="#526b6e" stroke-width="1"/>
 <path d="M254 122 L254 118 L262 118 L262 122" fill="none" stroke="#526b6e" stroke-width="1"/>
 <rect x="305" y="237" width="164" height="70" rx="9" fill="#fff" stroke="#526b6e" stroke-width="1.5"/>
-<text x="387.0" y="267.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Validar datos</text>
-<text x="387.0" y="286.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">y cliente</text>
+<text x="387.0" y="267.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">Validar datos, cliente</text>
+<text x="387.0" y="286.6" font-size="15" font-weight="550" fill="#183032" text-anchor="middle">y evidencia de pago</text>
 <circle cx="317" cy="248" r="4" fill="none" stroke="#526b6e" stroke-width="1.2"/>
 <path d="M311 248 L312.68 248.0" fill="none" stroke="#526b6e" stroke-width="1.1"/>
 <path d="M323 248 L321.32 248.0" fill="none" stroke="#526b6e" stroke-width="1.1"/>
@@ -91,12 +92,12 @@
 <path d="M948 382 L946.88 380.88" fill="none" stroke="#526b6e" stroke-width="1.1"/>
 <path d="M940 382 L941.12 380.88" fill="none" stroke="#526b6e" stroke-width="1.1"/>
 <circle cx="1195.0" cy="400.0" r="14" fill="#fff" stroke="#873b31" stroke-width="3.5"/>
-<text x="189" y="171.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">Compra ya</text>
-<text x="189" y="190.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">pagada</text>
-<text x="535" y="316.92" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">¿Datos y cliente</text>
-<text x="535" y="335.92" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">válidos?</text>
-<text x="874" y="319.92" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">¿Transacción</text>
-<text x="874" y="338.92" font-size="13" font-weight="650" fill="#183032" text-anchor="middle">confirmada?</text>
+<text x="189" y="171.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">Operación</text>
+<text x="189" y="190.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">externa</text>
+<text x="506" y="316.92" font-size="13" font-weight="650" fill="#183032" text-anchor="end">¿Datos válidos y</text>
+<text x="506" y="335.92" font-size="13" font-weight="650" fill="#183032" text-anchor="end">pago confirmado?</text>
+<text x="845" y="319.92" font-size="13" font-weight="650" fill="#183032" text-anchor="end">¿Transacción</text>
+<text x="845" y="338.92" font-size="13" font-weight="650" fill="#183032" text-anchor="end">confirmada?</text>
 <text x="1195" y="309.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">Compra</text>
 <text x="1195" y="328.58" font-size="12" font-weight="600" fill="#183032" text-anchor="middle">registrada</text>
 <text x="1195" y="434.58" font-size="12" font-weight="600" fill="#873b31" text-anchor="middle">Sin nueva compra</text>

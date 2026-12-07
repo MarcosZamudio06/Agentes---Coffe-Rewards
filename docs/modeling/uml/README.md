@@ -1,18 +1,19 @@
-# UML — sistema conceptual y tramo de demostración
+# UML — modelo conceptual y tramos de la demostración
 
-Los tres actores y las clases representan el **sistema conceptual**, no cuentas, tablas ni módulos instalados. Solo los tramos de **CU-003** (compra y puntos) y **CU-004** (saldo e historial) se implementaron y verificaron. El expositor actúa como EMPLOYEE sin autenticación; el cliente es un registro ficticio y no inicia sesión.
+Las [ocho fichas CU](../../requirements/use-cases/README.md) mantienen los actores CUSTOMER, EMPLOYEE y ADMIN. CUSTOMER solicita el canje; EMPLOYEE autorizado confirma y atesta pago externo. ADMIN solo existe en el modelo conceptual.
 
 ## Casos de uso
 
-![Límite del sistema, tres actores conceptuales y ocho casos CU-001 a CU-008](casos-de-uso.svg)
+![Límite del sistema, tres actores y ocho casos CU-001 a CU-008](casos-de-uso.svg)
 
-Las asociaciones remiten a las [ocho fichas](../../requirements/use-cases/README.md). El resaltado no incluye las partes de esos casos que dependen de QR, cuentas, perfil, autorización o modificaciones de saldo distintas de acreditación.
+Los tramos de CU-002 a CU-005 que se resaltan no acreditan el caso completo de Foundation. En el diagrama las líneas unen actores con casos; no representan precedencias ni supuestos `include` o `extend`. Los tipos de enlace RF–CU se consultan en la [matriz canónica](../../requirements/TRACEABILITY_MATRIX.md#relaciones-rfcu).
 
 ## Clases
 
-![Diez clases conceptuales, con atributos, responsabilidades y multiplicidades](clases.svg)
+![Once clases conceptuales con responsabilidades y multiplicidades](clases.svg)
 
-- Usuario conserva la identidad conceptual de cada perfil. Los vínculos con Cliente, Empleado y Administrador no imponen herencia ni constituyen cuentas implementadas.
-- Un Cliente puede registrar varias Compras y solicitar varios Canjes; cada uno corresponde a un cliente. Un código QR conceptual identifica a un cliente; el perfil puede no disponer de código. El MVP no usa ese concepto, sino un código manual.
-- Compra puede originar movimientos conceptuales de acreditación o compensación; la compensación no existe en el MVP. Un Canje confirmado tendría un débito, ligado a una Recompensa; el Programa define la oferta. Un movimiento conceptual se atribuye a un origen, no a una compra y un canje simultáneos.
-- El [esquema físico](../README.md#modelo-físico-de-postgresql) se verifica contra SQL y no se deduce del modelo conceptual.
+- Usuario representa una identidad conceptual, no una jerarquía Python ni un módulo de cuentas. Un cliente puede tener de cero a muchas compras y solicitudes. Un QR de identidad conceptual pertenece a un cliente; no es el QR de comprobante de un canje confirmado.
+- Una solicitud de canje tiene de cero a un canje resultante. Un canje histórico puede no estar asociado a una solicitud; un canje nuevo sí. Solo la confirmación autorizada produce su débito único. La recompensa tiene de cero a muchos canjes.
+- Compra requiere evidencia de un pago externo en el recorrido de la demo; puede originar créditos o compensaciones en el dominio conceptual. Las compensaciones no se implementaron. El efecto sobre puntos no pertenece a una compra y a un canje simultáneamente.
+
+El [esquema físico](../README.md#modelo-físico-ampliado) describe las tablas reales y no se deduce de las clases.

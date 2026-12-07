@@ -142,7 +142,7 @@ h2 { font-size: 1.3rem; font-weight: 650; line-height: 1.2; }
   color: var(--texto-suave);
 }
 label { font-weight: 650; font-size: .9375rem; }
-input:not([type="hidden"]) {
+input:not([type="hidden"], [type="checkbox"]) {
   box-sizing: border-box;
   min-height: 3rem;
   width: 100%;
@@ -154,6 +154,8 @@ input:not([type="hidden"]) {
   font: 400 1rem/1.5 var(--fuente);
   caret-color: var(--caramelo);
 }
+.atestacion-pago { display: flex; align-items: start; gap: .65rem; }
+.atestacion-pago input { flex: none; width: 1.2rem; height: 1.2rem; margin-block-start: .12rem; accent-color: var(--caramelo-fuerte); }
 .buscador__campo input, .campo-importe input { padding-inline-start: 2.55rem; }
 input::placeholder { color: var(--texto-suave); opacity: 1; }
 input[aria-invalid="true"] { border-color: var(--error); }

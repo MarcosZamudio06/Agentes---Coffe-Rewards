@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="444" viewBox="0 0 1170 444" role="img" aria-labelledby="titulo descripcion">
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="575" viewBox="0 0 1170 575" role="img" aria-labelledby="titulo descripcion">
 <title id="titulo">Procesos de fidelización</title><desc id="descripcion">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
-<rect x="0" y="0" width="1170" height="444" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1170" height="575" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
 <text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Procesos de fidelización</text>
 <text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</text>
 <rect x="24" y="80" width="1122" height="145" rx="12" fill="#fff4e7" stroke="#b48a6b" stroke-width="1"/>
@@ -25,21 +25,38 @@
 <path d="M832 177 L859 177" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)" stroke-dasharray="5 5"/>
 <rect x="24" y="244" width="1122" height="176" rx="12" fill="#edf8f4" stroke="#7ba29c" stroke-width="1"/>
 <text x="42" y="271" font-size="19" font-weight="700" fill="#125e59" text-anchor="start">TO-BE · objetivo de la demo local implementada</text>
-<text x="42" y="295" font-size="15" font-weight="400" fill="#125e59" text-anchor="start">Entrada: compra ya pagada y código de cliente ficticio. Salida: compra, puntos e historial persistidos.</text>
+<text x="42" y="295" font-size="15" font-weight="400" fill="#125e59" text-anchor="start">Compra (CU-003): evidencia interna de pago externo antes del registro. Esta aplicación no cobra.</text>
 <rect x="42" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
-<text x="162.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Consultar código de cliente</text>
-<text x="162.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">en el navegador</text>
+<text x="162.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Identificar cliente</text>
+<text x="162.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">o referencia propia</text>
 <rect x="317" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
-<text x="437.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Enviar referencia</text>
-<text x="437.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">e importe elegible</text>
+<text x="437.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Confirmar evidencia</text>
+<text x="437.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">de pago externo</text>
 <rect x="592" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
 <text x="712.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Guardar compra y puntos</text>
 <text x="712.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">en una transacción</text>
 <rect x="866" y="311" width="240" height="50" rx="8" fill="#fff" stroke="#526b6e" stroke-width="1"/>
 <text x="986.0" y="331.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Consultar saldo e historial</text>
-<text x="986.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">y demostrar la recarga</text>
+<text x="986.0" y="350.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">tras confirmar o recargar</text>
 <path d="M282 336 L310 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
 <path d="M557 336 L585 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
 <path d="M832 336 L859 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<text x="42" y="395" font-size="15" font-weight="500" fill="#183032" text-anchor="start">Excepciones: cliente inexistente, importe inválido o referencia duplicada → rechazo sin nueva compra ni acreditación.</text>
+<text x="42" y="395" font-size="15" font-weight="500" fill="#183032" text-anchor="start">Excepciones: falta de pago, cliente inexistente, importe inválido o referencia duplicada → rechazo sin nueva compra ni acreditación.</text>
+<text x="42" y="446" font-size="18" text-anchor="start" font-weight="700">Canje (CU-005): la solicitud no autoriza</text>
+<rect x="42" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="162.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Cliente solicita</text>
+<text x="162.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">recompensa activa</text>
+<path d="M282 490 L317 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="317" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="437.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Guardar referencia pendiente</text>
+<text x="437.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">sin débito</text>
+<path d="M557 490 L592 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="592" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="712.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Empleado autorizado confirma</text>
+<text x="712.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">con revalidación del servidor</text>
+<path d="M832 490 L867 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="867" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="987.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Registrar canje y débito</text>
+<text x="987.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">en una transacción</text>
+<text x="42" y="548" font-size="15" text-anchor="start" font-weight="450">Si falla la confirmación no hay débito ni QR. Solo una confirmación exitosa deja comprobante del titular.</text>
 </g></svg>

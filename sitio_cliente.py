@@ -8,10 +8,10 @@ import psycopg
 from fastapi import APIRouter, Form, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from segno import make_qr
 
-from fidelizacion import ClienteNoEncontrado, ReferenciaDuplicada
+from fidelizacion import ClienteNoEncontrado, PagoNoConfirmado, ReferenciaDuplicada, ReferenciaNoDisponible
 from perfiles import (
-    ReferenciaNoDisponible,
     acreditar_compra,
     buscar_perfil,
     compras_pendientes,
@@ -23,7 +23,7 @@ from recompensas import (
     OperacionDeCanjeReutilizada,
     RecompensaNoDisponible,
     SaldoInsuficiente,
-    canjear,
+    solicitar_canje,
     consultar_recompensas,
 )
 from sesion_demo import cerrar_sesion, crear_sesion, csrf_valido, fijar_cookie, sesion_actual
@@ -207,6 +207,8 @@ def registrar_referencia(
         estado, mensaje = 404, "No encontramos esa referencia en tu cuenta."
     except ReferenciaDuplicada:
         estado, mensaje = 409, "Esa compra ya está acreditada. Consulta tu historial."
+    except PagoNoConfirmado:
+        estado, mensaje = 409, "El pago aún no tiene confirmación de un empleado."
     except psycopg.Error as excepcion:
         estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
         mensaje = "No pudimos confirmar la compra. Revisa tu historial antes de volver a intentarlo."
@@ -217,10 +219,14 @@ def registrar_referencia(
     )
 
 
-def _pagina_recompensas(solicitud, contexto, *, elegir=None, canje=None, estado=200, mensaje=None):
+def _pagina_recompensas(
+    solicitud, contexto, *, elegir=None, canje=None, operacion=None, estado=200, mensaje=None,
+):
     sesion, datos = contexto
     try:
-        catalogo, recientes, confirmado = consultar_recompensas(sesion.cliente_id, canje)
+        catalogo, recientes, solicitudes, consulta, confirmado = consultar_recompensas(
+            sesion.cliente_id, canje, operacion,
+        )
     except psycopg.Error as excepcion:
         return fallo_bd(solicitud, excepcion)
 
@@ -240,14 +246,23 @@ def _pagina_recompensas(solicitud, contexto, *, elegir=None, canje=None, estado=
         elif elegida["faltantes"]:
             estado, mensaje = 409, _mensaje_puntos(elegida["faltantes"])
             elegida = None
-    confirmacion = None
-    if confirmado:
+    confirmacion = comprobante = None
+    if consulta and consulta["canje_id"] is None and elegir is None and estado == 200:
+        confirmacion = f"Solicitud pendiente. {consulta['nombre']}; todavía no se descontaron puntos."
+    if confirmado and elegir is None and estado == 200:
         puntos = confirmado["puntos_descontados"]
         unidad = "punto descontado" if puntos == 1 else "puntos descontados"
         confirmacion = f"Canje confirmado. {confirmado['nombre']} · {puntos} {unidad}."
+        referencia = f"CAFE-CANJE:{confirmado['operacion']}"
+        comprobante = {
+            "detalle": f"{confirmado['nombre']} · {puntos} {unidad}",
+            "referencia": referencia,
+            "qr": make_qr(referencia).svg_data_uri(border=4, dark="#000", light="#fff"),
+        }
     return pagina_cliente(
         solicitud, "recompensas", catalogo=catalogo, recientes=recientes, elegida=elegida,
-        estado=estado, mensaje=mensaje, confirmacion=confirmacion, **datos,
+        estado=estado, mensaje=mensaje, confirmacion=confirmacion, comprobante=comprobante,
+        solicitudes=solicitudes, consulta=consulta, **datos,
     )
 
 
@@ -256,15 +271,17 @@ def _mensaje_puntos(faltantes):
 
 
 @rutas_cliente.get("/recompensas", response_class=HTMLResponse)
-def ver_recompensas(solicitud: Request, elegir: int | None = None, canje: int | None = None):
+def ver_recompensas(
+    solicitud: Request, elegir: int | None = None, canje: int | None = None, solicitud_canje: UUID | None = None,
+):
     contexto = cargar_perfil(solicitud)
     if isinstance(contexto, Response):
         return contexto
-    return _pagina_recompensas(solicitud, contexto, elegir=elegir, canje=canje)
+    return _pagina_recompensas(solicitud, contexto, elegir=elegir, canje=canje, operacion=solicitud_canje)
 
 
 @rutas_cliente.post("/recompensas/canjear", response_class=HTMLResponse)
-def confirmar_canje(
+def pedir_canje(
     solicitud: Request, recompensa_id: int = Form(0), operacion: str = Form(""), csrf: str = Form(""),
     costo_confirmado: int = Form(0),
 ):
@@ -286,7 +303,7 @@ def confirmar_canje(
         )
 
     try:
-        canje = canjear(sesion.cliente_id, recompensa_id, identificador, costo_confirmado)
+        operacion = solicitar_canje(sesion.cliente_id, recompensa_id, identificador, costo_confirmado)
     except ClienteNoEncontrado:
         respuesta = redirigir("/")
         cerrar_sesion(solicitud, respuesta)
@@ -294,7 +311,7 @@ def confirmar_canje(
     except RecompensaNoDisponible:
         estado, mensaje = 404, "Esta recompensa ya no está disponible."
     except CostoDeRecompensaModificado:
-        estado, mensaje = 409, "El costo de esta recompensa cambió. Revisa el precio y confirma de nuevo."
+        estado, mensaje = 409, "El costo de esta recompensa cambió. Revisa el precio antes de solicitarla."
     except SaldoInsuficiente as excepcion:
         estado, mensaje = 409, _mensaje_puntos(excepcion.faltantes)
     except OperacionDeCanjeReutilizada:
@@ -302,10 +319,10 @@ def confirmar_canje(
     except psycopg.Error as excepcion:
         return fallo_bd(
             solicitud, excepcion,
-            mensaje="No pudimos confirmar el canje. Consulta tus canjes recientes antes de intentarlo de nuevo.",
+            mensaje="No pudimos comprobar si se registró la solicitud. Consulta tus solicitudes antes de volver a enviarla.",
         )
     else:
-        return redirigir(f"/recompensas?canje={canje}")
+        return redirigir(f"/recompensas?solicitud_canje={operacion}")
 
     contexto = cargar_perfil(solicitud)
     if isinstance(contexto, Response):

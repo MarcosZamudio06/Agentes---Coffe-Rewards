@@ -5,7 +5,7 @@
   </bpmn:collaboration>
   <bpmn:process id="Proceso" name="Registrar compra y acreditar puntos" isExecutable="false">
     <bpmn:laneSet id="Carriles">
-      <bpmn:lane id="Operador" name="Operación (expositor)">
+      <bpmn:lane id="Operador" name="Operación (empleado / cliente)">
         <bpmn:flowNodeRef>Inicio</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Enviar</bpmn:flowNodeRef>
       </bpmn:lane>
@@ -20,18 +20,18 @@
         <bpmn:flowNodeRef>Rechazar</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="Inicio" name="Compra ya pagada">
+    <bpmn:startEvent id="Inicio" name="Operación externa">
       <bpmn:outgoing>Flujo1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="Enviar" name="Consultar código y enviar compra">
+    <bpmn:userTask id="Enviar" name="Atestar pago o enviar referencia">
       <bpmn:incoming>Flujo1</bpmn:incoming>
       <bpmn:outgoing>Flujo2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:serviceTask id="Validar" name="Validar datos y cliente">
+    <bpmn:serviceTask id="Validar" name="Validar cliente, datos y evidencia de pago">
       <bpmn:incoming>Flujo2</bpmn:incoming>
       <bpmn:outgoing>Flujo3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="SonValidos" name="¿Datos y cliente válidos?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="SonValidos" name="¿Datos válidos y pago confirmado?" gatewayDirection="Diverging">
       <bpmn:incoming>Flujo3</bpmn:incoming>
       <bpmn:outgoing>Flujo4</bpmn:outgoing>
       <bpmn:outgoing>Flujo5</bpmn:outgoing>

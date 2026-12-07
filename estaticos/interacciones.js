@@ -100,9 +100,10 @@ if (formularioCompra) {
   document.querySelector('#codigo[aria-invalid="true"]')?.focus();
 }
 
+const comprobante = document.querySelector("[data-comprobante-canje]");
 if (document.body.classList.contains("cliente-app")) {
   const aviso = document.querySelector("[data-confirmacion], [aria-invalid='true']");
-  aviso?.focus({ preventScroll: true });
+  if (!comprobante) aviso?.focus({ preventScroll: true });
 
   for (const formulario of document.querySelectorAll("form[data-envio]")) {
     formulario.addEventListener("submit", (evento) => {
@@ -128,6 +129,31 @@ if (document.body.classList.contains("cliente-app")) {
   window.addEventListener("pageshow", (evento) => {
     if (evento.persisted) window.location.reload();
   });
+}
+
+if (comprobante && typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
+  const dialogo = document.createElement("dialog");
+  dialogo.className = "hoja cliente-hoja";
+  dialogo.setAttribute("data-sin-movimiento", "");
+  for (const atributo of ["aria-labelledby", "aria-describedby"]) {
+    dialogo.setAttribute(atributo, comprobante.getAttribute(atributo));
+    comprobante.removeAttribute(atributo);
+  }
+  const cerrar = comprobante.querySelector("[data-cerrar-comprobante]");
+  comprobante.before(dialogo);
+  comprobante.classList.remove("cliente-comprobante--en-linea");
+  dialogo.append(comprobante);
+  cerrar.addEventListener("click", (evento) => {
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    evento.preventDefault();
+    dialogo.close();
+  });
+  dialogo.addEventListener("close", () => {
+    history.replaceState(history.state, "", cerrar.href);
+    document.querySelector("[data-confirmacion]")?.focus({ preventScroll: true });
+  });
+  dialogo.showModal();
+  comprobante.querySelector("h2").focus({ preventScroll: true });
 }
 
 const dialogoCanje = document.querySelector("[data-dialogo-canje]");
