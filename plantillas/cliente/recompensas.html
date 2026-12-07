@@ -1,0 +1,88 @@
+{% extends "cliente/base.html" %}
+{% from "cliente/componentes.html" import encabezado %}
+{% from "componentes/iconos.html" import icono %}
+
+{% block titulo %}{{ "Canje confirmado" if confirmacion else "Recompensas" }} · Café Rewards{% endblock %}
+
+{% macro confirmar(recompensa=none) %}
+<div class="cliente-hoja__contenido">
+  <img class="cliente-hoja__foto" width="356" height="356" alt=""
+    {% if recompensa %}src="{{ recompensa.imagen }}"{% endif %} data-canje-imagen>
+  <h2 class="cliente-hoja__titulo" id="titulo-canje" tabindex="-1" data-canje-nombre>{{ recompensa.nombre if recompensa else '' }}</h2>
+  <p class="cliente-ayuda" data-canje-descripcion>{{ recompensa.descripcion if recompensa else '' }}</p>
+  <dl class="cliente-hoja__datos">
+    <div><dt>Costo</dt><dd><span data-canje-costo>{{ recompensa.costo_puntos if recompensa else '' }}</span> puntos</dd></div>
+    <div><dt>Saldo actual</dt><dd>{{ saldo }} puntos</dd></div>
+    <div><dt>Saldo después del canje</dt><dd><strong data-canje-restante>{{ recompensa.restante if recompensa else '' }}</strong> puntos</dd></div>
+  </dl>
+  <form class="cliente-hoja__acciones" method="post" action="/recompensas/canjear" data-envio="Confirmando…">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="recompensa_id" value="{{ recompensa.id if recompensa else '' }}">
+    <input type="hidden" name="operacion" value="{{ recompensa.operacion if recompensa else '' }}">
+    <input type="hidden" name="costo_confirmado" value="{{ recompensa.costo_puntos if recompensa else '' }}">
+    <a class="cliente-boton cliente-boton--secundario" href="/recompensas" data-cancelar-canje>Cancelar</a>
+    <button type="submit" class="cliente-boton">Confirmar canje</button>
+  </form>
+</div>
+{% endmacro %}
+
+{% block contenido %}
+{{ encabezado("Recompensas", saldo, "Disfruta algo especial con tus puntos.") }}
+{% if elegida %}
+  <section class="cliente-canje-en-linea" aria-labelledby="titulo-canje">
+    {{ confirmar(elegida) }}
+  </section>
+{% else %}
+  {% if catalogo %}
+  <ul class="cliente-catalogo" aria-label="Catálogo de recompensas">
+    {% for recompensa in catalogo %}
+    <li class="cliente-producto">
+      <img class="cliente-producto__foto" src="{{ recompensa.imagen }}" width="356" height="356"
+        alt="" decoding="async" {% if loop.index > 4 %}loading="lazy"{% endif %}>
+      <h2 class="cliente-producto__nombre">{{ recompensa.nombre }}</h2>
+      <p class="cliente-producto__precio">{{ recompensa.costo_puntos }} puntos</p>
+      <div class="cliente-producto__accion">
+        {% if recompensa.faltantes %}
+        <button class="cliente-boton" type="button" disabled aria-describedby="faltan-{{ recompensa.id }}"
+          aria-label="Canjear {{ recompensa.nombre }}">Canjear</button>
+        <p class="cliente-producto__faltan" id="faltan-{{ recompensa.id }}">{{
+          "Te falta 1 punto." if recompensa.faltantes == 1 else "Te faltan " ~ recompensa.faltantes ~ " puntos."
+        }}</p>
+        {% else %}
+        <a class="cliente-boton" href="/recompensas?elegir={{ recompensa.id }}"
+          aria-label="Canjear {{ recompensa.nombre }}" data-elegir-canje
+          data-nombre="{{ recompensa.nombre }}" data-descripcion="{{ recompensa.descripcion }}"
+          data-imagen="{{ recompensa.imagen }}" data-costo="{{ recompensa.costo_puntos }}"
+          data-restante="{{ recompensa.restante }}" data-recompensa="{{ recompensa.id }}"
+          data-operacion="{{ recompensa.operacion }}">Canjear</a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="cliente-vacio">No hay recompensas activas por ahora.</p>
+  {% endif %}
+  <dialog class="hoja cliente-hoja" data-dialogo-canje aria-labelledby="titulo-canje">
+    {{ confirmar() }}
+  </dialog>
+{% endif %}
+
+{% if recientes %}
+<section class="cliente-seccion" aria-labelledby="titulo-canjes-recientes">
+  <h2 id="titulo-canjes-recientes">Canjes recientes</h2>
+  <ul class="cliente-lista">
+    {% for canje in recientes %}
+    <li class="cliente-fila">
+      <span class="cliente-fila__icono">{{ icono("regalo") }}</span>
+      <div class="cliente-fila__cuerpo">
+        <p class="cliente-fila__titulo">{{ canje.nombre }}</p>
+        <p class="cliente-fila__meta"><time datetime="{{ canje.fecha.isoformat() }}">{{ canje.fecha | fecha_corta }}</time></p>
+      </div>
+      <span class="cliente-fila__puntos">−{{ canje.puntos_descontados }} pts</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

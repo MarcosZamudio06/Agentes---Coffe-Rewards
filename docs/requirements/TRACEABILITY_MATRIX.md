@@ -1,6 +1,14 @@
 # Matriz de trazabilidad
 
-Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md). Esta sección registra lo verificado en TASK-006; las tablas de Foundation que siguen se conservan como referencia histórica.
+Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md). La evidencia anterior y las tablas de Foundation se conservan como referencia histórica.
+
+## Ampliación autorizada en revisión
+
+| Tarea | Requisitos y reglas | Evidencia prevista para dictamen |
+|---|---|---|
+| TASK-009 | RNF-005 y RNF-006, solo presentación y navegación | [Capturas reales por tamaño y estado](../quality/TASK-009-011.md#capturas). No acredita QR ni accesibilidad certificada. |
+| TASK-010 | RF-002/003, RF-006–009; RN-001/002/004 | [Pruebas HTTP/PostgreSQL](../../tests/test_perfiles.py): correo, cambio de sesión, datos propios, referencia, duplicado y reversión. |
+| TASK-011 | RF-008, RF-010/011; RN-003/004 | [Verificación del canje](../quality/TASK-009-011.md#verificación): catálogo, saldo, idempotencia, persistencia y concurrencia. |
 
 ## Tramos del MVP verificados
 

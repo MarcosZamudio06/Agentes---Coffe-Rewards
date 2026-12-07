@@ -1,0 +1,40 @@
+{% extends "cliente/base.html" %}
+{% from "cliente/componentes.html" import encabezado %}
+{% from "cliente/filas.html" import fila_compra %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo %}Inicio · Café Rewards{% endblock %}
+{% block contenido %}
+{{ encabezado("Hola, " ~ cliente.nombre.split()[0] ~ ".", saldo) }}
+<div class="cliente-inicio">
+  <div>
+    <section class="cliente-hero" aria-labelledby="titulo-saldo">
+      <p class="cliente-hero__marca">CAFÉ REWARDS</p>
+      <h2 class="cliente-hero__titular" id="titulo-saldo">Tu café de siempre, con algo más.</h2>
+      <dl class="cliente-hero__saldo">
+        <dt>Puntos disponibles</dt>
+        <dd class="cliente-hero__numero" id="saldo-puntos">{{ saldo }}</dd>
+      </dl>
+      {{ icono("taza", "cliente-hero__taza") }}
+    </section>
+    <div class="cliente-acciones">
+      <a href="/compras?vista=pendientes" class="cliente-boton">{{ icono("mas") }} Registrar compra</a>
+      <a href="/recompensas" class="cliente-enlace">Ver recompensas</a>
+    </div>
+  </div>
+  <section class="cliente-seccion" aria-labelledby="titulo-actividad">
+    <div class="cliente-seccion__cabecera">
+      <h2 id="titulo-actividad">Tus compras</h2>
+      <a href="/compras" class="cliente-enlace">Ver historial</a>
+    </div>
+    {% if historial %}
+      <ul class="cliente-lista">
+        {% for compra in historial %}
+          {{ fila_compra(compra, mostrar_referencia=false) }}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="cliente-vacio">Todavía no hay compras acreditadas. Revisa tus compras pendientes.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

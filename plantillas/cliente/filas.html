@@ -1,0 +1,13 @@
+{% from "componentes/iconos.html" import icono %}
+
+{% macro fila_compra(compra, mostrar_referencia=true) %}
+<li class="cliente-fila" data-referencia="{{ compra.referencia }}">
+  <span class="cliente-fila__icono">{{ icono("recibo") }}</span>
+  <div class="cliente-fila__cuerpo">
+    <p class="cliente-fila__titulo">Compra en cafetería</p>
+    <p class="cliente-fila__meta"><time datetime="{{ compra.fecha.isoformat() }}">{{ compra.fecha | fecha_corta }}</time> · &#36;{{ "%.2f"|format(compra.importe) }} MXN</p>
+    {% if mostrar_referencia %}<p class="cliente-fila__meta">Referencia: {{ compra.referencia }}</p>{% endif %}
+  </div>
+  <span class="cliente-fila__puntos">+{{ compra.puntos }} pts</span>
+</li>
+{% endmacro %}

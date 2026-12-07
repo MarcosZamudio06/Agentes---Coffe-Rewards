@@ -1,0 +1,15 @@
+{% from "componentes/iconos.html" import icono %}
+
+{% macro marca_cliente() -%}
+  {{ icono("grano", "cliente-marca__sello") }}<span>Café Rewards</span>
+{%- endmacro %}
+
+{% macro encabezado(titulo, saldo=none, descripcion=none) -%}
+  <header class="cliente-encabezado">
+    <h1>{{ titulo }}</h1>
+    {% if saldo is not none %}
+    <p class="cliente-pildora">{{ icono("taza") }}<span><span class="solo-lectura">Saldo: </span><strong>{{ saldo }}</strong> pts</span></p>
+    {% endif %}
+    {% if descripcion %}<p class="cliente-encabezado__descripcion">{{ descripcion }}</p>{% endif %}
+  </header>
+{%- endmacro %}

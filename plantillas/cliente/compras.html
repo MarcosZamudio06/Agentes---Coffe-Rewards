@@ -1,0 +1,61 @@
+{% extends "cliente/base.html" %}
+{% from "cliente/componentes.html" import encabezado %}
+{% from "cliente/filas.html" import fila_compra %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo %}{{ "Compra registrada" if confirmacion else "Compras" }} · Café Rewards{% endblock %}
+{% block contenido %}
+{{ encabezado("Compras", saldo) }}
+<nav class="cliente-segmentos" aria-label="Vistas de compras">
+  <a href="/compras" {% if vista == "historial" %}aria-current="page"{% endif %}>Historial</a>
+  <a href="/compras?vista=pendientes" {% if vista == "pendientes" %}aria-current="page"{% endif %}>Pendientes</a>
+</nav>
+{% if vista == "historial" %}
+  <section class="cliente-seccion" aria-labelledby="titulo-historial">
+    <div class="cliente-seccion__cabecera"><h2 id="titulo-historial">Compras acreditadas</h2></div>
+    {% if historial %}
+      <ul class="cliente-lista">
+        {% for compra in historial %}{{ fila_compra(compra) }}{% endfor %}
+      </ul>
+    {% else %}
+      <p class="cliente-vacio">Todavía no tienes compras acreditadas.</p>
+    {% endif %}
+  </section>
+{% else %}
+  <details {% if referencia %}open{% endif %} class="cliente-referencia">
+    <summary class="cliente-enlace">{{ icono("mas") }} Introducir una referencia</summary>
+    <form class="cliente-formulario" method="post" action="/compras/acreditar" data-envio="Acreditando…">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="cliente-campo">
+        <label for="referencia">Referencia de compra</label>
+        <input type="text" id="referencia" name="referencia" value="{{ referencia }}" required maxlength="100"
+          autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
+      </div>
+      <button type="submit" class="cliente-boton">Acreditar compra</button>
+    </form>
+  </details>
+  <section class="cliente-seccion" aria-labelledby="titulo-pendientes">
+    <div class="cliente-seccion__cabecera"><h2 id="titulo-pendientes">Compras disponibles</h2></div>
+    {% if pendientes %}
+      <ul class="cliente-lista">
+        {% for compra in pendientes %}
+          <li class="cliente-fila" data-referencia="{{ compra.referencia }}">
+            <span class="cliente-fila__icono">{{ icono("recibo") }}</span>
+            <div class="cliente-fila__cuerpo">
+              <p class="cliente-fila__titulo">{{ compra.referencia }}</p>
+              <p class="cliente-fila__meta"><time datetime="{{ compra.fecha.isoformat() }}">{{ compra.fecha | fecha_corta }}</time> · &#36;{{ "%.2f"|format(compra.importe) }} MXN</p>
+            </div>
+            <form class="cliente-fila__accion" method="post" action="/compras/acreditar" data-envio="Acreditando…">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <input type="hidden" name="referencia" value="{{ compra.referencia }}">
+              <button class="cliente-boton cliente-boton--secundario cliente-boton--compacto" type="submit"
+                aria-label="Acreditar {{ compra.referencia }}">Acreditar</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="cliente-vacio">No tienes compras pendientes por acreditar.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

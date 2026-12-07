@@ -1,0 +1,42 @@
+<section id="registro" class="registro" aria-labelledby="titulo-registro" tabindex="-1"
+  {% if not abrir_compra %}hidden{% endif %}
+  {% if errores %}data-recuperar{% endif %}>
+  <header class="registro__cabecera">
+    <h2 id="titulo-registro" tabindex="-1">Registrar compra</h2>
+    <p>{{ cliente.nombre }} <span aria-hidden="true">·</span> {{ cliente.codigo }}</p>
+  </header>
+  <form id="formulario-compra" method="post" action="/empleado/compras">
+    <input type="hidden" name="codigo" value="{{ cliente.codigo }}">
+    {% if errores.compra %}<p class="mensaje-error" role="alert" tabindex="-1">{{ errores.compra }}</p>{% endif %}
+    <div class="grupo-campo">
+      <label for="importe">Importe <span class="moneda">MXN</span></label>
+      <div class="campo-importe">
+        <span aria-hidden="true">$</span>
+        <input id="importe" name="importe" value="{{ borrador.importe if borrador else '' }}"
+          inputmode="decimal" maxlength="13" placeholder="0.00" required autocomplete="off" enterkeyhint="next"
+          aria-describedby="{{ 'error-importe ' if errores.importe else '' }}ayuda-importe"
+          {% if errores.importe %}aria-invalid="true"{% endif %}>
+      </div>
+      {% if errores.importe %}<p class="error-campo" id="error-importe">{{ errores.importe }}</p>{% endif %}
+      <p class="ayuda" id="ayuda-importe">Introduce el importe de la compra pagada.</p>
+    </div>
+    <div class="grupo-campo">
+      <label for="referencia">Referencia de compra</label>
+      <input id="referencia" name="referencia" value="{{ borrador.referencia if borrador else '' }}"
+        maxlength="100" required autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"
+        placeholder="Ej. TICKET-024"
+        {% if errores.referencia %}aria-invalid="true" aria-describedby="error-referencia"{% endif %}>
+      {% if errores.referencia %}<p class="error-campo" id="error-referencia">{{ errores.referencia }}</p>{% endif %}
+    </div>
+    <div class="estimacion" hidden>
+      <label for="puntos-estimados">Puntos estimados</label>
+      <output for="importe" id="puntos-estimados" aria-live="off">—</output>
+    </div>
+    <p class="ayuda registro__nota">1 punto por cada $10 MXN completos. Aquí no se realiza ningún cobro.</p>
+    <div class="registro__acciones">
+      <a class="boton boton--secundario" id="cancelar-compra" href="{{ url_cliente }}">Cancelar</a>
+      <button class="boton boton--principal" type="submit">Confirmar compra</button>
+    </div>
+    <span id="estado-envio" class="solo-lectura" role="status"></span>
+  </form>
+</section>

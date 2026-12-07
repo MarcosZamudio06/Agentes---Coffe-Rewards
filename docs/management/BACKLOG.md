@@ -8,5 +8,9 @@
 | HU-002 | Selección de cliente, compra pagada, puntos, saldo e historial verificados por HTTP y PostgreSQL: 18 pruebas aprobadas, incluido duplicado y reversión transaccional. | COMPLETED |
 | TASK-006 | 18 pruebas aprobadas, recorrido manual verificado y guion preparado. [Informe y capturas](../quality/VALIDATION_REPORT.md). | COMPLETED |
 | TASK-007 | El arquitecto aceptó el MVP, la [validación funcional de TASK-006](../quality/VALIDATION_REPORT.md) (18/18) y la [integración académica](../academic/FINAL_REPORT.md). Desarrollo cerrado, sin bloqueos funcionales. Solo quedan pendientes académicos externos. | IN_REVIEW |
+| TASK-008 | [Rediseño mobile-first autorizado](../quality/TASK-008_UI_UX.md): credencial, compra, recuperación de errores e historial. Sin cambios de dominio ni esquema. Pendiente revisión visual del arquitecto y del responsable. | IN_REVIEW |
+| TASK-009 | Identidad editorial, navegación y adaptación móvil del recorrido del cliente. Ampliación expresamente autorizada. | IN_REVIEW |
+| TASK-010 | Perfiles ficticios por correo, sesión, historial y acreditación por referencia propia. Ampliación expresamente autorizada. | IN_REVIEW |
+| TASK-011 | Catálogo en PostgreSQL, canje ficticio y saldo con movimientos positivos y negativos. Ampliación expresamente autorizada. | IN_REVIEW |
 
 **Pendientes externos:** obtener la rúbrica oficial, completar la portada institucional, aplicar ENT-001 y ENC-001 con autorización y consentimiento, obtener la aprobación docente y validar los requisitos y reglas con la cafetería. Los instrumentos de TASK-002 están preparados pero no aplicados. Los diagramas de TASK-003 no acreditan observación del AS-IS. HU-001 y HU-003 quedan fuera de la primera entrega. El detalle histórico se conserva en el [índice](../README.md).

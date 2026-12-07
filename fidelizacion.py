@@ -3,6 +3,7 @@ import re
 from decimal import Decimal
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 
 
@@ -32,7 +33,16 @@ def _conectar():
     url = os.environ.get("CAFE_DATABASE_URL")
     if not url:
         raise psycopg.OperationalError("Falta configurar la conexión local.")
-    return psycopg.connect(url, row_factory=dict_row, connect_timeout=3)
+    parametros = conninfo_to_dict(url)
+    if (
+        parametros.get("host") != "127.0.0.1"
+        or parametros.get("hostaddr", "127.0.0.1") != "127.0.0.1"
+        or parametros.get("port") != "5434"
+        or parametros.get("dbname") not in {"cafe_rewards", "cafe_rewards_test"}
+        or parametros.get("service")
+    ):
+        raise psycopg.OperationalError("Configura PostgreSQL local en 127.0.0.1:5434.")
+    return psycopg.connect(url, row_factory=dict_row, hostaddr="127.0.0.1", connect_timeout=3)
 
 
 def consultar_cliente(codigo: str):
@@ -45,7 +55,7 @@ def consultar_cliente(codigo: str):
             FROM clientes cl
             LEFT JOIN compras c ON c.cliente_id = cl.id
             LEFT JOIN movimientos_puntos m ON m.compra_id = c.id
-            WHERE cl.codigo = %s
+            WHERE cl.codigo = %s AND cl.correo IS NULL
             ORDER BY c.fecha DESC, c.id DESC
             """,
             (codigo,),
@@ -62,10 +72,16 @@ def consultar_cliente(codigo: str):
 def registrar_compra(codigo: str, referencia: str, importe: Decimal) -> int:
     with _conectar() as conexion:
         cliente = conexion.execute(
-            "SELECT id FROM clientes WHERE codigo = %s", (codigo,)
+            "SELECT id FROM clientes WHERE codigo = %s AND correo IS NULL", (codigo,)
         ).fetchone()
         if cliente is None:
             raise ClienteNoEncontrado
+
+        reservada = referencia.upper().startswith(("PENDIENTE-", "HISTORICA-"))
+        if reservada or conexion.execute(
+            "SELECT 1 FROM referencias_pendientes WHERE referencia = %s", (referencia,)
+        ).fetchone():
+            raise ReferenciaDuplicada
 
         compra = conexion.execute(
             """

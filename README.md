@@ -1,8 +1,8 @@
 # Café Rewards
 
-Proyecto académico de fidelización para una cafetería. La demostración local sigue un recorrido: identificar a un cliente ficticio, registrar una compra ya pagada y consultar los puntos y el historial resultantes. No procesa pagos ni está destinado a producción.
+Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras ya pagadas, consulta su saldo y canjea recompensas. No procesa pagos, pedidos ni entregas.
 
-**Demo aceptada por el arquitecto:** 18 pruebas aprobadas y recorrido manual comprobado. Consulta la [validación con capturas](docs/quality/VALIDATION_REPORT.md), el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El desarrollo está cerrado; el [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
+**Ampliación en revisión:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
 
 ## Arranque local
 
@@ -31,10 +31,22 @@ export CAFE_DATABASE_URL="host=127.0.0.1 hostaddr=127.0.0.1 port=5434 user=$rol_
 export CAFE_TEST_DATABASE_URL="host=127.0.0.1 hostaddr=127.0.0.1 port=5434 user=$rol_pg dbname=cafe_rewards_test connect_timeout=3"
 "$pg/psql" "$CAFE_DATABASE_URL" -X -w -c 'SELECT current_database(), inet_server_port();'
 "$pg/psql" "$CAFE_TEST_DATABASE_URL" -X -w -c 'SELECT current_database(), inet_server_port();'
-"$pg/psql" "$CAFE_DATABASE_URL" -X -w -c 'SELECT codigo, nombre FROM public.clientes ORDER BY codigo;'
 ```
 
 Si falta alguna base, sigue la [preparación de un entorno nuevo](#preparación-de-un-entorno-nuevo) y vuelve a comprobar las conexiones. Si PostgreSQL pide autenticación, configura el mecanismo local fuera del repositorio; no añadas la contraseña a los comandos ni a los archivos versionados.
+
+#### Aplica la ampliación de datos
+
+Si la base de demostración ya tiene el esquema original, aplica únicamente las ampliaciones incrementales en una transacción:
+
+```sh
+PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
+  -v ON_ERROR_STOP=1 --single-transaction \
+  -f sql/001_perfiles_referencias.sql -f sql/perfiles_demo.sql \
+  -f sql/002_recompensas_canjes.sql -f sql/recompensas_demo.sql
+```
+
+Para una base vacía, aplica antes el [esquema base](#preparación-de-un-entorno-nuevo). Los scripts de demostración no duplican filas ni reponen referencias ya utilizadas. Si un código o referencia de semilla está ocupado por un registro anterior, la carga se detiene y revierte; no borres ni renombres registros para forzarla.
 
 ### 2. Instala las dependencias y compila Tailwind
 
@@ -59,14 +71,20 @@ Si el sandbox de macOS impide que Node lea su configuración de OpenSSL, antepó
 "$entorno/venv/bin/python" -B -m uvicorn principal:aplicacion --host 127.0.0.1 --port 8000
 ```
 
-Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Usa Ctrl+C para detener FastAPI cuando termine la exposición.
+Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Si el puerto ya está ocupado, usa `--port 8019` y abre esa dirección local; no es necesario detener otro proceso. Usa Ctrl+C para terminar tu ejecución.
 
 ## Guion de exposición
 
-1. Comprueba PostgreSQL, exporta las conexiones, compila Tailwind y arranca FastAPI con los pasos de arriba.
-2. Abre la aplicación y consulta `DEMO-003` (Marina Flores). Antes de exponer, anota el saldo visible: quedó en **0 puntos** después del ensayo. Si ya se usó en otra presentación, toma el saldo actual como base; no borres el historial.
-3. Registra **159 MXN** con una referencia ficticia nueva, por ejemplo `EXPO-AAAAMMDD-HHMM` con la fecha y hora actuales. Muestra la confirmación, los **15 puntos adicionales** y la compra en el historial. Recarga la página para mostrar que se conservan.
-4. Intenta registrar otra compra con la **misma referencia**. Muestra el mensaje de rechazo y vuelve a pulsar **Consultar cliente** para comprobar que el saldo y el historial no cambiaron.
+1. Entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**, diez compras históricas y diez referencias disponibles.
+2. En **Compras → Pendientes**, acredita `PENDIENTE-MARINA-01`: **$159 MXN → 15 puntos**. Verifica que aparece en el historial y ya no en Pendientes.
+3. En **Recompensas**, confirma un **Espresso (50 puntos)**. Se abre el comprobante con su QR de referencia. Si partiste del saldo de semilla, el saldo queda en **195 puntos**. Cierra el comprobante y consulta el canje reciente.
+4. Pulsa **Cambiar cuenta** y entra con **ana@example.com**. Verás solo las compras y el saldo de Ana.
+
+Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres el historial. La reserva histórica `DEMO-003` (Marina Flores) no se utiliza en este guion.
+
+**Perfiles ficticios:** `ana@example.com`, `diego@example.com`, `marina@example.com`, `lucia@example.com`, `mateo@example.com`, `sofia@example.com`, `daniel@example.com`, `valeria@example.com`, `alex@example.com` y `camila@example.com`.
+
+**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual histórico está separado y desactivado por defecto. Para mostrarlo deliberadamente, inicia FastAPI con `CAFE_DEMO_EMPLEADO=1` y abre `/empleado` en la misma dirección local.
 
 ## Pruebas
 
@@ -74,7 +92,7 @@ Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Usa Ctrl+C para detener F
 "$entorno/venv/bin/python" -B -m pytest -p no:cacheprovider -q -rs tests/
 ```
 
-El resultado esperado es **18 aprobadas y ninguna omitida**. Si falta `CAFE_TEST_DATABASE_URL`, se omiten cuatro casos. No inicialices la base de pruebas manualmente: cada integración crea un esquema aislado en `cafe_rewards_test` y elimina solo ese esquema.
+Consulta el [resultado ejecutado](docs/quality/TASK-009-011.md#verificación). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
 
 ## Preparación de un entorno nuevo
 
@@ -85,12 +103,16 @@ En un PostgreSQL 17 **propio y autorizado** que ya esté en el puerto 5434, el r
 "$pg/createdb" -h 127.0.0.1 -p 5434 -U "$rol_pg" -w cafe_rewards_test
 ```
 
-**No reapliques los scripts sobre la demo ya inicializada.** Solo para una base de demostración vacía y autorizada, usa la conexión `CAFE_DATABASE_URL` del paso 1 y aplica ambos scripts en una sola transacción. No ejecutes estos scripts en la base de pruebas: Pytest prepara sus propios esquemas.
+**No reapliques el esquema original sobre la demo ya inicializada.** Solo para una base de demostración vacía y autorizada, usa la conexión `CAFE_DATABASE_URL` del paso 1 y aplica ambos scripts en una sola transacción. Después, vuelve a [aplicar la ampliación](#aplica-la-ampliación-de-datos). No ejecutes estos scripts en la base de pruebas: Pytest prepara sus propios esquemas.
 
 ```sh
 PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
   -v ON_ERROR_STOP=1 --single-transaction -f sql/esquema.sql -f sql/clientes_demo.sql
 ```
+
+## Recursos locales
+
+[Instrument Serif](https://github.com/google/fonts/tree/main/ofl/instrumentserif) se usa en títulos editoriales y [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) en navegación, formularios y cifras. Las dos familias incluyen sus avisos SIL OFL 1.1 en [`estaticos/fuentes/`](estaticos/fuentes/). Las fotografías ilustrativas se generaron para este proyecto y se sirven localmente desde [`estaticos/productos/`](estaticos/productos/); no corresponden al menú de una cafetería real.
 
 ## Evidencia previa
 

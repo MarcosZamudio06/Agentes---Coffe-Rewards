@@ -1,0 +1,47 @@
+{% from "componentes/iconos.html" import icono %}
+{% from "cliente/componentes.html" import marca_cliente %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f6f3ed">
+  <title>{% block titulo %}Café Rewards{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('estaticos', path='/inicio.css') }}">
+  <script defer src="{{ url_for('estaticos', path='/interacciones.js') }}"></script>
+</head>
+<body class="cliente-app{% if cliente %} cliente-app--sesion{% endif %}">
+  <a class="salto" href="#contenido">Ir al contenido</a>
+  {% if cliente %}
+  <header class="cliente-barra">
+    <div class="cliente-marco cliente-barra__interior">
+      <a href="/inicio" class="cliente-marca" aria-label="Café Rewards, inicio">{{ marca_cliente() }}</a>
+      <nav class="cliente-nav" aria-label="Navegación principal">
+        {% for clave, ruta, nombre, dibujo in (
+           ("inicio", "/inicio", "Inicio", "casa"),
+           ("compras", "/compras", "Compras", "recibo"),
+           ("recompensas", "/recompensas", "Recompensas", "regalo"),
+        ) %}
+        <a href="{{ ruta }}" {% if seccion == clave %}aria-current="page"{% endif %}>
+          {{ icono(dibujo) }}<span>{{ nombre }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="/salir" class="cliente-cuenta">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="cliente-enlace" title="Salir del perfil actual">Cambiar cuenta</button>
+      </form>
+    </div>
+  </header>
+  {% endif %}
+  <main class="cliente-marco cliente-principal cliente-principal--{{ seccion or 'acceso' }}" id="contenido" tabindex="-1">
+    {% if confirmacion %}
+    <p class="cliente-aviso" role="status" tabindex="-1" data-confirmacion>{{ icono("hecho") }}<span>{{ confirmacion }}</span></p>
+    {% endif %}
+    {% if mensaje %}
+    <p class="cliente-aviso cliente-aviso--error" role="alert">{{ mensaje }}</p>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

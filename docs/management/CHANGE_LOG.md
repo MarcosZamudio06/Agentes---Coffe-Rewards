@@ -20,6 +20,11 @@ En aquel ajuste se encontró un repositorio Git local en `master` sin commits, c
 | TASK-004 / HU-002 | El esquema mínimo y la compra con acreditación atómica se construyeron dentro del alcance. El impedimento de pruebas PostgreSQL se mantuvo explícito hasta verificar el clúster autorizado en 5434. | [Cierre técnico](../../README.md#evidencia-previa) y [esquema SQL](../../sql/esquema.sql). |
 | TASK-006 | Validación funcional aceptada por el arquitecto: 18/18, ensayo en navegador y tres capturas. | [Resultados y límites](../quality/VALIDATION_REPORT.md). |
 | TASK-007 | Se congelaron aplicación y datos. Se integró la entrega documental para revisión; no equivale a aceptación académica. | [Informe final](../academic/FINAL_REPORT.md), [inventario y pendientes](../project/ACADEMIC_DELIVERABLES.md). |
+| TASK-008 | El arquitecto autorizó reabrir solo presentación e interacción. Se rediseñó el recorrido móvil y se conservó el contexto ante errores de compra. El núcleo de negocio y el esquema permanecen congelados. | [Evidencia comparativa y validación](../quality/TASK-008_UI_UX.md). En revisión visual; no implica un nuevo dictamen. |
+
+## Ampliación al recorrido del cliente
+
+El arquitecto autorizó TASK-009 (identidad editorial móvil), TASK-010 (perfiles ficticios, correo y referencias propias) y TASK-011 (catálogo y canje transaccional). El [alcance vigente](../project/MVP_SCOPE.md) reemplaza las exclusiones previas sobre sesión y canje sin alterar la evidencia histórica, la sucursal única ni el carácter académico y local de la demo. Las tres tareas quedan en revisión visual y funcional; no hay aprobación de producción ni de la rúbrica.
 
 ## Procedimiento futuro
 

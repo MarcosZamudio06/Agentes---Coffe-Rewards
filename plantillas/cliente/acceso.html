@@ -1,0 +1,26 @@
+{% extends "cliente/base.html" %}
+{% from "cliente/componentes.html" import marca_cliente %}
+{% block contenido %}
+<section class="cliente-acceso" aria-labelledby="titulo-acceso">
+  <img class="cliente-acceso__imagen" src="/estaticos/productos/bienvenida.jpg"
+    width="356" height="356" alt="Taza de café junto a un frasco de granos">
+  <div class="cliente-acceso__contenido">
+    <span class="cliente-marca">{{ marca_cliente() }}</span>
+    <h1 id="titulo-acceso">Tu café de siempre, con algo más.</h1>
+    <p>Entra para consultar tus compras, sumar puntos y elegir una recompensa.</p>
+    <form class="cliente-formulario" method="post" action="/acceso" data-envio="Entrando…">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="cliente-campo">
+        <label for="correo">Correo electrónico</label>
+        <input type="email" id="correo" name="correo" value="{{ correo or '' }}" required maxlength="254"
+          autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="marina@example.com"
+          aria-describedby="{{ 'error-correo ' if error else '' }}ayuda-correo"
+          {% if error %}aria-invalid="true"{% endif %}>
+        {% if error %}<p class="cliente-error" id="error-correo" role="alert">{{ error }}</p>{% endif %}
+      </div>
+      <button type="submit" class="cliente-boton">Continuar</button>
+      <p id="ayuda-correo" class="cliente-ayuda">Demostración académica. Prueba con marina@example.com.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

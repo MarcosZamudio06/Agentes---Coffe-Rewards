@@ -47,7 +47,7 @@ Demostrar y documentar el registro local de compras ya pagadas, la acreditación
 
 ## 8. Alcance y limitaciones
 
-El [alcance vigente](../project/MVP_SCOPE.md) comprende la selección de un cliente precargado por código, el registro por referencia e importe, la acreditación y la consulta de saldo e historial. No hay cobros, autenticación, QR, canje, anulación, panel administrativo, operación multisucursal ni despliegue. Tampoco se verificaron carga, recuperación operativa, accesibilidad certificada o uso en un teléfono físico. La tasa de puntos y la referencia de compra son supuestos de la demo, no acuerdos comerciales.
+El alcance de TASK-006 comprendía la identificación por código, el registro manual y la consulta de saldo e historial. El [alcance vigente](../project/MVP_SCOPE.md) añade el recorrido del cliente identificado por correo ficticio, la acreditación por referencia propia y el canje ficticio. No hay autenticación segura para producción, cobros, QR, anulación, operación multisucursal ni despliegue. La tasa de puntos y la referencia de compra son supuestos de la demo, no acuerdos comerciales.
 
 ## 9. Metodología de desarrollo
 
@@ -67,7 +67,7 @@ La [especificación](../requirements/SRS.md) remite a 15 [requisitos funcionales
 |---|---|
 | RN-001 — Acumulación | Un punto por cada 10 MXN completos, sin redondeo al alza. |
 | RN-002 — Registro único | Una referencia identifica una sola compra ya pagada; el duplicado no añade otro movimiento. |
-| RN-003 — Canjes | Propuesta conceptual; el producto no realiza canjes. |
+| RN-003 — Canjes | TASK-011 aplica un canje ficticio con validación de saldo y costo histórico; no implementa el flujo presencial de la propuesta conceptual. |
 | RN-004 — Naturaleza de los puntos | El saldo se consulta por cliente ficticio. La demo no transfiere, monetiza ni aplica vencimientos a los puntos. |
 | RN-005 — Anulación | Propuesta conceptual; deshacer una transacción fallida no equivale a anular una compra confirmada. |
 
@@ -141,13 +141,9 @@ En navegador, con Diego Robledo (`DEMO-002`), la compra de 159 MXN con referenci
 
 ## 22. Demostración del producto
 
-La [guía de exposición](PRESENTATION_GUIDE.md) usa el arranque documentado en el [README](../../README.md) y reserva a Marina Flores (`DEMO-003`), observada con 0 compras y 0 puntos al cierre de TASK-006. En la exposición futura se debe consultar primero su saldo, usar una referencia nueva para la compra y reenviar esa misma referencia solo para mostrar el rechazo. Las siguientes capturas corresponden al ensayo ya realizado con Diego, no a compras nuevas ni a Marina.
+La [guía de exposición](PRESENTATION_GUIDE.md) usa el arranque del [README](../../README.md) y el perfil `marina@example.com` para mostrar acceso, acreditación y canje. Marina Flores (`DEMO-003`, 0 compras y 0 puntos al cierre de TASK-006) pertenece al recorrido histórico; se conserva su historial.
 
-![Captura real 1. Confirmación de compra por 159 MXN, saldo de 15 puntos e historial.](../quality/task-006-compra.png)
-
-![Captura real 2. Saldo e historial persistidos tras volver a consultar en una ventana de 390 px.](../quality/task-006-pantalla-estrecha.png)
-
-![Captura real 3. Aviso visible de referencia duplicada sin nueva acreditación.](../quality/task-006-referencia-duplicada.png)
+La [evidencia de la ampliación](../quality/TASK-009-011.md) distingue el ensayo del cliente y la revisión visual pendiente. Se conservan las capturas de [TASK-008](../quality/TASK-008_UI_UX.md) y el [ensayo histórico de TASK-006](../quality/VALIDATION_REPORT.md) como evidencia del recorrido anterior.
 
 ## 23. Conclusiones
 

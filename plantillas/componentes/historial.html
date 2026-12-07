@@ -1,0 +1,31 @@
+<section class="movimientos" aria-labelledby="historial">
+  <header class="movimientos__cabecera">
+    <h2 id="historial">Historial de compras</h2>
+    <p>Compras registradas y puntos acreditados.</p>
+  </header>
+  {% if historial %}
+  <ul class="movimientos__lista">
+    {% for fila in historial %}
+    <li class="movimiento" data-referencia="{{ fila.referencia }}">
+      <span class="movimiento__icono">{{ icono("recibo") }}</span>
+      <div class="movimiento__identidad">
+        <p>{{ fila.referencia }}</p>
+        <time datetime="{{ fila.fecha.isoformat() }}">{{ fila.fecha.strftime('%d/%m/%Y · %H:%M') }}</time>
+      </div>
+      <div class="movimiento__total">
+        <span>${{ fila.importe }} <small>MXN</small></span>
+        {% if fila.puntos is not none %}
+        <strong>+{{ fila.puntos }} {{ "punto" if fila.puntos == 1 else "puntos" }}</strong>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="vacio">
+    <span class="vacio__icono">{{ icono("recibo") }}</span>
+    <p class="vacio__titulo">Todavía no hay compras</p>
+    <p>Registra la primera compra y verás aquí su importe y sus puntos.</p>
+  </div>
+  {% endif %}
+</section>

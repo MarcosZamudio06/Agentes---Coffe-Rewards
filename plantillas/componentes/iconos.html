@@ -1,0 +1,38 @@
+{% macro icono(nombre, clase="icono") -%}
+<svg class="{{ clase }}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  {% if nombre == "grano" %}
+  <path d="M18 6c2.8 2.8 2.4 7.7-.9 11s-8.2 3.7-11 .9c-2.8-2.8-2.4-7.7.9-11s8.2-3.7 11-.9Z"/>
+  <path d="M17.8 6.2c.1 3.8-2 5.1-5.8 5.8s-5.9 2-5.8 5.8"/>
+  {% elif nombre == "flecha" %}
+  <path d="M4.5 12h14m-5-5 5 5-5 5"/>
+  {% elif nombre == "volver" %}
+  <path d="M19.5 12h-14m5-5-5 5 5 5"/>
+  {% elif nombre == "mas" %}
+  <path d="M12 5v14M5 12h14"/>
+  {% elif nombre == "recibo" %}
+  <path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21V3Zm3 5h6m-6 4h6"/>
+  {% elif nombre == "buscar" %}
+  <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/>
+  {% elif nombre == "hecho" %}
+  <path d="m5 12 4 4 10-10"/>
+  {% elif nombre == "casa" %}
+  <path d="m2.5 11 9.5-7.5 9.5 7.5M5 9.5v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-10M17.5 4v3"/>
+  {% elif nombre == "regalo" %}
+  <path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8Zm-1 0h18V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v3Zm9-4v13m0-13H8.5a2 2 0 1 1 2-2l1.5 2Zm0 0h3.5a2 2 0 1 0-2-2L12 7Z"/>
+  {% elif nombre == "taza" %}
+  <path d="M3 9h13v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9Zm13 1h2a2.5 2.5 0 0 1 0 5h-2M6 6V3m4 3V3m4 3V3"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro patron(clase) -%}
+<svg class="{{ clase }}" aria-hidden="true" focusable="false" viewBox="0 0 280 260" fill="none" stroke="currentColor">
+  <path d="M252 34c42 42 18 124-42 184S68 302 26 260-6 144 54 84 210-8 252 34Z"/>
+  <path d="M244 46c36 36 13 111-42 166S76 290 40 254 21 143 76 88 208 10 244 46Z"/>
+  <path d="M235 59c30 30 8 98-41 148S85 278 55 248 49 148 98 98s107-69 137-39Z"/>
+  <path d="M225 73c24 24 5 84-40 128s-93 65-117 41-4-84 40-128 93-65 117-41Z"/>
+  <path d="M215 87c19 19 1 70-38 109s-79 56-98 37-1-70 38-109 79-56 98-37Z"/>
+  <path d="M206 102c13 13-2 56-36 89s-67 49-80 36 2-56 36-89 67-49 80-36Z"/>
+  <path d="M217 83c-15 70-82 41-123 126M251 34c-12 98-123 72-207 222"/>
+</svg>
+{%- endmacro %}

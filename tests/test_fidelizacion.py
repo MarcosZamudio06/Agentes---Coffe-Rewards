@@ -28,10 +28,11 @@ def test_rechaza_importes_invalidos(texto):
 def test_rechaza_formulario_invalido_sin_necesitar_base(monkeypatch, referencia, importe):
     from principal import aplicacion
 
+    monkeypatch.setenv("CAFE_DEMO_EMPLEADO", "1")
     monkeypatch.delenv("CAFE_DATABASE_URL", raising=False)
     with TestClient(aplicacion) as cliente:
         respuesta = cliente.post(
-            "/compras",
+            "/empleado/compras",
             data={"codigo": "DEMO-001", "referencia": referencia, "importe": importe},
         )
 

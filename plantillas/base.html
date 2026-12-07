@@ -1,0 +1,24 @@
+{% from "componentes/iconos.html" import icono %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#F7F4EE">
+  <title>{% if confirmacion %}Compra registrada · {% endif %}Café Rewards</title>
+  <link rel="stylesheet" href="{{ url_for('estaticos', path='/inicio.css') }}">
+  <script defer src="{{ url_for('estaticos', path='/interacciones.js') }}"></script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Ir al contenido</a>
+  <header class="barra">
+    <div class="contenedor barra__interior">
+      <div class="marca">{{ icono("grano", "marca__sello") }}<span>Café <strong>Rewards</strong></span></div>
+      <span class="modo">Modo demo</span>
+    </div>
+  </header>
+  <main class="contenedor contenido" id="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

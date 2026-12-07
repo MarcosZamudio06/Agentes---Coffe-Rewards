@@ -19,28 +19,38 @@ def base_aislada(monkeypatch):
     from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
     parametros = conninfo_to_dict(url)
-    direcciones = {"localhost": "127.0.0.1", "127.0.0.1": "127.0.0.1", "::1": "::1"}
-    direccion = direcciones.get(parametros.get("host"))
-    if not direccion or not parametros.get("dbname") or parametros.get("service"):
-        pytest.fail("La base de pruebas debe especificar host loopback y nombre de base, sin servicio.")
-    base_demo = os.environ.get("CAFE_DATABASE_URL")
-    if parametros["dbname"] == "cafe_rewards_demo" or (
-        base_demo and parametros["dbname"] == conninfo_to_dict(base_demo).get("dbname")
+    if (
+        parametros.get("host") != "127.0.0.1"
+        or parametros.get("hostaddr", "127.0.0.1") != "127.0.0.1"
+        or parametros.get("port") != "5434"
+        or parametros.get("dbname") != "cafe_rewards_test"
+        or parametros.get("service")
     ):
+        pytest.fail("Usa cafe_rewards_test en 127.0.0.1:5434, sin servicio.")
+    base_demo = os.environ.get("CAFE_DATABASE_URL")
+    if base_demo and parametros["dbname"] == conninfo_to_dict(base_demo).get("dbname"):
         pytest.fail("Usa una base de pruebas desechable distinta de la base de demo.")
 
-    url_local = make_conninfo(url, hostaddr=direccion, connect_timeout=3)
+    url_local = make_conninfo(url, hostaddr="127.0.0.1", connect_timeout=3)
     esquema = "cafe_prueba_" + uuid4().hex
     identificador = sql.Identifier(esquema)
     url_aislada = make_conninfo(url_local, options=f"-c search_path={esquema}")
     scripts = Path(__file__).resolve().parents[1] / "sql"
     with psycopg.connect(url_local, autocommit=True) as administrador:
+        identidad = administrador.execute(
+            "SELECT current_database(), host(inet_server_addr()), inet_server_port()"
+        ).fetchone()
+        assert identidad == ("cafe_rewards_test", "127.0.0.1", 5434)
         administrador.execute(sql.SQL("CREATE SCHEMA {}").format(identificador))
         try:
             with psycopg.connect(url_aislada) as conexion:
-                for archivo in ("esquema.sql", "clientes_demo.sql"):
+                for archivo in (
+                    "esquema.sql", "clientes_demo.sql", "001_perfiles_referencias.sql",
+                    "002_recompensas_canjes.sql",
+                ):
                     conexion.execute((scripts / archivo).read_text(encoding="utf-8"))
             monkeypatch.setenv("CAFE_DATABASE_URL", url_aislada)
+            monkeypatch.setenv("CAFE_DEMO_EMPLEADO", "1")
             yield url_aislada
         finally:
             administrador.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(identificador))
@@ -75,23 +85,23 @@ def test_compra_persiste_muestra_saldo_y_rechaza_duplicado(base_aislada, importe
         "puntos": "999",
     }
     with TestClient(aplicacion) as cliente:
-        seleccion = cliente.get("/", params={"codigo": "DEMO-001"})
+        seleccion = cliente.get("/empleado", params={"codigo": "DEMO-001"})
         assert seleccion.status_code == 200
         assert "Ana Rivera" in seleccion.text
         _verificar_saldo(seleccion.text, 0)
 
-        respuesta = cliente.post("/compras", data=formulario, follow_redirects=False)
+        respuesta = cliente.post("/empleado/compras", data=formulario, follow_redirects=False)
         assert respuesta.status_code == 303
         historial = cliente.get(respuesta.headers["location"])
         assert historial.status_code == 200
         assert "DEMO-VENTA" in historial.text
         _verificar_saldo(historial.text, puntos)
 
-        duplicado = cliente.post("/compras", data=formulario, follow_redirects=False)
+        duplicado = cliente.post("/empleado/compras", data=formulario, follow_redirects=False)
         assert duplicado.status_code == 409
 
     with TestClient(aplicacion) as cliente_nuevo:
-        recarga = cliente_nuevo.get("/", params={"codigo": "DEMO-001"})
+        recarga = cliente_nuevo.get("/empleado", params={"codigo": "DEMO-001"})
     assert recarga.status_code == 200
     assert "Ana Rivera" in recarga.text
     assert "DEMO-VENTA" in recarga.text
@@ -108,11 +118,50 @@ def test_cliente_inexistente_no_genera_compra_ni_puntos(base_aislada):
 
     with TestClient(aplicacion) as cliente:
         respuesta = cliente.post(
-            "/compras",
+            "/empleado/compras",
             data={"codigo": "DEMO-999", "referencia": "DEMO-VENTA", "importe": "159"},
         )
 
     assert respuesta.status_code == 404
+    assert _filas_guardadas(base_aislada) == ([], [])
+
+
+def test_duplicado_conserva_contexto_y_permite_corregir_referencia(base_aislada):
+    from principal import aplicacion
+
+    previa = {"codigo": "DEMO-001", "referencia": "VENTA-ANTERIOR", "importe": "159"}
+    borrador = dict(previa, importe="24.50")
+    with TestClient(aplicacion) as cliente:
+        assert cliente.post("/empleado/compras", data=previa, follow_redirects=False).status_code == 303
+        respuesta = cliente.post("/empleado/compras", data=borrador)
+        assert respuesta.status_code == 409
+        assert "Ana Rivera" in respuesta.text
+        _verificar_saldo(respuesta.text, 15)
+        assert 'data-referencia="VENTA-ANTERIOR"' in respuesta.text
+        assert re.search(r'<input[^>]*id="referencia"[^>]*value="VENTA-ANTERIOR"', respuesta.text)
+        assert re.search(r'<input[^>]*id="importe"[^>]*value="24.50"', respuesta.text)
+        assert re.search(r'<input[^>]*id="referencia"[^>]*aria-invalid="true"', respuesta.text)
+        assert _filas_guardadas(base_aislada)[0] == [("VENTA-ANTERIOR", Decimal("159"))]
+
+        corregida = cliente.post("/empleado/compras", data=dict(borrador, referencia="VENTA-CORREGIDA"))
+        assert corregida.status_code == 200
+        assert corregida.history[0].status_code == 303
+        _verificar_saldo(corregida.text, 17)
+        assert 'data-referencia="VENTA-CORREGIDA"' in corregida.text
+
+
+def test_datos_invalidos_conservan_cliente_y_borrador(base_aislada):
+    from principal import aplicacion
+
+    with TestClient(aplicacion) as cliente:
+        respuesta = cliente.post(
+            "/empleado/compras", data={"codigo": "DEMO-002", "referencia": "", "importe": "0"}
+        )
+    assert respuesta.status_code == 422
+    _verificar_saldo(respuesta.text, 0)
+    assert 'value="DEMO-002"' in respuesta.text
+    assert re.search(r'<input[^>]*id="importe"[^>]*value="0"[^>]*aria-invalid="true"', respuesta.text)
+    assert re.search(r'<input[^>]*id="referencia"[^>]*aria-invalid="true"', respuesta.text)
     assert _filas_guardadas(base_aislada) == ([], [])
 
 
@@ -127,7 +176,7 @@ def test_si_falla_la_acreditacion_se_revierte_la_compra(base_aislada):
 
     with TestClient(aplicacion, raise_server_exceptions=False) as cliente:
         respuesta = cliente.post(
-            "/compras",
+            "/empleado/compras",
             data={"codigo": "DEMO-001", "referencia": "DEMO-VENTA", "importe": "159"},
         )
 

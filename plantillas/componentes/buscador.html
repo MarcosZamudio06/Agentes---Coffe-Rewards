@@ -1,0 +1,43 @@
+<div class="inicio">
+  <section class="inicio__consulta" aria-labelledby="identificacion">
+    <h1 id="identificacion">Identifica al cliente</h1>
+    <p class="introduccion">Accede a su saldo, registra una compra y consulta sus movimientos en un solo lugar.</p>
+    <form class="buscador" method="get" action="/empleado">
+      <label for="codigo">Código de cliente</label>
+      <div class="buscador__campo">
+        {{ icono("buscar") }}
+        <input id="codigo" name="codigo" value="{{ codigo }}" maxlength="40" required
+          placeholder="DEMO-001" autocomplete="off" autocorrect="off" autocapitalize="characters"
+          spellcheck="false" enterkeyhint="search"
+          aria-describedby="{{ 'error-codigo ' if errores.codigo else '' }}ayuda-codigo"
+          {% if errores.codigo %}aria-invalid="true"{% endif %}>
+      </div>
+      {% if errores.codigo %}<p class="error-campo" id="error-codigo" role="alert">{{ errores.codigo }}</p>{% endif %}
+      <p class="ayuda" id="ayuda-codigo">En la demo puedes consultar DEMO-001 o DEMO-002.</p>
+      {% if errores.consulta %}<p class="mensaje-error" role="alert">{{ errores.consulta }}</p>{% endif %}
+      <button class="boton boton--principal boton--ancho" type="submit">Consultar cliente {{ icono("flecha") }}</button>
+    </form>
+    {% if borrador %}
+    <section class="borrador" aria-label="Datos de la compra enviada">
+      <h2>Datos que ingresaste</h2>
+      {% if errores.compra %}<p class="mensaje-error" role="alert">{{ errores.compra }}</p>{% endif %}
+      <dl>
+        <div><dt>Importe</dt><dd>{{ borrador.importe or "Sin importe" }}</dd></div>
+        <div><dt>Referencia</dt><dd>{{ borrador.referencia or "Sin referencia" }}</dd></div>
+      </dl>
+      {% if errores.importe %}<p class="error-campo">{{ errores.importe }}</p>{% endif %}
+      {% if errores.referencia %}<p class="error-campo">{{ errores.referencia }}</p>{% endif %}
+    </section>
+    {% endif %}
+  </section>
+  <aside class="bienvenida" aria-labelledby="bienvenida-titulo">
+    <div class="bienvenida__arte">
+      {{ patron("bienvenida__grabado") }}
+      <div class="bienvenida__sello">{{ icono("grano") }}</div>
+    </div>
+    <div class="bienvenida__texto">
+      <h2 id="bienvenida-titulo">Compras que suman</h2>
+      <p>Cada $10 MXN completos de una compra pagada suman 1 punto.</p>
+    </div>
+  </aside>
+</div>

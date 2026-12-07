@@ -7,9 +7,9 @@ Las cinco reglas están **pendientes de aprobación**. Los casos definidos no re
 | Regla | Ámbito | Aplicación en la demo y límite |
 |---|---|---|
 | RN-001 | Tramo del MVP verificado | Tasa fija de un punto cada 10 MXN completos, sin redondeo al alza. La elegibilidad y la política comercial no se confirmaron. |
-| RN-002 | Tramo del MVP verificado | Referencia única, sin segundo registro ni doble acreditación; el pago ocurre fuera del sistema y se asume realizado. No se certifica un protocolo de concurrencia integral. |
-| RN-003 | Ampliación futura | El canje es una propuesta y no se implementó. |
-| RN-004 | Tramo del MVP delimitado | Los puntos se consultan por cliente ficticio; la demo solo acredita, no transfiere, monetiza ni aplica vencimientos. Esto no verifica una política comercial. |
+| RN-002 | Tramo ampliado · TASK-010 | Una referencia precargada pertenece a un solo cliente, determina el importe y se utiliza en la misma transacción que acredita los puntos. El pago se asume realizado. |
+| RN-003 | Tramo autorizado · TASK-011 | El cliente confirma un canje ficticio de una recompensa activa. Se valida el saldo bajo bloqueo, se guarda el costo aplicado y se descuenta una sola vez por operación. Si cambió el costo mostrado, se exige nueva confirmación sin débito. No hay entrega física ni inventario. |
+| RN-004 | Tramo ampliado · TASK-011 | El saldo suma créditos y débitos del cliente de la sesión; los puntos no se transfieren, monetizan ni vencen. Esto no verifica una política comercial. |
 | RN-005 | Ampliación futura | No hay anulación ni compensación de compras confirmadas. El rollback verificado ante un fallo de acreditación no es una anulación. |
 
 La evidencia aplicable a la demo está en el [informe de validación](../quality/VALIDATION_REPORT.md). Las formulaciones que siguen conservan la propuesta conceptual de Foundation.
