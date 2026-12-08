@@ -1,8 +1,8 @@
 # Café Rewards
 
-Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y solicita recompensas que confirma un empleado autorizado. No procesa pagos, pedidos ni entregas.
+Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y canjea recompensas y recupera su comprobante QR sin aprobación de empleado. No procesa pagos, pedidos ni entregas.
 
-**[Corrección de observaciones](docs/quality/ACADEMIC_REMEDIATION.md):** evidencia de pago y confirmación de canje en backend. **Ampliación histórica:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
+**Flujo vigente:** [CR-001 y pruebas](docs/quality/REDEMPTION_SIMPLIFICATION.md). **[Corrección de observaciones histórica](docs/quality/ACADEMIC_REMEDIATION.md):** evidencia de pago y confirmación de canje en backend. **Ampliación histórica:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
 
 ## Arranque local
 
@@ -37,7 +37,16 @@ Si falta alguna base, sigue la [preparación de un entorno nuevo](#preparación-
 
 #### Aplica la ampliación de datos
 
-Si la base autorizada ya contiene 001 y 002, aplica **solo** `003_remediacion_academica.sql` con la misma envoltura transaccional de abajo. La migración no se aplica al arrancar la aplicación y no atribuye pagos ni autorizaciones históricas. Si la base de demostración solo tiene el esquema original, aplica todas las ampliaciones incrementales en una transacción:
+**Si abren Inicio y el catálogo, pero fallan Compras → Pendientes y Confirmar canje**, comprueba que la migración 003 esté aplicada. Uvicorn no ejecuta migraciones al arrancar. Esos dos fallos por esquema incompleto aparecen en los logs como `SQLSTATE 42703` y `42P01`, respectivamente; recargar la página no los resuelve.
+
+Para una demo que ya contiene 001 y 002, no hace falta una 004 ni resembrar. Con autorización para modificar `cafe_rewards` y tras verificar la conexión local del paso anterior, aplica **solo** 003 en una transacción:
+
+```sh
+PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
+  -v ON_ERROR_STOP=1 --single-transaction -f sql/003_remediacion_academica.sql
+```
+
+La migración no vuelve a acreditar puntos ni atribuye pagos o autorizaciones retroactivas. Si la base solo tiene el esquema original, aplica todas las ampliaciones incrementales en una transacción:
 
 ```sh
 PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
@@ -84,12 +93,14 @@ export CAFE_EMPLEADO_CLAVE
 
 Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Si el puerto ya está ocupado, usa `--port 8019` y abre esa dirección local; no es necesario detener otro proceso. Usa Ctrl+C para terminar tu ejecución.
 
+Mantén `--host 127.0.0.1`: `--host 0.0.0.0` expone la demo por las interfaces de red, aunque PostgreSQL esté en loopback. El acceso por correo solo identifica perfiles ficticios y no autentica su titularidad.
+
 ## Guion de exposición
 
 1. En un navegador, entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**. En un perfil de navegador separado, inicia sesión como empleado en **/empleado/acceso**.
-2. En **Compras → Pendientes**, comprueba que `PENDIENTE-MARINA-01` no puede acreditarse sin evidencia. Como empleado, registra la atestación de pago externo para esa referencia. Como cliente, acredita **$159 MXN → 15 puntos** y comprueba el historial.
-3. Como cliente, solicita un **Espresso (50 puntos)**. Comprueba que el estado es pendiente y el saldo sigue en **245** si partiste del saldo de semilla.
-4. Como empleado, confirma la solicitud en **/empleado/canjes**. Vuelve a **Recompensas** como cliente y abre el comprobante. Comprueba el QR, el canje reciente y los **195 puntos** restantes en el ejemplo.
+2. En **Compras → Pendientes**, comprueba que `PENDIENTE-MARINA-01` no puede acreditarse sin evidencia. Como empleado, desde **/empleado/pagos**, registra la atestación de pago externo para esa referencia. Como cliente, acredita **$159 MXN → 15 puntos** y comprueba el historial.
+3. Como cliente, elige un **Espresso (50 puntos)**, revisa los saldos y confirma el canje. No se requiere sesión de empleado para este paso. Comprueba el QR, la fecha y los **195 puntos** restantes en el ejemplo.
+4. Cierra y vuelve a abrir el comprobante en **Historial de canjes**. El mismo QR se recupera sin otro débito.
 5. Pulsa **Cambiar cuenta** y entra con **ana@example.com**. Comprueba que solo muestra sus propios datos.
 
 Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres el historial. La reserva histórica `DEMO-003` (Marina Flores) no se utiliza en este guion.

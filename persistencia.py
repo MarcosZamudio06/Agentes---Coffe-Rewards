@@ -165,12 +165,12 @@ def catalogo_activo(conexion):
     ).fetchall()
 
 
-def canjes_recientes(conexion, cliente_id):
+def historial_canjes(conexion, cliente_id):
     return conexion.execute(
         """
         SELECT ca.id, ca.fecha, ca.puntos_descontados, r.nombre
         FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
-        WHERE ca.cliente_id = %s ORDER BY ca.fecha DESC, ca.id DESC LIMIT 5
+        WHERE ca.cliente_id = %s ORDER BY ca.fecha DESC, ca.id DESC
         """, (cliente_id,),
     ).fetchall()
 
@@ -178,7 +178,7 @@ def canjes_recientes(conexion, cliente_id):
 def canje_del_cliente(conexion, cliente_id, canje_id):
     return conexion.execute(
         """
-        SELECT ca.operacion, ca.puntos_descontados, r.nombre
+        SELECT ca.id, ca.operacion, ca.fecha, ca.puntos_descontados, r.nombre
         FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
         WHERE ca.cliente_id = %s AND ca.id = %s
         """, (cliente_id, canje_id),
@@ -187,7 +187,8 @@ def canje_del_cliente(conexion, cliente_id, canje_id):
 
 def canje_por_operacion(conexion, cliente_id, operacion):
     return conexion.execute(
-        "SELECT id FROM canjes WHERE cliente_id = %s AND operacion = %s", (cliente_id, operacion),
+        "SELECT id, recompensa_id FROM canjes WHERE cliente_id = %s AND operacion = %s",
+        (cliente_id, operacion),
     ).fetchone()
 
 
@@ -198,68 +199,21 @@ def recompensa_para_canje(conexion, recompensa_id):
     ).fetchone()
 
 
-def solicitud_con_canje_confirmado(conexion, operacion):
-    return conexion.execute(
-        "SELECT 1 FROM solicitudes_canjes WHERE operacion = %s AND canje_id IS NOT NULL",
+def bloquear_operacion_canje(conexion, operacion):
+    # El UUID también es la referencia del QR, por lo que el bloqueo abarca todas las cuentas.
+    conexion.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended('cafe_rewards.canje:' || %s::text, 0))",
         (operacion,),
-    ).fetchone() is not None
+    )
 
 
-def solicitud_para_bloqueo(conexion, operacion):
-    return conexion.execute(
-        "SELECT cliente_id FROM solicitudes_canjes WHERE operacion = %s", (operacion,),
-    ).fetchone()
-
-
-def bloquear_solicitud(conexion, operacion):
+def operacion_de_canje_ocupada(conexion, operacion):
     return conexion.execute(
         """
-        SELECT cliente_id, recompensa_id, costo_solicitado, canje_id
-        FROM solicitudes_canjes WHERE operacion = %s FOR UPDATE
-        """, (operacion,),
-    ).fetchone()
-
-
-def guardar_solicitud(conexion, operacion, cliente_id, recompensa_id, costo):
-    return conexion.execute(
-        """
-        INSERT INTO solicitudes_canjes (operacion, cliente_id, recompensa_id, costo_solicitado)
-        VALUES (%s, %s, %s, %s) ON CONFLICT (operacion) DO NOTHING RETURNING operacion
-        """, (operacion, cliente_id, recompensa_id, costo),
-    ).fetchone()
-
-
-def solicitudes_del_cliente(conexion, cliente_id):
-    return conexion.execute(
-        """
-        SELECT s.operacion, s.canje_id, s.costo_solicitado, s.fecha, r.nombre
-        FROM solicitudes_canjes s JOIN recompensas r ON s.recompensa_id = r.id
-        WHERE s.cliente_id = %s ORDER BY s.fecha DESC, s.operacion LIMIT 5
-        """, (cliente_id,),
-    ).fetchall()
-
-
-def solicitud_del_cliente(conexion, cliente_id, operacion):
-    return conexion.execute(
-        """
-        SELECT s.operacion, s.canje_id, r.nombre
-        FROM solicitudes_canjes s JOIN recompensas r ON s.recompensa_id = r.id
-        WHERE s.cliente_id = %s AND s.operacion = %s
-        """, (cliente_id, operacion),
-    ).fetchone()
-
-
-def solicitudes_pendientes(conexion, operacion):
-    return conexion.execute(
-        """
-        SELECT s.operacion, s.costo_solicitado, s.fecha, r.nombre AS recompensa, cl.nombre AS cliente
-        FROM solicitudes_canjes s
-        JOIN recompensas r ON s.recompensa_id = r.id
-        JOIN clientes cl ON s.cliente_id = cl.id
-        WHERE s.canje_id IS NULL AND (%(operacion)s::uuid IS NULL OR s.operacion = %(operacion)s)
-        ORDER BY s.fecha DESC, s.operacion LIMIT 50
+        SELECT EXISTS (SELECT 1 FROM canjes WHERE operacion = %(operacion)s)
+            OR EXISTS (SELECT 1 FROM solicitudes_canjes WHERE operacion = %(operacion)s) AS ocupada
         """, {"operacion": operacion},
-    ).fetchall()
+    ).fetchone()["ocupada"]
 
 
 def guardar_canje(conexion, cliente_id, recompensa_id, costo, operacion):
@@ -273,10 +227,3 @@ def guardar_canje(conexion, cliente_id, recompensa_id, costo, operacion):
 
 def guardar_debito(conexion, canje_id, puntos):
     conexion.execute("INSERT INTO movimientos_puntos (canje_id, puntos) VALUES (%s, %s)", (canje_id, puntos))
-
-
-def enlazar_canje(conexion, operacion, canje_id, empleado_id):
-    conexion.execute(
-        "UPDATE solicitudes_canjes SET canje_id = %s, confirmada_por = %s WHERE operacion = %s",
-        (canje_id, empleado_id, operacion),
-    )

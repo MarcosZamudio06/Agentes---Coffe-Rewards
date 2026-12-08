@@ -64,13 +64,13 @@ Se conservan ocho fichas y tres actores del diseño. Los tramos de la demo no co
 
 ## CU-005 — Consultar y canjear recompensa
 
-- **Actores:** CUSTOMER solicita y consulta; EMPLOYEE autorizado confirma.
-- **Objetivo:** registrar un canje válido descontando exactamente los puntos aplicables solo después de confirmar.
-- **Precondiciones:** cliente identificado, recompensa activa y saldo suficiente al solicitar. La confirmación requiere un empleado autorizado y una solicitud existente.
-- **Flujo principal:** 1) El cliente abre el catálogo y solicita una recompensa. 2) El sistema valida y guarda una referencia pendiente, **sin débito**. 3) El empleado consulta la solicitud y confirma. 4) El servidor vuelve a validar saldo, vigencia y costo; bajo transacción registra el canje histórico y su único débito. 5) El cliente consulta el resultado en su perfil; el QR posterior es un comprobante, no una credencial.
-- **Flujos alternativos:** cliente o anónimo no confirman; saldo insuficiente, recompensa desactivada o costo distinto al solicitado no producen débito ni canje confirmado. Una transacción fallida revierte todo; repetir una confirmación no duplica el efecto.
-- **Postcondiciones:** solicitud pendiente sin cambio de saldo o un canje confirmado con su débito único. No se acredita entrega física.
-- **Estado de implementación:** tramo local; identificación por QR y operación presencial real siguen fuera de alcance.
+- **Actor principal:** CUSTOMER. EMPLOYEE conserva sus responsabilidades de compra en CU-003, no participa en este caso.
+- **Objetivo:** canjear con puntos propios y obtener un comprobante después de confirmar.
+- **Precondiciones:** sesión del titular, recompensa existente y activa, saldo suficiente.
+- **Flujo principal:** 1) El cliente abre el catálogo y revisa costo, saldo actual y saldo previsto. 2) Confirma el canje. 3) El servidor valida sesión, precio, disponibilidad, saldo y operación. 4) Confirma canje y débito juntos. 5) Presenta el QR, fecha y saldo actualizado; el cliente puede volver a abrir el comprobante desde su historial.
+- **Flujos alternativos:** falta de sesión, cuenta ajena, recompensa inactiva, costo cambiado o saldo insuficiente no generan un canje. Fallo transaccional revierte todo. Repetición devuelve el canje propio ya registrado; un fallo de presentación permite volver a cargar el QR por GET.
+- **Postcondiciones:** canje y débito únicos, historial accesible al titular, sin aprobación ni entrega física.
+- **Estado de implementación:** tramo local autorizado por [CR-001](../../management/CR-001.md).
 - **Relaciones RF–CU:**
   - Realización: RF-010, RF-011
   - Dependencia: RF-005, RF-008
@@ -115,7 +115,7 @@ Se conservan ocho fichas y tres actores del diseño. Los tramos de la demo no co
 - **Flujo principal:** el administrador consulta clientes, compras previamente registradas (RF-006), sus puntos históricos (RF-007), canjes ya registrados (RF-011) y conteos. Si procede, confirma la anulación por RF-015; se conserva el registro de compra y se agrega un movimiento de compensación por los puntos originales, incluso si son cero.
 - **Flujos alternativos:** consultar no registra compras, no acredita puntos y no confirma canjes. La anulación sin permiso o saldo suficiente no modifica datos; repetirla no produce otra compensación.
 - **Postcondiciones:** el historial se conserva; si hubo anulación válida queda una sola compensación.
-- **Estado de implementación:** fuera de alcance; no implementado ni verificado. Ni el rollback de una transacción ni la confirmación de un empleado constituyen supervisión o anulación administrativa.
+- **Estado de implementación:** fuera de alcance; no implementado ni verificado. Ni el rollback de una transacción ni la confirmación del canje por el cliente constituyen supervisión o anulación administrativa.
 - **Relaciones RF–CU:**
   - Realización: RF-015
   - Dependencia: —

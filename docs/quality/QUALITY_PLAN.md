@@ -17,7 +17,7 @@ Para pruebas de persistencia, usar PostgreSQL en la misma instalación local, co
 
 ## Remediación académica: casos por criterio
 
-La tabla inicial y el informe TASK-006 son históricos. Los casos vigentes de esta corrección se ejecutan desde el código actual, no contra la demo de la cafetería. Usar un esquema nuevo por prueba, perfiles ficticios y una conexión PostgreSQL independiente para comprobar efectos. Los pasos HTTP usan FastAPI TestClient salvo que se indique navegador real. La columna de resultados enlaza el [acta de ejecución](ACADEMIC_REMEDIATION.md); no equivale a aprobar Foundation completa.
+La tabla inicial y el informe TASK-006 son históricos. La remediación se ejecutó contra PostgreSQL de pruebas. CP-033–036 y el tramo de autorización de canje de CP-039/040 quedan como evidencia histórica; no se aplican al requisito actualizado por CR-001. La atestación de RF-006 y la validación documental permanecen vigentes. Usar un esquema nuevo por prueba, perfiles ficticios y una conexión PostgreSQL independiente para comprobar efectos. Los pasos HTTP usan FastAPI TestClient salvo que se indique navegador real. La columna de resultados enlaza el [acta de ejecución](ACADEMIC_REMEDIATION.md); no equivale a aprobar Foundation completa.
 
 | Caso y traza | Precondiciones y entradas | Pasos | Resultado esperado | Evidencia de ejecución |
 |---|---|---|---|---|
@@ -31,3 +31,18 @@ La tabla inicial y el informe TASK-006 son históricos. Los casos vigentes de es
 | CP-038 · OBS-001; 15 RF, 10 RNF, 5 RN, 8 CU | Matriz, dos tablas del informe y las ocho fichas vigentes. | Ejecutar el verificador documental; comparar pares y tipos en ambas direcciones. | Identificadores únicos, referencias existentes y cobertura canónica consistente. | [test_trazabilidad.py](../../tests/test_trazabilidad.py). |
 | CP-039 · RF-006 CA1 y RF-011 CA4 (recorrido); RNF-004 (observación) | Aplicación y PostgreSQL de prueba; ventana móvil y escritorio, cliente y empleado en sesiones independientes. | Atestar una referencia, acreditarla, solicitar Espresso, comprobar saldo/estado, confirmar en sesión separada y volver a abrir el comprobante del cliente. | Se completa el recorrido y el saldo solo cambia con la acreditación y confirmación; el resultado es legible sin certificar usabilidad. | Véase el estado real en el [acta](ACADEMIC_REMEDIATION.md). |
 | CP-040 · RF-006 CA1 y RF-011 CA1 (confirmación visual) | Operador autenticado; canje inexistente y referencia precargada sin atestación. | Consultar la pantalla de resultados con cada identificador; contrastar con la recarga de una operación real de CP-039. | No se anuncia un éxito sin datos persistidos; una confirmación comprobada sí puede mostrarse. | [Acta](ACADEMIC_REMEDIATION.md#evidencia-de-ejecución), [test_canjes.py](../../tests/test_canjes.py). |
+
+## CR-001: canje autónomo de recompensas
+
+Escenarios actuales en `cafe_rewards_test`; nunca ejecutar escrituras de prueba en la base demo. Los resultados se publican en el [informe de CR-001](REDEMPTION_SIMPLIFICATION.md#verificación).
+
+| Caso | RF-011 CA | Ejecución | Resultado esperado | Prueba o evidencia |
+|---|---|---|---|---|
+| CP-041 | 1, 2, 4–7 | Elegir Espresso activo de 50 y confirmar como Marina con 230, sin operador habilitado. | HTTP 303; el recibo muestra 180, fecha, referencia y QR. Una fila de canje, un débito −50, ninguna solicitud. | test_canje_autonomo_descuenta_y_entrega_comprobante; Chromium |
+| CP-042 | 3, 5, 7, 8 | Intentar un Espresso de 50 con saldo 20; repetir el caso con recompensa inactiva. En otro caso enviar precio alterado. | Rechazo sin débito ni QR; el precio del navegador no prevalece. | test_canje_rechaza_saldo_insuficiente_y_desactivacion; test_precio_cambiado_exige_reconfirmacion_sin_debito |
+| CP-043 | 4, 9, 11 | Reenviar un UUID ya confirmado, iniciar otro UUID para la misma recompensa; comprobar anónimo, CSRF ajeno, otro perfil y costo manipulado. | Un débito por operación legítima. No se acepta usar puntos ajenos ni se entrega un comprobante ajeno. | test_canje_intencional_distingue_operaciones_y_repite_solo_una; test_canje_rechaza_anonimo_csrf_y_cliente_ajeno |
+| CP-044 | 6, 8, 10 | Provocar un fallo al escribir el movimiento; en otro esquema enviar dos confirmaciones de 150 con conexiones concurrentes, con UUID distintos y con el mismo UUID. | Rollback sin estado parcial; un débito y saldo 80. Con UUID distintos solo se acepta uno; con UUID igual se devuelve el mismo comprobante. | test_fallo_del_debito_revierte_el_canje; test_canjes_concurrentes_no_sobregiran_el_saldo |
+| CP-045 | 7, 9, 11 | Fallar el generador tras el commit, abrir el historial, recargar el comprobante y probar desde otro perfil. | Recupera el mismo QR sin otro débito; el perfil ajeno no lo obtiene. | test_get_recupera_qr_tras_fallo_del_generador_sin_otro_debito; test_comprobante_qr_solo_del_canje_confirmado_y_del_perfil |
+| CP-046 | 4, 9 | Aplicar 003 dos veces en una base aislada con histórico. Añadir una solicitud previa pendiente y otra confirmada. Intentar usar la ruta de aprobación retirada. | No se altera el historial: pendiente no debita y el canje ya persistido conserva su comprobante; antigua aprobación HTTP 404. RF-006 se verifica aparte. | test_conserva_solicitudes_historicas_y_rechaza_aprobacion_obsoleta; test_migracion_003_preserva_historico_y_es_repetible |
+
+**Regresión RF-006:** CP-031 y CP-032 permanecen vigentes. Repetir el tramo de CP-040 sobre atestación: el aviso de éxito de `/empleado/pagos` solo aparece tras comprobar la referencia en PostgreSQL.

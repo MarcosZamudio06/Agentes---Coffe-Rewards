@@ -117,13 +117,21 @@ def test_modelos_conservan_actores_casos_y_referencias_bpmn():
     assert set(CASOS.findall(fichas)) == {x for x in textos if re.fullmatch(r"CU-\d{3}", x)}
     assert {"CUSTOMER", "EMPLOYEE", "ADMIN"} <= textos
 
-    bpmn = ElementTree.parse(modelado / "bpmn/BPMN-001.bpmn")
-    elementos = list(bpmn.iter())
-    ids = [n.attrib["id"] for n in elementos if "id" in n.attrib]
-    assert len(ids) == len(set(ids))
-    for nodo in elementos:
-        for clave in ("sourceRef", "targetRef", "processRef", "bpmnElement"):
-            if clave in nodo.attrib:
-                assert nodo.attrib[clave] in ids
-        if nodo.tag.rsplit("}", 1)[-1] in {"incoming", "outgoing", "flowNodeRef"}:
-            assert nodo.text in ids
+    for archivo in ("BPMN-001.bpmn", "BPMN-002.bpmn"):
+        bpmn = ElementTree.parse(modelado / "bpmn" / archivo)
+        elementos = list(bpmn.iter())
+        ids = [n.attrib["id"] for n in elementos if "id" in n.attrib]
+        assert len(ids) == len(set(ids))
+        for nodo in elementos:
+            for clave in ("sourceRef", "targetRef", "processRef", "bpmnElement"):
+                if clave in nodo.attrib:
+                    assert nodo.attrib[clave] in ids
+            if nodo.tag.rsplit("}", 1)[-1] in {"incoming", "outgoing", "flowNodeRef"}:
+                assert nodo.text in ids
+        if archivo == "BPMN-002.bpmn":
+            modelo = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
+            carriles = {n.attrib["name"]: n for n in bpmn.iter(modelo + "lane")}
+            assert set(carriles) == {"Cliente", "Aplicación local"}
+            tareas_humanas = [n.attrib["id"] for n in bpmn.iter(modelo + "userTask")]
+            assert tareas_humanas == ["Confirmar"]
+            assert tareas_humanas[0] in {n.text for n in carriles["Cliente"]}

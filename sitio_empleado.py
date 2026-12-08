@@ -5,7 +5,6 @@ from hashlib import sha256
 from pathlib import Path
 from secrets import compare_digest
 from urllib.parse import urlencode
-from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -13,12 +12,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from fidelizacion import (
-    ClienteNoEncontrado, PagoNoConfirmado, ReferenciaDuplicada, ReferenciaNoDisponible,
+    PagoNoConfirmado, ReferenciaDuplicada, ReferenciaNoDisponible,
     confirmar_pago_referencia, referencia_con_pago_confirmado,
-)
-from recompensas import (
-    CostoDeRecompensaModificado, RecompensaNoDisponible, SaldoInsuficiente, SolicitudNoEncontrada,
-    confirmar_canje, consultar_solicitudes_pendientes, solicitud_con_canje_confirmado,
 )
 from sesion_demo import Sesion, cerrar_sesion, crear_sesion, csrf_valido, fijar_cookie, sesion_actual
 
@@ -109,36 +104,21 @@ def salir_empleado(solicitud: Request, csrf: str = Form(""), sesion: Sesion = De
     return respuesta
 
 
-def _operaciones(solicitud, sesion, *, estado=200, mensaje=None, operacion=None):
-    try:
-        pendientes = consultar_solicitudes_pendientes(operacion)
-    except psycopg.Error as excepcion:
-        pendientes = ()
-        if mensaje is None:
-            estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
-            mensaje = "No se pudieron consultar las solicitudes. Vuelve a intentarlo."
+def _operaciones(solicitud, sesion, *, estado=200, mensaje=None):
     return plantillas.TemplateResponse(
         request=solicitud, name="empleado/operaciones.html", status_code=estado, headers=NO_CACHE,
-        context={
-            "csrf": sesion.csrf, "pendientes": pendientes, "mensaje": mensaje, "error": estado >= 400,
-            "operacion": operacion,
-        },
+        context={"csrf": sesion.csrf, "mensaje": mensaje, "error": estado >= 400},
     )
 
 
-@rutas_empleado.get("/canjes", response_class=HTMLResponse)
-def ver_canjes(
-    solicitud: Request, operacion: UUID | None = None, resultado: str = "",
-    canje: UUID | None = None, referencia: str = "",
-):
+@rutas_empleado.get("/pagos", response_class=HTMLResponse)
+def ver_pagos(solicitud: Request, resultado: str = "", referencia: str = ""):
     sesion = sesion_empleado(solicitud)
     if sesion is None:
         return redirigir_empleado("/empleado/acceso")
     estado, mensaje = 200, None
     try:
-        if resultado == "confirmado" and canje is not None and solicitud_con_canje_confirmado(canje):
-            mensaje = "La solicitud tiene un canje confirmado."
-        elif (
+        if (
             resultado == "pago" and 1 <= len(referencia) <= 100 and "\0" not in referencia
             and referencia_con_pago_confirmado(referencia)
         ):
@@ -146,31 +126,7 @@ def ver_canjes(
     except psycopg.Error as excepcion:
         estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
         mensaje = "No se pudo verificar el resultado guardado."
-    return _operaciones(solicitud, sesion, estado=estado, mensaje=mensaje, operacion=operacion)
-
-
-@rutas_empleado.post("/canjes/{operacion}/confirmar", response_class=HTMLResponse)
-def confirmar_solicitud(
-    solicitud: Request, operacion: UUID, csrf: str = Form(""),
-    sesion: Sesion = Depends(exigir_empleado),
-):
-    exigir_csrf(sesion, csrf)
-    try:
-        confirmar_canje(operacion, sesion.empleado_id)
-    except (SolicitudNoEncontrada, ClienteNoEncontrado):
-        estado, mensaje = 404, "No encontramos la solicitud."
-    except RecompensaNoDisponible:
-        estado, mensaje = 409, "La recompensa ya no está disponible. No se descontaron puntos."
-    except SaldoInsuficiente:
-        estado, mensaje = 409, "El saldo actual no alcanza. No se descontaron puntos."
-    except CostoDeRecompensaModificado:
-        estado, mensaje = 409, "El costo cambió. El cliente debe presentar una nueva solicitud."
-    except psycopg.Error as excepcion:
-        estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
-        mensaje = "No se pudo verificar el resultado. Consulta el estado antes de reintentar."
-    else:
-        return redirigir_empleado(f"/empleado/canjes?resultado=confirmado&canje={operacion}")
-    return _operaciones(solicitud, sesion, estado=estado, mensaje=mensaje, operacion=operacion)
+    return _operaciones(solicitud, sesion, estado=estado, mensaje=mensaje)
 
 
 @rutas_empleado.post("/referencias/confirmar-pago", response_class=HTMLResponse)
@@ -195,5 +151,5 @@ def atestar_pago(
         mensaje = "No se pudo verificar el resultado de la confirmación."
     else:
         consulta = urlencode({"resultado": "pago", "referencia": referencia})
-        return redirigir_empleado(f"/empleado/canjes?{consulta}")
+        return redirigir_empleado(f"/empleado/pagos?{consulta}")
     return _operaciones(solicitud, sesion, estado=estado, mensaje=mensaje)

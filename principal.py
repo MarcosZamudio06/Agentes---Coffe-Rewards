@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 
 import psycopg
 from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -34,6 +34,11 @@ aplicacion.mount(
 aplicacion.include_router(rutas_cliente)
 aplicacion.include_router(rutas_empleado)
 plantillas = Jinja2Templates(directory=DIRECTORIO_PROYECTO / "plantillas")
+
+
+@aplicacion.get("/favicon.ico")
+def favicon():
+    return FileResponse(DIRECTORIO_PROYECTO / "estaticos" / "favicon.svg", media_type="image/svg+xml")
 
 
 def _url_cliente(codigo, **parametros):

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1214 510" width="1214" height="510" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">BPMN-002 · Canje autónomo</title><desc id="descripcion">TO-BE académico no ejecutable · CU-005 / RF-011 · Sin autorización humana.</desc>
+<defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<rect width="1214" height="510" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#183032">
+<text x="28" y="36" font-size="25" font-weight="700" text-anchor="start">BPMN-002 · Canje autónomo</text>
+<text x="28" y="60" font-size="15" font-weight="450" text-anchor="start">TO-BE académico no ejecutable · CU-005 / RF-011 · Sin autorización humana.</text>
+
+<rect x="27" y="80" width="1159" height="368" fill="#fff" stroke="#526b6e"/>
+<rect x="57" y="80" width="1129" height="102" fill="#fff" stroke="#526b6e"/>
+<rect x="57" y="182" width="1129" height="266" fill="#fff" stroke="#526b6e"/>
+<text x="68" y="104" font-size="13" font-weight="700" text-anchor="start">Cliente</text>
+<text x="68" y="206" font-size="13" font-weight="700" text-anchor="start">Aplicación local</text>
+<path d="M214 132 L250 132" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M345 164 L345 215" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M432 247 L476 247" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M516 247 L558 247" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M743 247 L783 247" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M823 247 L861 247" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M1055 247 L1104 247" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M496 267 L496 376 L861 376" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M803 267 L803 318 L957 318 L957 344" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M1055 376 L1104 376" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<circle cx="199.0" cy="132.0" r="15.0" fill="#fff" stroke="#526b6e" stroke-width="1.5"/>
+<rect x="250" y="100" width="190" height="64" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="345.0" y="128.0" font-size="15" font-weight="650" text-anchor="middle">Confirmar canje</text>
+<text x="345.0" y="147.0" font-size="13" font-weight="450" text-anchor="middle">al costo mostrado</text>
+<rect x="250" y="215" width="182" height="64" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="341.0" y="243.0" font-size="15" font-weight="650" text-anchor="middle">Validar condiciones</text>
+<text x="341.0" y="262.0" font-size="13" font-weight="450" text-anchor="middle">sesión, recompensa y saldo</text>
+<path d="M476 247.0 L496.0 227 L516 247.0 L496.0 267 Z M489.0 240.0 l14 14 m0 -14 l-14 14" fill="#fff4e7" stroke="#526b6e" stroke-width="1.5"/>
+<text x="496.0" y="218" font-size="12" font-weight="550" text-anchor="middle">¿Operación elegible?</text>
+<rect x="558" y="215" width="185" height="64" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="650.5" y="243.0" font-size="15" font-weight="650" text-anchor="middle">Registrar canje y débito</text>
+<text x="650.5" y="262.0" font-size="13" font-weight="450" text-anchor="middle">en una transacción</text>
+<path d="M783 247.0 L803.0 227 L823 247.0 L803.0 267 Z M796.0 240.0 l14 14 m0 -14 l-14 14" fill="#fff4e7" stroke="#526b6e" stroke-width="1.5"/>
+<text x="803.0" y="218" font-size="12" font-weight="550" text-anchor="middle">¿Canje persistido?</text>
+<rect x="861" y="215" width="194" height="64" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="958.0" y="243.0" font-size="15" font-weight="650" text-anchor="middle">Mostrar comprobante</text>
+<text x="958.0" y="262.0" font-size="13" font-weight="450" text-anchor="middle">QR y saldo actualizado</text>
+<circle cx="1119.0" cy="247.0" r="15.0" fill="#fff" stroke="#526b6e" stroke-width="3"/>
+<text x="1119.0" y="279" font-size="12" font-weight="500" text-anchor="middle">Canje registrado</text>
+<rect x="861" y="344" width="194" height="64" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="958.0" y="372.0" font-size="15" font-weight="650" text-anchor="middle">Informar rechazo</text>
+<text x="958.0" y="391.0" font-size="13" font-weight="450" text-anchor="middle">o reversión de la transacción</text>
+<circle cx="1119.0" cy="376.0" r="15.0" fill="#fff" stroke="#526b6e" stroke-width="3"/>
+<text x="1119.0" y="408" font-size="12" font-weight="500" text-anchor="middle">Sin nuevo débito ni QR</text>
+<text x="536" y="239" font-size="12" font-weight="600" text-anchor="middle">Sí</text>
+<text x="839" y="239" font-size="12" font-weight="600" text-anchor="middle">Sí</text>
+<text x="512" y="309" font-size="12" font-weight="600" text-anchor="middle">No</text>
+<text x="823" y="312" font-size="12" font-weight="600" text-anchor="middle">No</text>
+<text x="28" y="476" font-size="13" font-weight="450" text-anchor="start">Si la operación ya fue confirmada, se devuelve el comprobante existente sin volver a debitar. El historial permite recuperar el QR.</text>
+
+</g></svg>

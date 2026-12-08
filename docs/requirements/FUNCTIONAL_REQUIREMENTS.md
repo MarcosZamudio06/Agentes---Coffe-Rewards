@@ -10,7 +10,7 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 |---|---|---|
 | RF-001 | Diseño conceptual | El registro de cuentas está documentado; la demo solo tiene clientes ficticios precargados. |
 | RF-002 | Tramo autorizado · TASK-010 | Entrada por correo precargado y salida de la sesión del cliente ficticio; no verifica posesión del correo ni implementa credenciales reales. |
-| RF-003 | Tramo autorizado · TASK-010 | La sesión determina el perfil y la propiedad de cada operación del cliente. Un operador preconfigurado autoriza pagos y canjes; no se implementa la administración de roles de Foundation. |
+| RF-003 | Tramo autorizado · TASK-010 | La sesión determina el perfil y la propiedad de cada operación del cliente. Un operador preconfigurado atesta pagos; el cliente canjea desde su sesión; no se implementa la administración de roles de Foundation. |
 | RF-004 | Ampliación futura | Generar y mostrar un QR requiere autorización y diseño de identidad; no se implementó. |
 | RF-005 | Ampliación futura | No se implementó ni se validó QR. La consulta manual por código no acredita este requisito. |
 | RF-006 | Tramo corregido · DEF-001 | La compra manual exige atestación de pago por el empleado autenticado. Una referencia propia precargada solo acredita tras una atestación interna persistida, sin obtener el importe ni el estado de pago del cliente. No se procesa el pago. |
@@ -18,7 +18,7 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 | RF-008 | Tramo ampliado · TASK-010/011 | Saldo del cliente de la sesión derivado de créditos y débitos persistidos. |
 | RF-009 | Tramo ampliado · TASK-010 | Historial propio con fecha, referencia, importe y puntos, separado de las referencias pendientes. |
 | RF-010 | Tramo autorizado · TASK-011 | Catálogo de recompensas activas, costo, imagen y disponibilidad según saldo. |
-| RF-011 | Tramo corregido · DEF-002 | Solicitud sin débito desde el perfil y confirmación exclusiva por empleado autorizado. Se revalida recompensa, costo y saldo; no se implementa entrega física ni QR de identificación. |
+| RF-011 | Autorizado · CR-001 | Canje autónomo con débito transaccional y QR consultable por su titular. Sin aprobación de empleado ni entrega física. |
 | RF-012 | Ampliación futura | Administración de recompensas; no se implementó. |
 | RF-013 | Ampliación futura | Tasa configurable; no se implementó. |
 | RF-014 | Ampliación futura | Gestión administrativa de empleados; no se implementó. |
@@ -183,22 +183,31 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 1. El catálogo presenta nombre, costo y disponibilidad de recompensas activas.
 2. Una recompensa desactivada no se ofrece y una no disponible no se presenta como canjeable.
 
-## RF-011 — Procesamiento de canjes
+## RF-011 — Canje autónomo de recompensas
 
-- **Descripción:** Confirmar un canje presencial para un cliente identificado con validación de recompensa y saldo en el servidor.
-- **Actor:** EMPLOYEE; CUSTOMER solicita presencialmente.
-- **Prioridad:** Alta (propuesta).
-- **Justificación:** Entregar recompensas sin sobregirar la cuenta.
-- **Origen:** Solicitud inicial, M07, RN-003 y RN-004.
-- **Dependencias:** RF-003, RF-005, RF-008, RF-010; RN-003 y RN-004; RNF-007.
-- **Estado de validación:** NOT_EXECUTED.
+- **Descripción:** El sistema permite que un cliente con sesión válida canjee una recompensa disponible con sus propios puntos, registre la operación y obtenga un QR como comprobante, sin autorización de un empleado.
+- **Actor principal:** CUSTOMER (cliente de demostración).
+- **Precondiciones:** sesión válida, titularidad de la operación, recompensa existente y activa, y saldo suficiente.
+- **Prioridad:** Alta.
+- **Origen:** [CR-001](../management/CR-001.md), M07, RN-003 y RN-004.
+- **Dependencias vigentes:** RF-003, RF-008, RF-010; RN-003, RN-004 y RNF-007. La relación conceptual con RF-005 no es una precondición de la demo.
+- **Validación:** [evidencia ejecutada de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). Pendientes el dictamen docente y la aceptación de la cafetería.
 
 **Criterios de aceptación**
 
-1. Con recompensa activa y disponible y saldo suficiente, un empleado autorizado puede confirmar el canje; registro y deducción se confirman juntos.
-2. Si la recompensa está inactiva o no disponible, se rechaza sin cambios.
-3. Si el saldo es insuficiente, se rechaza sin cambios; ante solicitudes concurrentes nunca se registra saldo negativo.
-4. La petición presencial o el QR del cliente no ejecuta el canje sin confirmación autorizada.
+1. El cliente con sesión puede seleccionar una recompensa disponible.
+2. El sistema muestra el costo antes de confirmar el canje.
+3. El backend comprueba el saldo y el estado de la recompensa al confirmar.
+4. El cliente confirma y ejecuta su propio canje sin aprobación del empleado.
+5. Se descuentan exactamente los puntos autorizados por PostgreSQL.
+6. Canje y movimiento de puntos se registran en una sola transacción.
+7. El sistema genera un QR únicamente para un canje persistido y permite recuperarlo desde el historial sin debitar otra vez.
+8. No se permiten saldos negativos, incluso con operaciones concurrentes.
+9. Repetir la misma operación no duplica el débito; una operación intencional nueva tiene otro identificador.
+10. Si falla la transacción no quedan escrituras parciales.
+11. El cliente solo utiliza sus propios puntos y consulta sus propios comprobantes.
+
+**Antecedente:** el criterio RF-011.4 de la [versión anterior reproducida en CR-001](../management/CR-001.md#antecedente-rf-011-en-la-línea-base-896d7b3) requería confirmación del empleado. Su evidencia sigue en la [remediación académica](../quality/ACADEMIC_REMEDIATION.md); no verifica el nuevo flujo.
 
 ## RF-012 — Administración de recompensas
 

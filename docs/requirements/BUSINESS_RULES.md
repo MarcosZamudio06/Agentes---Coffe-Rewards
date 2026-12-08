@@ -8,7 +8,7 @@ Las cinco reglas están **pendientes de aprobación**. Los casos definidos no re
 |---|---|---|
 | RN-001 | Tramo del MVP verificado | Tasa fija de un punto cada 10 MXN completos, sin redondeo al alza. La elegibilidad y la política comercial no se confirmaron. |
 | RN-002 | Tramo corregido · DEF-001 | Una referencia precargada pertenece a un solo cliente y determina el importe. La acreditación exige fecha y operador de la atestación interna de pago; consumo y crédito se confirman juntos. |
-| RN-003 | Tramo corregido · DEF-002 | El cliente solicita sin débito; un empleado autorizado confirma si recompensa, costo y saldo siguen vigentes. Se guarda el costo aplicado y se debita una sola vez. Si cambia el costo, se necesita otra solicitud. No hay entrega física ni inventario. |
+| RN-003 | Autorizado · CR-001 | Canje directo por el cliente de la sesión si la recompensa está activa y tiene saldo suficiente. El costo real se valida antes de descontarlo una sola vez y emitir el comprobante. |
 | RN-004 | Tramo ampliado · TASK-011 | El saldo suma créditos y débitos del cliente de la sesión; los puntos no se transfieren, monetizan ni vencen. Esto no verifica una política comercial. |
 | RN-005 | Ampliación futura | No hay anulación ni compensación de compras confirmadas. El rollback verificado ante un fallo de acreditación no es una anulación. |
 
@@ -30,7 +30,7 @@ La compra debe estar pagada antes de registrarse. Cada referencia de compra es �
 
 ## RN-003 — Canjes
 
-Solo se confirma un canje con recompensa activa y disponible y saldo suficiente. No se permiten saldos negativos. El costo aplicado queda en el registro histórico aunque la recompensa cambie. El canje es presencial y lo confirma un empleado autorizado; el QR no concede autoridad. **Estado: PROPOSED.**
+El cliente de la sesión puede canjear directamente una recompensa activa y disponible con saldo suficiente, sin aprobación del empleado. El backend determina el costo, registra un único débito con su canje y genera el comprobante después de confirmar. No se admite saldo negativo. El costo aplicado no cambia retroactivamente y un precio modificado exige reconfirmación. El QR no autoriza entregas ni operaciones. [CR-001](../management/CR-001.md) sustituye la regla anterior para los nuevos canjes; no reescribe su historial.
 
 ## RN-004 — Naturaleza de los puntos
 

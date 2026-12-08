@@ -7,7 +7,7 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 - **Consulta:** el flujo lee el resultado previo para supervisarlo, sin ejecutar el registro original.
 - **Transversal:** la autorización se verifica en varios casos, no es el objetivo funcional de esos flujos.
 
-«Tramo demo» no significa que el requisito completo esté implementado. La evidencia histórica acredita solo el escenario ejecutado a esa fecha. Los CP de Foundation son referencias de diseño, no resultados de la suite actual. Los criterios se numeran conforme a su ficha RF, sin reasignarlos.
+«Tramo demo» no significa que el requisito completo esté implementado. La evidencia histórica acredita solo el escenario ejecutado a esa fecha. Los CP de Foundation son referencias de diseño, no resultados de la suite actual. Los criterios se numeran conforme a su ficha RF. El antiguo RF-011 CA4 se conserva explícitamente en el antecedente de CR-001.
 
 ## Relaciones RF–CU
 
@@ -20,7 +20,7 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 | RF-003 | CU-002 | Transversal | 1 | — | CP-003, CP-010 | Protección del ámbito | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
 | RF-003 | CU-003 | Transversal | 1–2 | RN-002, RN-004 | CP-003, CP-014 | Autorización de empleado y titularidad de referencia | Tramo demo | Parcial; consultar evidencia por criterio |
 | RF-003 | CU-004 | Transversal | 1–2 | RN-004 | CP-003, CP-011 | Acceso al perfil y consulta operativa | Tramo demo | Parcial; consultar evidencia por criterio |
-| RF-003 | CU-005 | Transversal | 1–2 | RN-003, RN-004 | CP-003, CP-006, CP-007 | Solicitud propia y confirmación por empleado | Tramo demo | Parcial; consultar evidencia por criterio |
+| RF-003 | CU-005 | Transversal | 1–2 | RN-003, RN-004 | CP-003, CP-006, CP-007 | Sesión y titularidad del canje y comprobante | Tramo demo | [CR-001](../management/CR-001.md), CP-043 y CP-045 |
 | RF-003 | CU-006 | Transversal | 3 | — | CP-003, CP-016 | Gestión administrativa | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-003 | CU-007 | Transversal | 3 | — | CP-003, CP-016 | Gestión administrativa | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-003 | CU-008 | Transversal | 3 | RN-005 | CP-003, CP-016 | Supervisión y anulación administrativas | Fuera de alcance | No implementado / NO EJECUTADO |
@@ -35,8 +35,8 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 | RF-008 | CU-005 | Dependencia | 1–2 | RN-003, RN-004 | CP-006, CP-007, CP-029 | Saldo necesario para decidir el canje | Tramo demo | Parcial; consultar evidencia por criterio |
 | RF-009 | CU-004 | Realización | 1–2 | RN-004, RN-005 | CP-003, CP-008, CP-011, CP-029 | Compras propias y movimientos | Tramo demo / conceptual | Parcial; consultar evidencia por criterio |
 | RF-010 | CU-005 | Realización | 1–2 | RN-003 | CP-011, CP-015 | Catálogo y disponibilidad académica | Tramo demo | Parcial; consultar evidencia por criterio |
-| RF-011 | CU-005 | Realización | 1–4 | RN-003, RN-004 | CP-006, CP-007, CP-015, CP-020, CP-023, CP-024, CP-029 | Solicitud, confirmación y débito | Tramo demo / conceptual | CP-033–036; véase estado por criterio |
-| RF-011 | CU-008 | Consulta | 1 | RN-005 | CP-021 | Consulta de canjes ya registrados por CU-005 | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-011 | CU-005 | Realización | 1–11 | RN-003, RN-004 | CP-006, CP-007, CP-015, CP-020, CP-023, CP-024, CP-029 | Controlador, servicio de canje, persistencia y comprobante | Tramo demo | CP-041–046; [CR-001](../management/CR-001.md), [BPMN-002](../modeling/bpmn/BPMN-002.bpmn), [secuencia](../modeling/secuencia-canje.svg) |
+| RF-011 | CU-008 | Consulta | 7, 11 | RN-005 | CP-021 | Consulta de canjes ya registrados por CU-005 | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-012 | CU-006 | Realización | 1–4 | RN-003 | CP-006, CP-015, CP-016 | Administración del catálogo | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-013 | CU-006 | Realización | 1–2 | RN-001 | CP-004, CP-016, CP-019 | Configuración de tasa | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-014 | CU-007 | Realización | 1–3 | — | CP-003, CP-016 | Administración de empleados | Fuera de alcance | No implementado / NO EJECUTADO |
@@ -57,7 +57,7 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 
 ## Evidencia por criterio del tramo local
 
-El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y resultados esperados. Consulta el [resultado de ejecución de la remediación](../quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución), no lo infieras del CP previsto. «Histórico» identifica evidencia anterior a esta corrección; no la convierte en verificación de un requisito completo.
+El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y resultados esperados. Consulta los resultados de [CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación) y de la [remediación histórica](../quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución), no los infieras del CP previsto. «Histórico» identifica evidencia anterior a esta corrección; no la convierte en verificación de un requisito completo.
 
 | Criterio | Escenario local y mecanismo | Evidencia / estado |
 |---|---|---|
@@ -78,10 +78,17 @@ El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y re
 | RF-009.2 | Se observa el efecto de créditos y débitos; el historial propio de canjes no expone registros de otros. | [Canjes](../../tests/test_canjes.py); no hay historial unificado de compensaciones. |
 | RF-010.1 | Catálogo de recompensas activas, costo y disponibilidad según saldo. | [Canjes](../../tests/test_canjes.py). |
 | RF-010.2 | Una recompensa inactiva o sin saldo suficiente no se ofrece como canjeable. | [Canjes](../../tests/test_canjes.py); no existe inventario ni panel de disponibilidad administrativa. |
-| RF-011.1 | El empleado confirma una solicitud válida y registro/débito se confirman juntos; el reintento no duplica; un fallo revierte el conjunto. | [Canjes](../../tests/test_canjes.py); [CP-034 y CP-036](../quality/QUALITY_PLAN.md); entrega física fuera de alcance. |
-| RF-011.2 | Una recompensa desactivada después de solicitar no puede confirmarse. | [Canjes](../../tests/test_canjes.py); [CP-035](../quality/QUALITY_PLAN.md). |
-| RF-011.3 | Se revalida saldo; solicitudes simultáneas no sobregiran la cuenta. | [Canjes](../../tests/test_canjes.py); [CP-035 y CP-036](../quality/QUALITY_PLAN.md). |
-| RF-011.4 | Cliente solicita sin débito; no puede confirmar, y un anónimo tampoco. QR solo después de confirmar y visible al titular. | [Canjes](../../tests/test_canjes.py); [CP-033 y CP-034](../quality/QUALITY_PLAN.md); el QR es comprobante y no autoriza. |
+| RF-011.1 | Selección de recompensa activa. | CP-041; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.2 | Costo visible antes del POST. | CP-041; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.3 | Revalidación de coste, saldo y actividad. | CP-042; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.4 | Cliente confirma sin operador. El CA4 anterior queda en el antecedente de CR-001. | CP-041; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.5 | Solo el costo vigente del backend determina el débito. | CP-042; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.6 | Canje y movimiento son atómicos. | CP-044; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.7 | Comprobante posterior, recuperable por GET, QR solo para persistidos. | CP-045; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.8 | No se permite sobregiro ni con concurrencia. | CP-044; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.9 | Repetición idempotente y operaciones independientes. | CP-043; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.10 | Rollback completo ante el fallo controlado. | CP-044; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
+| RF-011.11 | Canje y comprobante solo para el titular. | CP-043/045; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
 
 Los criterios de RF-001, RF-004, RF-005 y RF-012–RF-015 son diseño fuera de alcance: **NO EJECUTADO**. La supervisión de CU-008 no acredita ninguno de los criterios de RF-006, RF-007 o RF-011.
 
@@ -111,7 +118,7 @@ El [catálogo RNF](NON_FUNCTIONAL_REQUIREMENTS.md#objetivos-y-protocolos-histór
 |---|---|---|---|
 | RN-001 | RF-007, RF-013 | CU-003, CU-006 | Cálculo fijo y crédito; cambio de tasa futuro |
 | RN-002 | RF-006, RF-007 | CU-003 | Rechazo de pago no confirmado/duplicado y atomicidad |
-| RN-003 | RF-010, RF-011, RF-012 | CU-005, CU-006 | Solicitud sin débito, autorización y disponibilidad al confirmar |
+| RN-003 | RF-010, RF-011, RF-012 | CU-005, CU-006 | Canje autónomo: disponibilidad, costo real, saldo y débito único |
 | RN-004 | RF-008, RF-009, RF-011 | CU-004, CU-005 | Saldo propio derivado y débito de recompensa; sin transferencias |
 | RN-005 | RF-015 | CU-008 | CP-008, CP-021; futuro, no confundir con rollback |
 <!-- reglas-rn:fin -->

@@ -55,6 +55,6 @@
 <text x="535" y="461" font-size="12" text-anchor="middle" font-weight="450">recompensa 1 · canjes 0..N</text>
 <text x="887" y="484" font-size="12" text-anchor="middle" font-weight="450">canje 1 · débito 0..1</text>
 <text x="38" y="543" font-size="14" text-anchor="start" font-weight="450">Por restricción: compra 1 · crédito 0..1. El flujo exitoso siempre escribe el movimiento.</text>
-<text x="38" y="569" font-size="14" text-anchor="start" font-weight="450">Solicitud sin canje vinculado = pendiente. El canje histórico puede no tener solicitud.</text>
+<text x="38" y="569" font-size="14" text-anchor="start" font-weight="450">Solicitudes conservadas como historial: sin vínculo no hay débito. Los canjes nuevos no crean solicitudes.</text>
 <text x="38" y="596" font-size="14" text-anchor="start" font-weight="450">Compra histórica: evidencia de pago nula si nunca se registró. No se reescribe el pasado.</text>
 </g></svg>

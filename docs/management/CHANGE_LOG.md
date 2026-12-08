@@ -45,3 +45,7 @@ Solicitante: responsable del proyecto, a partir de la evaluación docente. Autor
 | DEF-002 · RF-011 CA1–CA4 | El cliente solicita y un empleado confirma → el cliente ejecutaba el débito (RED: canje de 50 y movimiento de −50). | Afectaba el libro, el estado del canje y el QR; ocultar el botón no controla la ruta. Una administración multirol no es necesaria. | Separar solicitud sin débito de confirmación por operador autenticado; revalidar condiciones y persistir canje, movimiento y vínculo conjuntamente. QR solo al confirmar. | Servicios de canje, sesión, plantillas, persistencia y migración 003. CP-033 a CP-037 en el [plan](../quality/QUALITY_PLAN.md). |
 
 Estado: remediación en revisión académica. El [informe de remediación](../quality/ACADEMIC_REMEDIATION.md) separa lo reproducido, lo corregido y lo que aún requiere revisión externa.
+
+## CR-001 — 07/12/2026
+
+[Solicitud autorizada](CR-001.md): se reemplaza la aprobación humana de RF-011 por canje autónomo con comprobante. Se mantienen la atestación de RF-006, la separación de capas, el historial y la evidencia de la remediación. No supone aceptación del cliente real ni dictamen docente. Véase el [resultado](../quality/REDEMPTION_SIMPLIFICATION.md).

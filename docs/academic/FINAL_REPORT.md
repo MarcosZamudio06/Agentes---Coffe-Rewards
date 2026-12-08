@@ -24,7 +24,7 @@
 
 ## 3. Introducción
 
-Café Rewards es una demostración local de fidelización en una sola cafetería. Un cliente ficticio consulta sus puntos, acredita referencias propias con pago atestado y solicita recompensas. Un empleado autorizado confirma el canje antes del débito. No se procesan pagos ni se trata la identificación por correo como autenticación productiva.
+Café Rewards es una demostración local de fidelización para una cafetería. Un cliente ficticio consulta puntos, acredita referencias con pago atestado y canjea autónomamente sus recompensas. El empleado conserva la atestación de compras. No se procesan pagos ni se trata el correo como autenticación productiva.
 
 ## 4. Planteamiento del problema
 
@@ -36,7 +36,7 @@ El recorrido acotado permite verificar un problema de ingeniería completo: reci
 
 ## 6. Objetivo general
 
-Demostrar y documentar la acreditación por compras con evidencia interna de pago, el canje confirmado por un empleado autorizado y la consulta persistente de sus efectos, con trazabilidad hasta cada prueba.
+Demostrar la acreditación de compras con evidencia interna de pago, el canje autónomo regulado por CR-001 y la consulta persistente de sus efectos, con trazabilidad hasta cada prueba.
 
 ## 7. Objetivos específicos
 
@@ -47,7 +47,7 @@ Demostrar y documentar la acreditación por compras con evidencia interna de pag
 
 ## 8. Alcance y limitaciones
 
-El [alcance vigente](../project/MVP_SCOPE.md) comprende perfiles ficticios, registro manual de empleado, acreditación por referencia propia y solicitudes de recompensa. El operador ficticio se configura fuera del código; no se administra personal desde la interfaz. El pago ocurre fuera de Café Rewards. El QR es solo un comprobante de un canje confirmado. Anulación, identificación por QR, administración, pagos, varias sucursales y despliegue quedan fuera de la demo.
+El [alcance vigente](../project/MVP_SCOPE.md) comprende perfiles ficticios, registro manual de empleado, atribución de pago y acreditación por referencia propia y canje autónomo. El pago ocurre fuera de Café Rewards. El QR es comprobante, no control de entrega. Anulación, identificación por QR, administración, pagos, varias sucursales y despliegue quedan fuera de alcance.
 
 ## 9. Metodología de desarrollo
 
@@ -59,10 +59,12 @@ Las fuentes disponibles fueron el encargo del proyecto, los catálogos de Founda
 
 ## 11. Especificación de requisitos
 
-La [especificación](../requirements/SRS.md) remite a 15 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) separa los tramos implementados y verificados de las relaciones conceptuales. RF-006 exige evidencia de pago y RF-011 distingue solicitud y confirmación autorizada. Ni la identificación manual ni el QR de comprobante validan RF-005.
+La [especificación](../requirements/SRS.md) remite a 15 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) separa los tramos implementados y verificados de las relaciones conceptuales. RF-006 exige evidencia de pago y RF-011 permite el canje autónomo autorizado por [CR-001](../management/CR-001.md). Ni la identificación manual ni el QR de comprobante validan RF-005.
 
 
 ### Tabla 16. Requisitos funcionales por caso de uso
+
+Nota de CR-001: CU-005 realiza el RF-011 autónomo. Se mantienen las dependencias conceptuales y la equivalencia exacta con la Tabla 17.
 
 La [matriz canónica](../requirements/TRACEABILITY_MATRIX.md#relaciones-rfcu) define los tipos y la evidencia por criterio. La Tabla 16 orienta la lectura por caso de uso; la Tabla 17 ofrece los mismos enlaces en sentido inverso. Realización conceptual no equivale a implementación. La numeración se conserva para responder a la evaluación: el PDF técnico disponible no contiene las páginas numeradas de las dos tablas originales.
 
@@ -80,6 +82,8 @@ La [matriz canónica](../requirements/TRACEABILITY_MATRIX.md#relaciones-rfcu) de
 <!-- tabla-16:fin -->
 
 ### Tabla 17. Casos de uso por requisito funcional
+
+Nota de CR-001: RF-011 se realiza en CU-005; CU-008 solo consulta resultados en el modelo conceptual y no ejecuta canjes.
 
 <!-- tabla-17:inicio -->
 | RF | Realización | Dependencia | Consulta | Transversal |
@@ -109,7 +113,7 @@ La [justificación de las cinco discrepancias](../requirements/TRACEABILITY_MATR
 |---|---|
 | RN-001 — Acumulación | Un punto por cada 10 MXN completos, sin redondeo al alza. |
 | RN-002 — Registro único | Una referencia con evidencia de pago identifica una sola compra; el duplicado no añade otro movimiento. |
-| RN-003 — Canjes | La solicitud no debita; al confirmar, el empleado autoriza el canje ficticio y el sistema revalida saldo, recompensa activa y costo. |
+| RN-003 — Canjes | El cliente confirma con sus propios puntos; el backend revalida saldo, recompensa y precio, confirma canje y débito juntos y emite el QR. |
 | RN-004 — Naturaleza de los puntos | El saldo se consulta por cliente ficticio. La demo no transfiere, monetiza ni aplica vencimientos a los puntos. |
 | RN-005 — Anulación | Propuesta conceptual; deshacer una transacción fallida no equivale a anular una compra confirmada. |
 
@@ -117,7 +121,7 @@ Las [reglas completas](../requirements/BUSINESS_RULES.md) conservan su formulaci
 
 ## 13. Análisis y modelado
 
-El AS-IS es una hipótesis por contrastar con ENT-001. El TO-BE deja el cobro fuera de Café Rewards, incorpora atestación de pago y separa solicitud y confirmación de canje.
+El AS-IS es una hipótesis por contrastar con ENT-001. El TO-BE deja el cobro fuera de Café Rewards, incorpora atestación de pago y canje directo de cliente conforme a CR-001. El [BPMN-002](../modeling/bpmn/BPMN-002.bpmn) documenta el canje sin autorización humana.
 
 ![Figura 1. Proceso AS-IS hipotético y recorrido TO-BE de la demostración.](../modeling/processes/procesos.svg)
 
@@ -153,9 +157,9 @@ El [esquema original](../../sql/esquema.sql) tenía tres tablas. Las migraciones
 
 ![Figura 8. Secuencia de atestación, compra y acreditación.](../modeling/secuencia-compra.svg)
 
-**RF-011.** La solicitud del cliente no mueve puntos ni muestra un QR definitivo. El empleado confirma en una sesión autorizada. Con saldo suficiente y recompensa vigente, se guardan el canje, el débito y su vínculo con la solicitud como una unidad; una repetición no vuelve a descontar.
+**RF-011.** El cliente confirma el canje sin operador. El servicio valida la sesión, el costo vigente y el saldo, y registra canje y débito en una transacción. Repetir la operación no descuenta otra vez; el comprobante se obtiene por GET después del commit. Las solicitudes anteriores quedan como historial sin conversiones ni cambios de saldo.
 
-![Figura 9. Secuencia de solicitud y confirmación de canje.](../modeling/secuencia-canje.svg)
+![Figura 9. Secuencia de canje autónomo y recuperación del comprobante.](../modeling/secuencia-canje.svg)
 
 ## 17. Normas ISO
 
@@ -190,13 +194,15 @@ El [plan de calidad](../quality/QUALITY_PLAN.md) registra entradas, precondicion
 
 La línea base local anterior a la corrección obtuvo **40 aprobadas, sin omisiones**. Dos pruebas nuevas reprodujeron los defectos: se acreditaba sin evidencia y una solicitud debitaba puntos sin empleado. La suite corregida obtuvo **54 aprobadas sin omisiones** sobre PostgreSQL aislado. El navegador comprobó 230 → 245 puntos tras la compra, 245 al solicitar y 195 al confirmar como empleado. El [acta](../quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución) detalla transacciones, migración, trazabilidad y límites. El [informe TASK-006](../quality/VALIDATION_REPORT.md) conserva las 18 pruebas y el ensayo histórico por separado.
 
+La verificación posterior del canje autónomo, la conservación de datos y las revisiones de documentación se registran en el [informe de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). Esta ejecución no reemplaza la evidencia anterior.
+
 ## 22. Demostración del producto
 
-La [guía de exposición](PRESENTATION_GUIDE.md) usa el [arranque local](../../README.md) y dos sesiones. Demuestra la atestación y acreditación de una referencia, la solicitud de recompensa sin débito y el comprobante posterior a la confirmación del empleado. Las [capturas históricas](../quality/TASK-009-011.md) no prueban el nuevo límite de autorización.
+La [guía de exposición](PRESENTATION_GUIDE.md) conserva la sesión de empleado para atestar pagos, nunca para aprobar canjes. El cliente confirma y abre su QR desde el historial. Las [pruebas y capturas de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md) se distinguen del ensayo histórico de remediación.
 
 ## 23. Conclusiones
 
-La corrección reúne trazabilidad, planificación, cambios, metodología, pruebas y arquitectura en el mismo expediente. El pago no se procesa y el QR no autoriza. El dictamen previo del arquitecto se conserva en su alcance histórico.
+La corrección académica anterior reúne trazabilidad, planificación, metodología, pruebas y arquitectura. CR-001 simplifica solo RF-011 para eliminar esperas innecesarias; conserva RF-006 y las demás correcciones. Ni el QR autoriza ni el dictamen anterior se convierte en aprobación de este incremento.
 
 La remediación y TASK-007 permanecen en revisión académica. Quedan pendientes el cotejo con las Tablas 16 y 17 del ejemplar original evaluado, la rúbrica oficial, la portada institucional, la aplicación autorizada de instrumentos y el dictamen del docente y de la cafetería según su competencia.
 

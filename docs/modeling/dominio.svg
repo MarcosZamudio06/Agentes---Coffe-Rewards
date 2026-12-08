@@ -1,47 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="518" viewBox="0 0 1120 518" role="img" aria-labelledby="titulo descripcion">
-<title id="titulo">Modelo de dominio conceptual</title><desc id="descripcion">Nociones del negocio y sus relaciones; no representa tablas, módulos ni clases de Python.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 510" width="1120" height="510" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Modelo de dominio conceptual</title><desc id="descripcion">Nociones del negocio y sus relaciones; no representa tablas ni clases de Python.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
+<rect width="1120" height="510" fill="#fff"/>
 <g font-family="system-ui, sans-serif" fill="#183032">
-<rect x="0" y="0" width="1120" height="518" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
-<text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Modelo de dominio conceptual</text>
-<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Nociones del negocio y sus relaciones; no representa tablas, módulos ni clases de Python.</text>
-<rect x="55" y="136" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
-<text x="160.0" y="161.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Cliente</text>
-<text x="160.0" y="180.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Participante con historial</text>
-<rect x="455" y="136" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
-<text x="560.0" y="161.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Compra</text>
-<text x="560.0" y="180.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Evidencia de pago externo</text>
-<rect x="855" y="136" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
-<text x="960.0" y="161.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Movimiento de puntos</text>
-<text x="960.0" y="180.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Efecto en el saldo</text>
-<rect x="55" y="288" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
-<text x="160.0" y="313.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Solicitud de canje</text>
-<text x="160.0" y="332.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Pendiente o confirmada</text>
-<rect x="455" y="288" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e" stroke-width="1"/>
-<text x="560.0" y="313.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Recompensa</text>
-<text x="560.0" y="332.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Beneficio elegible</text>
-<rect x="855" y="288" width="210" height="60" rx="8" fill="#fff4e7" stroke="#526b6e" stroke-width="1"/>
-<text x="960.0" y="313.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Programa</text>
-<text x="960.0" y="332.6" font-size="15" font-weight="500" fill="#183032" text-anchor="middle">Políticas del programa</text>
-<path d="M265 166 L447 166" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<path d="M665 166 L847 166" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<path d="M160 196 L160 280" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<path d="M265 318 L447 318" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<path d="M855 318 L673 318" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<path d="M960 288 L960 205" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<text x="356" y="151" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">realiza</text>
-<text x="756" y="151" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">origina</text>
-<text x="174" y="246" font-size="14" font-weight="500" fill="#183032" text-anchor="start">solicita</text>
-<text x="356" y="303" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">solicita</text>
-<text x="758" y="303" font-size="14" font-weight="500" fill="#183032" text-anchor="middle">ofrece</text>
-<text x="973" y="245" font-size="14" font-weight="500" fill="#183032" text-anchor="start">define reglas</text>
-<text x="55" y="467" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Solicitud ≠ canje confirmado: la solicitud por sí sola no produce un movimiento definitivo de puntos.</text>
-<text x="55" y="492" font-size="14" font-weight="400" fill="#415558" text-anchor="start">Invariantes: solo el canje confirmado por el empleado genera un débito; el saldo deriva de sus movimientos.</text>
-<rect x="455" y="380" width="210" height="60" rx="8" fill="#edf8f4" stroke="#526b6e"/>
-<text x="560" y="404" font-size="15" font-weight="600" text-anchor="middle">Canje confirmado</text>
-<text x="560" y="424" font-size="15" text-anchor="middle">Costo · comprobante</text>
-<path d="M160 348 V410 H447" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<text x="171" y="400" font-size="14">Solo si el empleado confirma</text>
-<path d="M665 410 H825 V232 H900 V204" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
-<text x="682" y="399" font-size="14">origina un débito</text>
+<text x="28" y="36" font-size="25" font-weight="700" text-anchor="start">Modelo de dominio conceptual</text>
+<text x="28" y="60" font-size="15" font-weight="450" text-anchor="start">Nociones del negocio y sus relaciones; no representa tablas ni clases de Python.</text>
+
+<rect x="50" y="106" width="220" height="62" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="160.0" y="133.0" font-size="15" font-weight="650" text-anchor="middle">Cliente</text>
+<text x="160.0" y="152.0" font-size="13" font-weight="450" text-anchor="middle">Titular de puntos</text>
+<rect x="450" y="106" width="220" height="62" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="560.0" y="133.0" font-size="15" font-weight="650" text-anchor="middle">Compra</text>
+<text x="560.0" y="152.0" font-size="13" font-weight="450" text-anchor="middle">Pago externo acreditado</text>
+<rect x="850" y="106" width="220" height="62" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="960.0" y="133.0" font-size="15" font-weight="650" text-anchor="middle">Movimiento de puntos</text>
+<text x="960.0" y="152.0" font-size="13" font-weight="450" text-anchor="middle">Efecto en el saldo</text>
+<rect x="50" y="246" width="220" height="62" rx="6" fill="#fff4e7" stroke="#526b6e"/>
+<text x="160.0" y="273.0" font-size="15" font-weight="650" text-anchor="middle">Solicitud de canje</text>
+<text x="160.0" y="292.0" font-size="13" font-weight="450" text-anchor="middle">Solo antecedente histórico</text>
+<rect x="450" y="246" width="220" height="62" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="560.0" y="273.0" font-size="15" font-weight="650" text-anchor="middle">Canje</text>
+<text x="560.0" y="292.0" font-size="13" font-weight="450" text-anchor="middle">Costo y referencia QR</text>
+<rect x="850" y="246" width="220" height="62" rx="6" fill="#edf8f4" stroke="#526b6e"/>
+<text x="960.0" y="273.0" font-size="15" font-weight="650" text-anchor="middle">Recompensa</text>
+<text x="960.0" y="292.0" font-size="13" font-weight="450" text-anchor="middle">Beneficio activo</text>
+<rect x="850" y="385" width="220" height="62" rx="6" fill="#fff4e7" stroke="#526b6e"/>
+<text x="960.0" y="412.0" font-size="15" font-weight="650" text-anchor="middle">Programa</text>
+<text x="960.0" y="431.0" font-size="13" font-weight="450" text-anchor="middle">Políticas de fidelización</text>
+<path d="M270 137 L450 137" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="360" y="126" font-size="13" font-weight="500" text-anchor="middle">realiza</text>
+<path d="M670 137 L850 137" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="760" y="126" font-size="13" font-weight="500" text-anchor="middle">origina un crédito</text>
+<path d="M270 155 L345 155 L345 250 L450 250" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="345" y="218" font-size="13" font-weight="500" text-anchor="middle">confirma</text>
+<path d="M270 277 L450 277" fill="none" stroke="#526b6e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#flecha)"/>
+<text x="360" y="299" font-size="13" font-weight="500" text-anchor="middle">vínculo histórico opcional</text>
+<path d="M850 277 L670 277" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="760" y="266" font-size="13" font-weight="500" text-anchor="middle">se canjea como</text>
+<path d="M670 253 L772 253 L772 161 L850 161" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="755" y="206" font-size="13" font-weight="500" text-anchor="middle">origina un débito</text>
+<path d="M960 385 L960 308" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<text x="1007" y="354" font-size="13" font-weight="500" text-anchor="middle">ofrece</text>
+<text x="50" y="474" font-size="14" font-weight="450" text-anchor="start">El saldo se deriva de los movimientos. Una solicitud histórica sin vínculo no genera débito ni comprobante.</text>
+
 </g></svg>

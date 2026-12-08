@@ -14,7 +14,7 @@ No se localizó la **rúbrica oficial** en los archivos del proyecto ni en los a
 | Fichas de casos de uso | 8 | 8 | Elaboradas; tramos de CU-002 a CU-005, sin administración | [CU-001–CU-008](../requirements/use-cases/README.md) | Revisión de escenarios conceptuales y del alcance por la contraparte. |
 | Actores | 3 como mínimo | 3 conceptuales | Modelados; cliente y operador local son ámbitos de demo, ADMIN es conceptual | [Casos y actores](../modeling/uml/README.md) | Contrastar con rúbrica y levantamiento. |
 | Diagrama de procesos | 1 | 1 | Elaborado; AS-IS hipotético y TO-BE de demo separados | [Procesos](../modeling/processes/README.md) | Validar proceso actual mediante ENT-001. |
-| BPMN | 1 | 1 | Elaborado para el flujo local; no acredita proceso observado | [BPMN-001](../modeling/bpmn/README.md) | Revisión académica de la notación y alcance. |
+| BPMN | 1 | 2 | Compra con atestación y canje autónomo; no acreditan procesos observados | [BPMN-001 y BPMN-002](../modeling/bpmn/README.md) | Revisión académica de la notación y alcance. |
 | Diagrama de casos de uso | 1 | 1 | Elaborado; distingue propuesta y tramos MVP | [UML](../modeling/uml/README.md) | Revisión académica. |
 | Modelo de dominio | 1 | 1 | Elaborado como modelo conceptual | [Modelo de dominio](../modeling/dominio.svg) | Contrastar conceptos y relaciones con la contraparte. |
 | Diagrama de clases UML | 1 | 1 | Elaborado como diseño conceptual | [Clases UML](../modeling/uml/clases.svg) | Revisión académica. |

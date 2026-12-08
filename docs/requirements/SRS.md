@@ -8,7 +8,7 @@
 
 El [MVP vigente](../project/MVP_SCOPE.md) demuestra la fidelización en una sola sucursal usando datos ficticios. La fuente de origen es la solicitud inicial incluida en CAFE-REWARDS-FOUNDATION-001 y sus restricciones, no una descripción observada de la cafetería.
 
-**MVP vigente:** el cliente ficticio consulta sus datos y acredita referencias propias con pago atestado internamente por el empleado. El operador preconfigurado usa sesión separada para atestar pagos, registrar manualmente compras y confirmar solicitudes de canje. Solicitar no descuenta puntos; confirmar vincula un canje y un débito atómicos. El QR es un comprobante del canje confirmado, no una credencial. No hay cámara, cobro ni servicio de pagos.
+**MVP vigente:** el cliente ficticio consulta y acredita referencias propias con pago atestado internamente por el empleado, que también conserva el registro manual. El cliente confirma sin intermediación su canje conforme a [CR-001](../management/CR-001.md): el servidor valida y guarda canje y débito juntos; el QR es un comprobante posterior consultable, no una credencial. No hay cámara, cobro ni servicio de pagos.
 
 **Diseño conceptual:** Foundation considera cuentas y roles, QR y una alternativa de identificación autorizada aún por definir para ese contexto. Los demás escenarios documentados no son compromisos de implementación. El [acta](../project/PROJECT_CHARTER.md) conserva los supuestos, y las [fichas de casos de uso](use-cases/README.md) separan la propuesta del tramo ejecutado.
 

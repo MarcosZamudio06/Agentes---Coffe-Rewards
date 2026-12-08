@@ -42,21 +42,21 @@
 <path d="M557 336 L585 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
 <path d="M832 336 L859 336" fill="none" stroke="#526b6e" stroke-width="1.8" marker-end="url(#flecha)"/>
 <text x="42" y="395" font-size="15" font-weight="500" fill="#183032" text-anchor="start">Excepciones: falta de pago, cliente inexistente, importe inválido o referencia duplicada → rechazo sin nueva compra ni acreditación.</text>
-<text x="42" y="446" font-size="18" text-anchor="start" font-weight="700">Canje (CU-005): la solicitud no autoriza</text>
+<text x="42" y="446" font-size="18" text-anchor="start" font-weight="700">Canje autónomo (CU-005)</text>
 <rect x="42" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
-<text x="162.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Cliente solicita</text>
+<text x="162.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Cliente confirma</text>
 <text x="162.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">recompensa activa</text>
 <path d="M282 490 L317 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="317" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
-<text x="437.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Guardar referencia pendiente</text>
-<text x="437.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">sin débito</text>
+<text x="437.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Servidor valida</text>
+<text x="437.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">sesión, recompensa y saldo</text>
 <path d="M557 490 L592 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="592" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
-<text x="712.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Empleado autorizado confirma</text>
-<text x="712.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">con revalidación del servidor</text>
+<text x="712.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Registrar canje y débito</text>
+<text x="712.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">en una transacción</text>
 <path d="M832 490 L867 490" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="867" y="463" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
-<text x="987.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Registrar canje y débito</text>
-<text x="987.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">en una transacción</text>
-<text x="42" y="548" font-size="15" text-anchor="start" font-weight="450">Si falla la confirmación no hay débito ni QR. Solo una confirmación exitosa deja comprobante del titular.</text>
+<text x="987.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Mostrar comprobante QR</text>
+<text x="987.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">y saldo del titular</text>
+<text x="42" y="548" font-size="15" text-anchor="start" font-weight="450">Si falla una validación o se revierte la transacción no hay débito ni QR. Consultar el comprobante no debita.</text>
 </g></svg>

@@ -1,4 +1,5 @@
 """Pantallas SSR y formularios del recorrido del cliente."""
+import logging
 import re
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -23,7 +24,7 @@ from recompensas import (
     OperacionDeCanjeReutilizada,
     RecompensaNoDisponible,
     SaldoInsuficiente,
-    solicitar_canje,
+    canjear,
     consultar_recompensas,
 )
 from sesion_demo import cerrar_sesion, crear_sesion, csrf_valido, fijar_cookie, sesion_actual
@@ -32,6 +33,7 @@ from sesion_demo import cerrar_sesion, crear_sesion, csrf_valido, fijar_cookie, 
 rutas_cliente = APIRouter()
 plantillas = Jinja2Templates(directory=Path(__file__).resolve().parent / "plantillas")
 _NO_CACHE = {"Cache-Control": "no-store"}
+_REGISTRO = logging.getLogger(__name__)
 _CORREO = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _MESES = "ene feb mar abr may jun jul ago sept oct nov dic".split()
 _HORA_LOCAL = ZoneInfo("America/Mexico_City")
@@ -61,6 +63,12 @@ def pagina_cliente(solicitud: Request, plantilla: str, *, estado: int = 200, **d
 
 def fallo_bd(solicitud, excepcion, *, mensaje="No pudimos consultar tus datos. Intenta de nuevo."):
     estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
+    if isinstance(excepcion, (psycopg.errors.UndefinedColumn, psycopg.errors.UndefinedTable)):
+        _REGISTRO.error(
+            "Esquema de PostgreSQL incompatible en %s %s (SQLSTATE %s).",
+            solicitud.method, solicitud.url.path, excepcion.sqlstate,
+        )
+        mensaje = "La base de datos de la demo no está preparada. Revisa las migraciones del README."
     return pagina_cliente(solicitud, "estado", estado=estado, mensaje=mensaje)
 
 
@@ -224,7 +232,7 @@ def _pagina_recompensas(
 ):
     sesion, datos = contexto
     try:
-        catalogo, recientes, solicitudes, consulta, confirmado = consultar_recompensas(
+        catalogo, recientes, confirmado = consultar_recompensas(
             sesion.cliente_id, canje, operacion,
         )
     except psycopg.Error as excepcion:
@@ -247,22 +255,28 @@ def _pagina_recompensas(
             estado, mensaje = 409, _mensaje_puntos(elegida["faltantes"])
             elegida = None
     confirmacion = comprobante = None
-    if consulta and consulta["canje_id"] is None and elegir is None and estado == 200:
-        confirmacion = f"Solicitud pendiente. {consulta['nombre']}; todavía no se descontaron puntos."
     if confirmado and elegir is None and estado == 200:
         puntos = confirmado["puntos_descontados"]
         unidad = "punto descontado" if puntos == 1 else "puntos descontados"
         confirmacion = f"Canje confirmado. {confirmado['nombre']} · {puntos} {unidad}."
         referencia = f"CAFE-CANJE:{confirmado['operacion']}"
+        try:
+            imagen_qr = make_qr(referencia).svg_data_uri(border=4, dark="#000", light="#fff")
+        except Exception:
+            # Solo falla la presentación: el canje persistido sigue disponible por GET.
+            _REGISTRO.exception("No se pudo generar la imagen del comprobante de canje.")
+            imagen_qr = None
         comprobante = {
+            "id": confirmado["id"], "fecha": confirmado["fecha"],
             "detalle": f"{confirmado['nombre']} · {puntos} {unidad}",
-            "referencia": referencia,
-            "qr": make_qr(referencia).svg_data_uri(border=4, dark="#000", light="#fff"),
+            "qr": imagen_qr,
         }
+    elif (canje is not None or operacion is not None) and elegir is None and estado == 200:
+        estado, mensaje = 404, "No encontramos ese comprobante en tu cuenta."
     return pagina_cliente(
         solicitud, "recompensas", catalogo=catalogo, recientes=recientes, elegida=elegida,
         estado=estado, mensaje=mensaje, confirmacion=confirmacion, comprobante=comprobante,
-        solicitudes=solicitudes, consulta=consulta, **datos,
+        **datos,
     )
 
 
@@ -277,13 +291,15 @@ def ver_recompensas(
     contexto = cargar_perfil(solicitud)
     if isinstance(contexto, Response):
         return contexto
+    if canje is not None and not 0 < canje <= 2147483647:
+        return _pagina_recompensas(solicitud, contexto, estado=404, mensaje="No encontramos ese comprobante en tu cuenta.")
     return _pagina_recompensas(solicitud, contexto, elegir=elegir, canje=canje, operacion=solicitud_canje)
 
 
 @rutas_cliente.post("/recompensas/canjear", response_class=HTMLResponse)
-def pedir_canje(
+def confirmar_canje_cliente(
     solicitud: Request, recompensa_id: int = Form(0), operacion: str = Form(""), csrf: str = Form(""),
-    costo_confirmado: int = Form(0),
+    costo_confirmado: int = Form(0), cliente_id: str = Form(""),
 ):
     contexto = cargar_perfil(solicitud)
     if isinstance(contexto, Response):
@@ -292,6 +308,10 @@ def pedir_canje(
     if not csrf_valido(sesion, csrf):
         return _pagina_recompensas(
             solicitud, contexto, estado=403, mensaje="La sesión cambió. Elige de nuevo la recompensa.",
+        )
+    if cliente_id and cliente_id != str(sesion.cliente_id):
+        return _pagina_recompensas(
+            solicitud, contexto, estado=403, mensaje="Solo puedes canjear con tus propios puntos.",
         )
     try:
         if len(operacion) != 36 or not 0 < recompensa_id <= 2147483647:
@@ -303,7 +323,7 @@ def pedir_canje(
         )
 
     try:
-        operacion = solicitar_canje(sesion.cliente_id, recompensa_id, identificador, costo_confirmado)
+        canje = canjear(sesion.cliente_id, recompensa_id, identificador, costo_confirmado)
     except ClienteNoEncontrado:
         respuesta = redirigir("/")
         cerrar_sesion(solicitud, respuesta)
@@ -311,7 +331,7 @@ def pedir_canje(
     except RecompensaNoDisponible:
         estado, mensaje = 404, "Esta recompensa ya no está disponible."
     except CostoDeRecompensaModificado:
-        estado, mensaje = 409, "El costo de esta recompensa cambió. Revisa el precio antes de solicitarla."
+        estado, mensaje = 409, "El costo de esta recompensa cambió. Revisa el precio y confirma de nuevo."
     except SaldoInsuficiente as excepcion:
         estado, mensaje = 409, _mensaje_puntos(excepcion.faltantes)
     except OperacionDeCanjeReutilizada:
@@ -319,10 +339,10 @@ def pedir_canje(
     except psycopg.Error as excepcion:
         return fallo_bd(
             solicitud, excepcion,
-            mensaje="No pudimos comprobar si se registró la solicitud. Consulta tus solicitudes antes de volver a enviarla.",
+            mensaje="No pudimos comprobar el resultado. Revisa tu historial antes de volver a canjear.",
         )
     else:
-        return redirigir(f"/recompensas?solicitud_canje={operacion}")
+        return redirigir(f"/recompensas?canje={canje}")
 
     contexto = cargar_perfil(solicitud)
     if isinstance(contexto, Response):

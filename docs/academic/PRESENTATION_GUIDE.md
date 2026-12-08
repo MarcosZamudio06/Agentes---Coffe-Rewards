@@ -1,6 +1,6 @@
 # Café Rewards — Guía de exposición
 
-Presentar un recorrido verificable: **pago atestado → acreditación → solicitud sin débito → confirmación del empleado**. Esta guía no registra una exposición ya realizada.
+Presentar un recorrido verificable: **pago atestado → acreditación → canje confirmado por el cliente → QR**. Esta guía no registra una exposición ya realizada.
 
 ## Propuesta de 10 diapositivas
 
@@ -13,7 +13,7 @@ Presentar un recorrido verificable: **pago atestado → acreditación → solici
 | 5 | Procesos y diseño conceptual | Mostrar el [proceso AS-IS/TO-BE](../modeling/processes/procesos.svg) y, de ser útil, [BPMN-001](../modeling/bpmn/BPMN-001.svg). «El AS-IS es hipotético; el TO-BE describe el flujo propuesto de la demo». |
 | 6 | Arquitectura y datos | Mostrar la [arquitectura](../modeling/arquitectura.svg) y el [ER físico ampliado](../modeling/entidad-relacion.svg). «FastAPI y PostgreSQL corren en el equipo local; el saldo se deriva de los movimientos». |
 | 7 | Acreditación e integridad | Mostrar la [secuencia](../modeling/secuencia-compra.svg). «Compra y movimiento se confirman juntos o se revierten juntos. La referencia única impide otro registro». |
-| 8 | Método y resultados | Mostrar la [evidencia de la corrección](../quality/ACADEMIC_REMEDIATION.md) y explicar Rojo → Verde, incluido el ensayo de canjes concurrentes. No es una certificación ISO ni una evaluación de madurez. |
+| 8 | Método y resultados | Mostrar la [evidencia de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md) y explicar Rojo → Verde, incluido el ensayo de canjes concurrentes. No es una certificación ISO ni una evaluación de madurez. |
 | 9 | Demo en vivo | Entrar con Marina, acreditar una referencia propia, canjear un Espresso y comparar el saldo. Usar el guion de abajo. |
 | 10 | Cierre | Resumir lo comprobado y abrir el [informe](FINAL_REPORT.md) o el [inventario](../project/ACADEMIC_DELIVERABLES.md). «Faltan rúbrica oficial, portada definitiva, aplicación autorizada de instrumentos y dictamen». |
 
@@ -22,9 +22,9 @@ Presentar un recorrido verificable: **pago atestado → acreditación → solici
 1. **Preparar el entorno** con el [README](../../README.md#arranque-local); conservar datos y aplicar la migración solo en el destino autorizado.
 2. **Entrar como Marina** con `marina@example.com` y registrar su saldo inicial. Usar otro perfil de navegador para el empleado ficticio.
 3. **Acreditar** una compra de `$159` solo tras su atestación por el operador; mostrar el incremento de 15 puntos, el historial y el rechazo del duplicado.
-4. **Solicitar** un Espresso de 50 puntos y verificar que el saldo no cambia. **Confirmar** en la sesión del empleado; el cliente vuelve a Recompensas y abre el comprobante QR con saldo actualizado. El QR no otorga permisos ni valida la entrega.
+4. En Recompensas, el cliente revisa costo y saldo previsto y **confirma** un Espresso de 50 puntos sin aprobación. Comprueba saldo y fecha en el QR y vuelve a abrirlo desde el historial, sin otro débito. El QR no otorga permisos ni valida la entrega.
 5. **Cambiar de cuenta** a `ana@example.com`; no debe verse la operación de Marina.
 
 ## Si la demo en vivo no está disponible
 
-Presentar primero la [evidencia de remediación](../quality/ACADEMIC_REMEDIATION.md); las [capturas anteriores de TASK-009/010/011](../quality/TASK-009-011.md#capturas) corresponden al flujo anterior, no acreditan la autorización del empleado. [TASK-008](../quality/TASK-008_UI_UX.md#capturas) conserva las capturas del recorrido manual anterior.
+Usar las [capturas ejecutadas de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#evidencias). La [remediación](../quality/ACADEMIC_REMEDIATION.md) conserva el recorrido histórico con aprobación; no presentarlo como vigente.

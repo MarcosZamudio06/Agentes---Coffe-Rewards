@@ -1,14 +1,14 @@
 # Alcance vigente de Café Rewards
 
-Aplicación web local para una cafetería y datos ficticios. El cliente consulta saldo, compras y recompensas desde Inicio, Compras y Recompensas. La corrección académica ajusta dos desviaciones de TASK-010/011 sin agregar pagos ni un panel administrativo.
+Aplicación local de fidelización para una cafetería con datos ficticios. Se conserva la atestación de compra de la remediación académica. [CR-001](../management/CR-001.md) autoriza el canje autónomo.
 
 | Actor | Recorrido |
 |---|---|
-| Cliente ficticio | Identificarse por correo precargado, consultar sus datos, acreditar referencias propias con evidencia de pago anterior, solicitar recompensas sin débito y consultar el resultado. |
-| Empleado ficticio autorizado | Iniciar sesión con una credencial configurada fuera del código, atestar pagos externos simulados y confirmar solicitudes de canje. Conserva el registro manual separado. |
+| Cliente ficticio | Identificarse por correo precargado, acreditar referencias propias con pago atestado, confirmar canjes con puntos propios y consultar el QR desde su historial. |
+| Empleado ficticio autorizado | Iniciar sesión con una credencial configurada fuera del código, atestar pagos externos simulados y registrar manualmente compras. No participa en el canje. |
 
 - Un punto por cada $10 MXN completos. La evidencia de pago es interna: referencia, fecha de atestación y operador; la aplicación no cobra ni consulta a un tercero. Compra, crédito y consumo de la referencia se confirman juntos.
-- La solicitud de canje no cambia el saldo. La confirmación revalida la recompensa, su costo y el saldo y guarda autorización, canje y débito de manera atómica e idempotente. La demo no administra disponibilidad por inventario ni implementa un rechazo definitivo; si la confirmación no prospera, la solicitud sigue pendiente y se indica la causa.
+- El cliente confirma su canje. El servidor valida recompensa, costo, saldo e idempotencia y guarda canje y débito en una transacción. No se crean solicitudes pendientes; las anteriores se conservan sin convertirlas en débitos.
 - El QR contiene solo la referencia de un **canje ya confirmado**. No identifica al cliente, no valida entregas y no autoriza operaciones.
 - Un correo precargado identifica un perfil ficticio; conocerlo basta para acceder como cliente. No hay registro público, sistema multirol, cámara, escáner, pagos, caja, POS, administración, reportes, inventario ni despliegue.
 - PostgreSQL en `127.0.0.1:5434`; `cafe_rewards` para demo y `cafe_rewards_test` con esquemas desechables para pruebas. La migración agrega estructura sin inferir pagos ni autorizaciones sobre historial.
