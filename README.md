@@ -1,4 +1,7 @@
-# Café Rewards
+## Proyecto de Ingeniería de Softwarw
+
+Sistemas de puntos para cafetería
+<!--# Café Rewards
 
 Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y canjea recompensas y recupera su comprobante QR sin aprobación de empleado. El empleado valida el comprobante y registra una entrega única sin modificar el saldo. No procesa pagos ni gestiona pedidos.
 
@@ -179,3 +182,4 @@ PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
 | HU-002 / TASK-004 | Rojo: 13 fallos esperados. Sin base: 14 aprobadas, 4 omitidas. Cierre con PostgreSQL 17: 18 aprobadas y tres clientes precargados. La compra `CIERRE-HU002-751d49d6d6e2` dejó una compra de 159 MXN y un movimiento de 15 puntos; recarga 200, duplicado 409 sin cambio de saldo. |
 
 Consulta el [alcance de la demostración](docs/project/MVP_SCOPE.md), la [guía de TASK-005](docs/project/INICIO_CODEX.md) y el [índice documental](docs/README.md).
+-->
