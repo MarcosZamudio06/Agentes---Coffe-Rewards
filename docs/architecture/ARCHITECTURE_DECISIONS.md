@@ -30,3 +30,15 @@ La [arquitectura](ARCHITECTURE.md) desarrolla estos criterios. Registrar solicit
 | Separar funciones Python y reutilizar sesión opaca con operador preconfigurado | Demuestra el control de backend y conserva la atomicidad; no constituye autenticación productiva ni verificación bancaria. |
 
 Los ADR anteriores conservan sus estados históricos. Para QR, la demo vigente solo implementa un comprobante, no la identificación propuesta en ADR-008. La sesión implementada reside en memoria y no en PostgreSQL como proponía ADR-006.
+
+## ADR-012 — Registro único de entrega tras canje autónomo
+
+**Decisión de CR-002 (09/12/2026), pendiente de revisión arquitectónica.** Guardar estado, fecha y empleado en el propio canje; proteger su unicidad por UUID y cambiar el estado solo desde pendiente, con SQL condicional. La consulta no escribe. El QR no concede autoridad: el empleado conserva su sesión y CSRF; el GET de resultado relee PostgreSQL y no confía en un indicador del navegador.
+
+| Alternativa | Tradeoff |
+|---|---|
+| Fila de canje con transición condicional | Menos tablas y controles para esta demo; modela un registro, no una logística de entregas parciales. |
+| Tabla adicional de entregas con FK única | Permite evolucionar a otros metadatos sin tocar el canje; añade una relación y no aporta un recorrido adicional autorizado. |
+| Estado solo en interfaz o emitir un segundo canje | No protege concurrentemente o altera el libro de puntos; se descartan. |
+
+No se asume que los canjes anteriores se entregaron. No se retorna a la aprobación de CR-001; el cliente puede canjear con empleado deshabilitado. La prueba acotada se registra en [CR-002](../quality/REDEMPTION_VALIDATION.md).

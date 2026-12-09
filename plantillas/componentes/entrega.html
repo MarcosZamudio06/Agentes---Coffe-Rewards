@@ -1,0 +1,6 @@
+{% macro estado_entrega(estado) -%}
+  {%- if estado == "PENDIENTE" -%}Pendiente de entrega
+  {%- elif estado == "ENTREGADO" -%}Entregado
+  {%- elif estado == "HISTORICO_SIN_VERIFICAR" -%}Histórico sin verificar
+  {%- endif -%}
+{%- endmacro %}

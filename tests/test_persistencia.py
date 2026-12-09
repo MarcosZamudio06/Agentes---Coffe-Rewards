@@ -50,6 +50,7 @@ def base_aislada(monkeypatch, request):
                     "esquema.sql", "clientes_demo.sql", "001_perfiles_referencias.sql",
                     "002_recompensas_canjes.sql",
                     *(() if getattr(request, "param", None) == "previa_003" else ("003_remediacion_academica.sql",)),
+                    *(() if getattr(request, "param", None) == "previa_004" else ("004_entrega_canjes.sql",)),
                 ):
                     conexion.execute((scripts / archivo).read_text(encoding="utf-8"))
             monkeypatch.setenv("CAFE_DATABASE_URL", url_aislada)

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1250" height="728" viewBox="0 0 1250 728" role="img" aria-labelledby="titulo descripcion">
-<title id="titulo">Clases UML · modelo conceptual</title><desc id="descripcion">Once clases del modelo; sus operaciones representan responsabilidades, no métodos Python.</desc>
+<title id="titulo">Clases UML · modelo conceptual</title><desc id="descripcion">Doce clases del modelo; sus operaciones representan responsabilidades, no métodos Python.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
 <rect x="0" y="0" width="1250" height="728" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
 <text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Clases UML · modelo conceptual</text>
-<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Once clases del modelo; sus operaciones representan responsabilidades, no métodos Python.</text>
+<text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Doce clases del modelo; sus operaciones representan responsabilidades, no métodos Python.</text>
 <path d="M160 166 L160 190" fill="none" stroke="#526b6e" stroke-width="1.8"/>
 <path d="M273 148 L480 148 L480 190" fill="none" stroke="#526b6e" stroke-width="1.8"/>
 <path d="M273 111 L830 111 L830 190" fill="none" stroke="#526b6e" stroke-width="1.8"/>
@@ -34,7 +34,7 @@
 <path d="M368 249 L594 249" fill="none" stroke="#526b6e" stroke-width="1"/>
 <text x="481.0" y="209.44" font-size="16" font-weight="700" fill="#183032" text-anchor="middle">Empleado</text>
 <text x="379" y="239" font-size="13" font-weight="400" fill="#183032" text-anchor="start">habilitado: Booleano</text>
-<text x="379" y="270" font-size="13" font-weight="400" fill="#183032" text-anchor="start">+ atestarPago()</text>
+<text x="379" y="270" font-size="13" font-weight="400" fill="#183032" text-anchor="start">+ atestarPago() · validarQR()</text>
 <rect x="717" y="190" width="226" height="91" rx="0" fill="#fff" stroke="#526b6e" stroke-width="1.4"/>
 <rect x="717" y="190" width="226" height="29" rx="0" fill="#eff5f7" stroke="#526b6e" stroke-width="1.4"/>
 <path d="M717 249 L943 249" fill="none" stroke="#526b6e" stroke-width="1"/>
@@ -109,4 +109,15 @@
 <text x="47" y="643" font-size="14" font-weight="450" fill="#183032" text-anchor="start">Cada perfil conceptual corresponde a una identidad; no se impone una jerarquía de herencia.</text>
 <text x="47" y="669" font-size="14" font-weight="450" fill="#183032" text-anchor="start">La solicitud se conserva solo como antecedente. Un canje pertenece a un cliente y origina un único débito.</text>
 <text x="47" y="695" font-size="14" font-weight="450" fill="#183032" text-anchor="start">Verde: conceptos con reflejo en la demo; tipos y operaciones de este diagrama no son el esquema físico.</text>
+
+<path d="M481 597 V612 H1106 V596" fill="none" stroke="#526b6e" stroke-width="1.5"/>
+<text x="500" y="610" font-size="12" font-weight="500" text-anchor="middle">1</text>
+<text x="1083" y="608" font-size="12" font-weight="500" text-anchor="middle">0..1</text>
+<rect x="993" y="506" width="226" height="90" rx="0" fill="#fff" stroke="#526b6e"/>
+<rect x="993" y="506" width="226" height="29" rx="0" fill="#edf8f4" stroke="#526b6e"/>
+<path d="M993 565 H1219" fill="none" stroke="#526b6e" stroke-width="1.5"/>
+<text x="1106" y="525" font-size="16" font-weight="700" text-anchor="middle">EntregaRecompensa</text>
+<text x="1004" y="549" font-size="13" font-weight="500" text-anchor="start">fecha: Instante · empleado: Texto</text>
+<text x="1004" y="586" font-size="13" font-weight="500" text-anchor="start">+ registrarEntregaÚnica()</text>
+<text x="993" y="629" font-size="12" font-weight="500" text-anchor="start">El empleado autenticado la registra.</text>
 </g></svg>

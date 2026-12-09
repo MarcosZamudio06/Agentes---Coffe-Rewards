@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="630" viewBox="0 0 1120 630" role="img" aria-labelledby="titulo descripcion">
-<title id="titulo">Entidad–relación · PostgreSQL local</title><desc id="descripcion">Esquema acumulado de la demo: esquema.sql y migraciones 001–003. Se muestran claves y campos del recorrido.</desc>
+<title id="titulo">Entidad–relación · PostgreSQL local</title><desc id="descripcion">Esquema acumulado de la demo: esquema.sql y migraciones 001–004. Se muestran claves y campos del recorrido.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
 <rect width="1120" height="630" fill="#fff"/>
 <text x="28" y="37" font-size="25" text-anchor="start" font-weight="700">Entidad–relación · PostgreSQL local</text>
-<text x="28" y="63" font-size="15" text-anchor="start" font-weight="450">Esquema acumulado de la demo: esquema.sql y migraciones 001–003. Se muestran claves y campos del recorrido.</text>
+<text x="28" y="63" font-size="15" text-anchor="start" font-weight="450">Esquema acumulado de la demo: esquema.sql y migraciones 001–004. Se muestran claves y campos del recorrido.</text>
 <rect x="35" y="106" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
 <text x="170.0" y="152.0" font-size="14" text-anchor="middle" font-weight="700">clientes</text>
 <text x="170.0" y="170.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), código y correo único</text>
@@ -26,10 +26,10 @@
 <text x="560.0" y="362.0" font-size="14" text-anchor="middle" font-weight="450">operación UUID (PK), cliente (FK)</text>
 <text x="560.0" y="380.0" font-size="14" text-anchor="middle" font-weight="450">recompensa (FK), costo solicitado</text>
 <text x="560" y="393" font-size="13" text-anchor="middle">canje_id (FK), confirmada_por</text>
-<rect x="815" y="307" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<rect x="815" y="307" width="270" height="124" rx="5" fill="#edf8f4" stroke="#526b6e"/>
 <text x="950.0" y="335.0" font-size="14" text-anchor="middle" font-weight="700">canjes</text>
 <text x="950.0" y="353.0" font-size="14" text-anchor="middle" font-weight="450">id (PK), cliente y recompensa (FK)</text>
-<text x="950.0" y="371.0" font-size="14" text-anchor="middle" font-weight="450">operación / costo histórico</text>
+<text x="950.0" y="371.0" font-size="14" text-anchor="middle" font-weight="450">operacion UUID (UQ), puntos descontados</text>
 <text x="950.0" y="389.0" font-size="14" text-anchor="middle" font-weight="450">fecha de confirmación</text>
 <rect x="815" y="494" width="270" height="100" rx="5" fill="#edf8f4" stroke="#526b6e"/>
 <text x="950.0" y="531.0" font-size="14" text-anchor="middle" font-weight="700">movimientos_puntos</text>
@@ -45,10 +45,10 @@
 <text x="755.0" y="351" font-size="13" text-anchor="middle" font-weight="450">0..1 ↔ 0..1</text>
 <path d="M297 199 H319 V293 H551 V307" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <path d="M298 111 V89 H990 V106" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
-<path d="M300 198 H310 V429 H846 V407" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
-<path d="M296 397 H317 V467 H955 V407" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M300 198 H310 V429 H808 V421 H815" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M296 397 H317 V467 H960 V431" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <path d="M1085 197 H1102 V522 H1085" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
-<path d="M946 407 L946 494" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<path d="M946 431 L946 494" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <text x="952" y="86" font-size="12" text-anchor="middle" font-weight="450">cliente 1 · compras 0..N</text>
 <text x="386" y="287" font-size="12" text-anchor="start" font-weight="450">cliente 1 · solicitudes 0..N</text>
 <text x="535" y="424" font-size="12" text-anchor="middle" font-weight="450">cliente 1 · canjes 0..N</text>
@@ -57,4 +57,8 @@
 <text x="38" y="543" font-size="14" text-anchor="start" font-weight="450">Por restricción: compra 1 · crédito 0..1. El flujo exitoso siempre escribe el movimiento.</text>
 <text x="38" y="569" font-size="14" text-anchor="start" font-weight="450">Solicitudes conservadas como historial: sin vínculo no hay débito. Los canjes nuevos no crean solicitudes.</text>
 <text x="38" y="596" font-size="14" text-anchor="start" font-weight="450">Compra histórica: evidencia de pago nula si nunca se registró. No se reescribe el pasado.</text>
+
+<text x="950" y="408" font-size="12" font-weight="500" text-anchor="middle">estado_entrega · CHECK de coherencia</text>
+<text x="950" y="423" font-size="12" font-weight="500" text-anchor="middle">fecha_entrega / empleado_entrega</text>
+<text x="38" y="615" font-size="13" font-weight="500" text-anchor="start">004: pendiente o histórico ⇒ metadatos nulos; entregado ⇒ fecha y empleado. Sin tabla adicional.</text>
 </g></svg>

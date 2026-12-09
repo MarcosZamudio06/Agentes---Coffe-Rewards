@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from segno import make_qr
 
-from empleado_pruebas import entrar_empleado
+from empleado_pruebas import EMPLEADO_PRUEBA, entrar_empleado
 from test_perfiles import _csrf, _entrar, base_perfiles, http
 from test_persistencia import base_aislada
 
@@ -127,7 +127,8 @@ def test_comprobante_qr_solo_del_canje_confirmado_y_del_perfil(base_canjes, http
         operacion = bd.execute("SELECT operacion FROM canjes").fetchone()[0]
     referencia = f"CAFE-CANJE:{operacion}"
     assert "Comprobante de demostración" not in confirmado.text
-    assert "CAFE-CANJE:" not in confirmado.text
+    # CR-002 muestra la referencia textual únicamente al titular del comprobante.
+    assert f"<code>{referencia}</code>" in confirmado.text
     imagen = re.search(r'src="(data:image/svg\+xml[^"]+)"', confirmado.text)[1]
     assert unescape(imagen) == make_qr(referencia).svg_data_uri(border=4, dark="#000", light="#fff")
     assert imagen in http.get(destino).text
@@ -296,11 +297,12 @@ def test_get_recupera_qr_tras_fallo_del_generador_sin_otro_debito(base_canjes, h
         html = http.get(destino).text
         assert "Canje confirmado" in html and "Volver a cargar el QR" in html
         assert "data:image/svg" not in html
+        assert f"<code>CAFE-CANJE:{formulario['operacion']}</code>" in html
     historial = http.get("/recompensas").text
     assert destino in historial and "Ver comprobante" in historial
     recuperado = http.get(destino).text
     assert "data:image/svg" in recuperado
-    assert "CAFE-CANJE:" not in recuperado
+    assert f"<code>CAFE-CANJE:{formulario['operacion']}</code>" in recuperado
     assert _canjes(base_canjes) == [("marina@example.com", 50, -50)]
 
 
@@ -381,3 +383,345 @@ def test_migracion_003_habilita_pendientes_y_canje(base_canjes, http, caplog):
     assert "data-comprobante-canje" in comprobante.text
     assert _canjes(base_canjes) == [("marina@example.com", 50, -50)]
     assert _solicitudes(base_canjes) == []
+
+
+_EXITO_ENTREGA = "Entrega registrada correctamente. Puedes entregar la recompensa al cliente."
+_MIGRACION_ENTREGA = Path(__file__).resolve().parents[1] / "sql" / "004_entrega_canjes.sql"
+
+
+def _confirmar_espresso(url, http):
+    assert _entrar(http, "marina@example.com").status_code == 303
+    assert re.search(r'id="saldo-puntos"[^>]*>\s*230\s*', http.get("/inicio").text)
+    formulario = _formulario(http, _recompensa(url, "Espresso"))
+    recibo = http.post("/recompensas/canjear", data=formulario, follow_redirects=False)
+    assert recibo.status_code == 303
+    return recibo.headers["location"], "CAFE-CANJE:" + formulario["operacion"]
+
+
+@pytest.fixture
+def canje_para_entrega(base_canjes, http):
+    recibo, referencia = _confirmar_espresso(base_canjes, http)
+    return base_canjes, recibo, referencia
+
+
+@pytest.fixture
+def empleado_entregas(http):
+    with TestClient(http.app) as empleado:
+        yield empleado, entrar_empleado(empleado)
+
+
+def _operar_entrega(empleado_entregas, accion, referencia, **campos):
+    empleado, csrf = empleado_entregas
+    return empleado.post(f"/empleado/canjes/{accion}", follow_redirects=False,
+                         data={"referencia": referencia, "csrf": csrf, **campos})
+
+
+def _foto_entrega(url):
+    with psycopg.connect(url) as bd:
+        return (
+            bd.execute("""
+                SELECT ca.id, ca.operacion, ca.puntos_descontados, ca.fecha,
+                       ca.estado_entrega, ca.fecha_entrega, ca.empleado_entrega
+                FROM canjes ca ORDER BY id
+            """).fetchall(),
+            bd.execute("SELECT id, compra_id, canje_id, puntos FROM movimientos_puntos ORDER BY id").fetchall(),
+            bd.execute("SELECT * FROM compras ORDER BY id").fetchall(),
+            bd.execute("""
+                SELECT COALESCE(sum(m.puntos), 0)
+                FROM movimientos_puntos m
+                LEFT JOIN compras c ON c.id = m.compra_id
+                LEFT JOIN canjes ca ON ca.id = m.canje_id
+                JOIN clientes cl ON cl.id = COALESCE(c.cliente_id, ca.cliente_id)
+                WHERE cl.correo = 'marina@example.com'
+            """).fetchone()[0],
+        )
+
+
+def test_cp_047_canje_publica_qr_y_debita_una_vez(canje_para_entrega, http):
+    url, recibo, referencia = canje_para_entrega
+    pagina = http.get(recibo)
+    assert "data-comprobante-canje" in pagina.text and f"<code>{referencia}</code>" in pagina.text
+    assert "Pendiente de entrega" in pagina.text
+    filas, movimientos, _, saldo = _foto_entrega(url)
+    assert len(filas) == 1 and saldo == 180
+    assert [(canje_id, puntos) for _, _, canje_id, puntos in movimientos if canje_id] == [(filas[0][0], -50)]
+
+
+def test_cp_048_consulta_empleado_no_registra_entrega(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    assert empleado_entregas[0].get("/empleado/canjes").status_code == 200
+    antes = _foto_entrega(url)
+    respuesta = _operar_entrega(empleado_entregas, "verificar", f" {referencia}\r\n")
+    assert respuesta.status_code == 200
+    for texto in ("Espresso", "Pendiente de entrega", "50 puntos", "Marina Solís", "Confirmar entrega"):
+        assert texto in respuesta.text
+    assert _foto_entrega(url) == antes
+
+
+@pytest.mark.parametrize(("caso", "referencia", "estado", "mensaje"), [
+    ("CP-049", "CAFE-CANJE:no-valido", 422, "Introduce la referencia completa"),
+    ("CP-050", "CAFE-CANJE:00000000-0000-0000-0000-000000000001", 404, "No se encontró un canje válido"),
+])
+def test_rechaza_referencias(canje_para_entrega, empleado_entregas, caso, referencia, estado, mensaje):
+    url, _, _ = canje_para_entrega
+    antes = _foto_entrega(url)
+    for accion in ("verificar", "entregar"):
+        respuesta = _operar_entrega(empleado_entregas, accion, referencia)
+        assert respuesta.status_code == estado, caso
+        assert mensaje in respuesta.text
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_051_fecha_empleado_y_aviso_unico(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    respuesta = _operar_entrega(empleado_entregas, "entregar", referencia, empleado_id="NO-AUTORIZADO")
+    assert respuesta.status_code == 303
+    filas, _, _, _ = _foto_entrega(url)
+    assert filas[0][4] == "ENTREGADO" and filas[0][5] >= filas[0][3]
+    assert filas[0][6] == EMPLEADO_PRUEBA
+    empleado = empleado_entregas[0]
+    inventado = empleado.get("/empleado/canjes", params={"referencia": referencia, "aviso": "inventado"})
+    assert _EXITO_ENTREGA not in inventado.text
+    recibido = empleado.get(respuesta.headers["location"])
+    assert _EXITO_ENTREGA in recibido.text and "Entregado el" in recibido.text
+    assert _EXITO_ENTREGA not in empleado.get(respuesta.headers["location"]).text
+
+
+def test_cp_052_qr_usado_sin_accion(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 303
+    antes = _foto_entrega(url)
+    respuesta = _operar_entrega(empleado_entregas, "verificar", referencia)
+    assert respuesta.status_code == 200 and "ya fue utilizado" in respuesta.text
+    assert "Confirmar entrega" not in respuesta.text and _EXITO_ENTREGA not in respuesta.text
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_053_repite_post_sin_modificar_entrega(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 303
+    antes = _foto_entrega(url)
+    segunda = _operar_entrega(empleado_entregas, "entregar", referencia)
+    assert segunda.status_code == 409 and _EXITO_ENTREGA not in segunda.text
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_054_entrega_concurrente_con_conexiones_independientes(canje_para_entrega, http, monkeypatch):
+    import persistencia
+
+    url, _, referencia = canje_para_entrega
+    barrera = Barrier(2, timeout=5)
+    transacciones = []
+    original = persistencia.guardar_entrega_canje
+
+    def sincronizar(conexion, *args):
+        transacciones.append(conexion.info.backend_pid)
+        barrera.wait()
+        return original(conexion, *args)
+
+    monkeypatch.setattr(persistencia, "guardar_entrega_canje", sincronizar)
+    antes = _foto_entrega(url)
+
+    def confirmar():
+        with TestClient(http.app) as empleado:
+            respuesta = _operar_entrega((empleado, entrar_empleado(empleado)), "entregar", referencia)
+            cuerpo = (empleado.get(respuesta.headers["location"]).text if respuesta.status_code == 303
+                      else respuesta.text)
+            return respuesta.status_code, _EXITO_ENTREGA in cuerpo
+
+    with ThreadPoolExecutor(max_workers=2) as ejecutor:
+        resultados = list(ejecutor.map(lambda _: confirmar(), range(2)))
+    assert len(set(transacciones)) == 2
+    assert sorted(resultados) == [(303, True), (409, False)]
+    filas, movimientos, compras, saldo = _foto_entrega(url)
+    assert len(filas) == 1 and filas[0][4] == "ENTREGADO"
+    assert (movimientos, compras, saldo) == antes[1:]
+
+
+def test_cp_055_cliente_no_opera_entregas(canje_para_entrega, http):
+    url, recibo, referencia = canje_para_entrega
+    antes = _foto_entrega(url)
+    for accion in ("verificar", "entregar"):
+        respuesta = _operar_entrega((http, _csrf(http.get(recibo))), accion, referencia)
+        assert respuesta.status_code == 403 and "Marina Solís" not in respuesta.text
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_056_anonimo_no_consulta_ni_entrega(canje_para_entrega, http):
+    url, _, referencia = canje_para_entrega
+    antes = _foto_entrega(url)
+    with TestClient(http.app) as anonimo:
+        consulta = anonimo.get("/empleado/canjes", params={"referencia": referencia}, follow_redirects=False)
+        assert consulta.status_code == 303 and consulta.headers["location"] == "/empleado/acceso"
+        for accion in ("verificar", "entregar"):
+            assert _operar_entrega((anonimo, ""), accion, referencia).status_code == 403
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_057_csrf_invalido(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    antes = _foto_entrega(url)
+    for accion in ("verificar", "entregar"):
+        assert _operar_entrega(empleado_entregas, accion, referencia, csrf="incorrecto").status_code == 403
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_058_abrir_comprobante_no_escribe(canje_para_entrega, http):
+    url, recibo, _ = canje_para_entrega
+    antes = _foto_entrega(url)
+    for _ in range(2):
+        assert http.get(recibo).status_code == 200
+    assert _foto_entrega(url) == antes
+
+
+def test_cp_059_entrega_no_recalcula_puntos_ni_reescribe_compras(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    antes = _foto_entrega(url)
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 303
+    despues = _foto_entrega(url)
+    assert despues[0][0][:4] == antes[0][0][:4]
+    assert despues[1:] == antes[1:] and despues[3] == 180
+
+
+def test_cp_060_catalogo_inactivo_conserva_precio_historico(canje_para_entrega, empleado_entregas):
+    url, _, referencia = canje_para_entrega
+    with psycopg.connect(url) as bd:
+        bd.execute("UPDATE recompensas SET activa = false, costo_puntos = 90 WHERE nombre = 'Espresso'")
+    consulta = _operar_entrega(empleado_entregas, "verificar", referencia)
+    assert "50 puntos" in consulta.text and "90 puntos" not in consulta.text
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 303
+
+
+def test_cp_061_fallo_durante_escritura_revierte_y_no_confirma(canje_para_entrega, empleado_entregas, monkeypatch):
+    import persistencia
+
+    url, _, referencia = canje_para_entrega
+    antes = _foto_entrega(url)
+    original = persistencia.guardar_entrega_canje
+
+    def falla_despues_de_actualizar(*args):
+        assert original(*args)
+        raise psycopg.OperationalError("Inyección de fallo antes de confirmar la transacción.")
+
+    monkeypatch.setattr(persistencia, "guardar_entrega_canje", falla_despues_de_actualizar)
+    respuesta = _operar_entrega(empleado_entregas, "entregar", referencia)
+    assert respuesta.status_code == 503 and "No se pudo confirmar el registro" in respuesta.text
+    assert _EXITO_ENTREGA not in respuesta.text and _foto_entrega(url) == antes
+
+    def falla_al_consultar(*args):
+        raise psycopg.OperationalError("Inyección de fallo de lectura.")
+
+    monkeypatch.setattr(persistencia, "canjes_para_entrega", falla_al_consultar)
+    consulta = _operar_entrega(empleado_entregas, "verificar", referencia)
+    assert consulta.status_code == 503 and "No se pudo verificar" in consulta.text
+    assert _EXITO_ENTREGA not in consulta.text and _foto_entrega(url) == antes
+
+
+def test_cp_062_historial_refleja_entrega_confirmada(canje_para_entrega, empleado_entregas, http):
+    _, recibo, referencia = canje_para_entrega
+    assert "Pendiente de entrega" in http.get("/recompensas").text
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 303
+    assert "Entregado" in http.get("/recompensas").text
+    pagina = http.get(recibo)
+    assert "Entregado" in pagina.text and "no permite obtener otra recompensa" in pagina.text
+    assert f"<code>{referencia}</code>" in pagina.text and "data-comprobante-canje" in pagina.text
+
+
+def _insertar_canje_legado(url, operacion, correo="marina@example.com"):
+    with psycopg.connect(url) as bd:
+        canje_id = bd.execute("""
+            INSERT INTO canjes (cliente_id, recompensa_id, puntos_descontados, operacion)
+            SELECT cl.id, r.id, 50, %s FROM clientes cl CROSS JOIN recompensas r
+            WHERE cl.correo = %s AND r.nombre = 'Espresso'
+            RETURNING id
+        """, (operacion, correo)).fetchone()[0]
+        bd.execute("INSERT INTO movimientos_puntos (canje_id, puntos) VALUES (%s, -50)", (canje_id,))
+        return canje_id
+
+
+def _migrar_entregas(url):
+    with psycopg.connect(url) as bd:
+        bd.execute(_MIGRACION_ENTREGA.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("base_aislada", ["previa_004"], indirect=True)
+def test_cp_063_migracion_repetible_preserva_historico_y_entregado(base_canjes, empleado_entregas):
+    canje_viejo = _insertar_canje_legado(base_canjes, uuid4())
+    with psycopg.connect(base_canjes) as bd:
+        legado = bd.execute("SELECT * FROM canjes").fetchall()
+        movimientos_legados = bd.execute("SELECT * FROM movimientos_puntos ORDER BY id").fetchall()
+    _migrar_entregas(base_canjes)
+    with psycopg.connect(base_canjes) as bd:
+        assert bd.execute("SELECT * FROM canjes").fetchall() == [legado[0] + ("HISTORICO_SIN_VERIFICAR", None, None)]
+        assert bd.execute("SELECT * FROM movimientos_puntos ORDER BY id").fetchall() == movimientos_legados
+    operacion = uuid4()
+    nuevo = _insertar_canje_legado(base_canjes, operacion)
+    assert nuevo != canje_viejo
+    for fecha, empleado in (("2026-01-01 12:00+00", None), (None, EMPLEADO_PRUEBA)):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            with psycopg.connect(base_canjes) as bd:
+                bd.execute("""
+                    UPDATE canjes SET estado_entrega = 'ENTREGADO',
+                                      fecha_entrega = %s, empleado_entrega = %s
+                    WHERE id = %s
+                """, (fecha, empleado, nuevo))
+    assert _operar_entrega(empleado_entregas, "entregar", f"CAFE-CANJE:{operacion}").status_code == 303
+    antes = _foto_entrega(base_canjes)
+    _migrar_entregas(base_canjes)
+    assert _foto_entrega(base_canjes) == antes
+
+
+@pytest.mark.parametrize("base_aislada", ["previa_004"], indirect=True)
+def test_cp_064_historico_no_se_entrega(base_canjes, empleado_entregas, http):
+    operacion = uuid4()
+    canje = _insertar_canje_legado(base_canjes, operacion)
+    _migrar_entregas(base_canjes)
+    antes = _foto_entrega(base_canjes)
+    referencia = f"CAFE-CANJE:{operacion}"
+    consulta = _operar_entrega(empleado_entregas, "verificar", referencia)
+    assert consulta.status_code == 200 and "historial anterior" in consulta.text
+    assert "Confirmar entrega" not in consulta.text
+    assert _operar_entrega(empleado_entregas, "entregar", referencia).status_code == 409
+    assert _entrar(http, "marina@example.com").status_code == 303
+    assert "Histórico sin verificar" in http.get(f"/recompensas?canje={canje}").text
+    assert _foto_entrega(base_canjes) == antes
+
+
+@pytest.mark.parametrize("base_aislada", ["previa_004"], indirect=True)
+def test_cp_065_migracion_aborta_por_duplicados_historicos(base_canjes):
+    operacion = uuid4()
+    _insertar_canje_legado(base_canjes, operacion)
+    _insertar_canje_legado(base_canjes, operacion, "ana@example.com")
+    with pytest.raises(psycopg.errors.UniqueViolation, match="referencias QR duplicadas"):
+        _migrar_entregas(base_canjes)
+    with psycopg.connect(base_canjes) as bd:
+        assert bd.execute("SELECT count(*) FROM canjes WHERE operacion = %s", (operacion,)).fetchone() == (2,)
+        assert bd.execute("SELECT count(*) FROM movimientos_puntos WHERE canje_id IS NOT NULL").fetchone() == (2,)
+        assert bd.execute("""
+            SELECT count(*) FROM information_schema.columns WHERE table_schema = current_schema()
+            AND table_name = 'canjes' AND column_name = 'estado_entrega'
+        """).fetchone() == (0,)
+
+
+def test_cp_065_si_falta_restriccion_rechaza_referencia_ambigua(base_canjes, empleado_entregas):
+    operacion = uuid4()
+    _insertar_canje_legado(base_canjes, operacion)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        _insertar_canje_legado(base_canjes, operacion, "ana@example.com")
+    # Verifica defensa adicional si un esquema de pruebas pierde su restricción.
+    with psycopg.connect(base_canjes) as bd:
+        bd.execute("ALTER TABLE canjes DROP CONSTRAINT canjes_operacion_global")
+    _insertar_canje_legado(base_canjes, operacion, "ana@example.com")
+    antes = _foto_entrega(base_canjes)
+    for accion in ("verificar", "entregar"):
+        respuesta = _operar_entrega(empleado_entregas, accion, f"CAFE-CANJE:{operacion}")
+        assert respuesta.status_code == 409 and "más de un canje" in respuesta.text
+    assert _foto_entrega(base_canjes) == antes
+
+
+def test_cp_066_canje_autonomo_con_empleado_deshabilitado(base_canjes, http, monkeypatch):
+    monkeypatch.setenv("CAFE_DEMO_EMPLEADO", "0")
+    assert http.get("/empleado/canjes").status_code == 404
+    recibo, referencia = _confirmar_espresso(base_canjes, http)
+    assert referencia in http.get(recibo).text
+    assert _foto_entrega(base_canjes)[3] == 180

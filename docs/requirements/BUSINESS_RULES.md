@@ -2,7 +2,7 @@
 
 > **Referencia de Foundation.** Conserva propuestas previas. Para programar rige el [alcance vigente de la demo](../project/MVP_SCOPE.md).
 
-Las cinco reglas están **pendientes de aprobación**. Los casos definidos no representan prácticas verificadas de la cafetería. Véanse los [requisitos](FUNCTIONAL_REQUIREMENTS.md) y la [trazabilidad](TRACEABILITY_MATRIX.md).
+Las cinco reglas de Foundation están **pendientes de validación externa**. CR-002 agrega RN-006 para la demo. Los casos definidos no representan prácticas verificadas de la cafetería. Véanse los [requisitos](FUNCTIONAL_REQUIREMENTS.md) y la [trazabilidad](TRACEABILITY_MATRIX.md).
 
 | Regla | Ámbito | Aplicación en la demo y límite |
 |---|---|---|
@@ -11,6 +11,7 @@ Las cinco reglas están **pendientes de aprobación**. Los casos definidos no re
 | RN-003 | Autorizado · CR-001 | Canje directo por el cliente de la sesión si la recompensa está activa y tiene saldo suficiente. El costo real se valida antes de descontarlo una sola vez y emitir el comprobante. |
 | RN-004 | Tramo ampliado · TASK-011 | El saldo suma créditos y débitos del cliente de la sesión; los puntos no se transfieren, monetizan ni vencen. Esto no verifica una política comercial. |
 | RN-005 | Ampliación futura | No hay anulación ni compensación de compras confirmadas. El rollback verificado ante un fallo de acreditación no es una anulación. |
+| RN-006 | Autorizado · CR-002 | Canje confirmado, comprobante validable, entrega única por empleado, sin débito. |
 
 La evidencia aplicable a la demo está en el [acta de remediación](../quality/ACADEMIC_REMEDIATION.md) y en el [informe histórico](../quality/VALIDATION_REPORT.md). Las formulaciones que siguen conservan la propuesta conceptual de Foundation.
 
@@ -30,7 +31,7 @@ La compra debe estar pagada antes de registrarse. Cada referencia de compra es �
 
 ## RN-003 — Canjes
 
-El cliente de la sesión puede canjear directamente una recompensa activa y disponible con saldo suficiente, sin aprobación del empleado. El backend determina el costo, registra un único débito con su canje y genera el comprobante después de confirmar. No se admite saldo negativo. El costo aplicado no cambia retroactivamente y un precio modificado exige reconfirmación. El QR no autoriza entregas ni operaciones. [CR-001](../management/CR-001.md) sustituye la regla anterior para los nuevos canjes; no reescribe su historial.
+El cliente de la sesión puede canjear directamente una recompensa activa y disponible con saldo suficiente, sin aprobación del empleado. El backend determina el costo, registra un único débito con su canje y genera el comprobante después de confirmar. No se admite saldo negativo. El costo aplicado no cambia retroactivamente y un precio modificado exige reconfirmación. El QR solamente referencia el canje, no autoriza operaciones, incluida la entrega de RN-006. [CR-001](../management/CR-001.md) sustituye la regla anterior para los nuevos canjes; no reescribe su historial.
 
 ## RN-004 — Naturaleza de los puntos
 
@@ -39,3 +40,7 @@ Los puntos son personales, no transferibles, no intercambiables por dinero y sin
 ## RN-005 — Anulación de compras
 
 Solo ADMIN puede anular una compra. Se mantiene la compra original, se cambia su estado y se registra un movimiento compensatorio por los puntos originales, incluido el registro de efecto cero si no hubo puntos acreditados, sin borrar historial. Si el saldo disponible es insuficiente, bloquear sin cambios hasta resolución administrativa; no se autoriza un saldo negativo como excepción. Una segunda solicitud no compensa de nuevo. **Estado: PROPOSED.**
+
+## RN-006 — Entrega única de recompensas
+
+Un canje confirmado admite a lo sumo una entrega registrada por un empleado autenticado. Presentar el comprobante solo referencia el canje; una consulta no lo cambia ni constituye nueva evidencia de entrega. El estado de entrega es independiente del saldo. La desactivación de una recompensa no invalida canjes previos pendientes ni altera su costo aplicado. Un registro anterior a CR-002 sin evidencia de entrega no se presume pendiente ni entregado y no puede procesarse por este flujo. No hay vencimiento, devoluciones, reembolsos ni conciliación histórica.

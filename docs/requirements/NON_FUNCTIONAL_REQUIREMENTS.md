@@ -9,14 +9,14 @@ Los objetivos cuantitativos y protocolos de Foundation se conservan sin aprobaci
 | Requisito | Ámbito | Evidencia o límite |
 |---|---|---|
 | RNF-001 | Ampliación futura | No se ejecutaron pruebas de carga ni se midió el percentil 95. |
-| RNF-002 | Diseño conceptual | No hay contraseñas ni autenticación. Argon2id no se implementó ni se evaluó. |
-| RNF-003 | Diseño conceptual | No hay matriz de permisos implementada, cuentas ni sesiones protegidas que validar. |
+| RNF-002 | Diseño conceptual | Existe autenticación de demostración del operador; Argon2id no se implementó ni se evaluó. |
+| RNF-003 | Diseño conceptual | La demo protege las rutas por ámbito de sesión, propiedad y CSRF; no hay matriz productiva de roles. |
 | RNF-004 | Tramo del MVP con evidencia limitada | El ensayo interactivo completó las tareas. No midió éxito con una muestra y no acredita el objetivo del 90 %. |
 | RNF-005 | Ampliación futura | Se usó Chromium; no se verificó una matriz multinavegador ni la cámara. |
 | RNF-006 | Tramo del MVP con evidencia limitada | Inspección visual a 1200 px y en una ventana de 390 × 844 px; no cubre todos los anchos previstos ni un teléfono físico. |
-| RNF-007 | Tramo del MVP verificado | Integración real probó atomicidad de compra y acreditación, rechazo de duplicado y reversión ante fallo. No se implementaron canjes ni anulaciones. |
+| RNF-007 | Tramo del MVP verificado | Integración real probó atomicidad de compra y acreditación, rechazo de duplicado y reversión ante fallo. CR-001 y CR-002 agregan canje y entrega única respectivamente; anulación no implementada. Consultar los informes de cada incremento. |
 | RNF-008 | Ampliación futura | Persistencia tras recargar no prueba respaldo, restauración, RPO ni RTO. |
-| RNF-009 | Tramo del MVP con evidencia limitada | Hay pruebas de la lógica de compras y puntos. No se midió cobertura porcentual ni se evaluó la lógica de canje. |
+| RNF-009 | Tramo del MVP con evidencia limitada | Hay pruebas de compra, puntos, canje y entrega. No se midió cobertura porcentual. |
 | RNF-010 | Diseño conceptual | La demo usa datos ficticios y escucha en la interfaz local. No acredita privacidad en operación, QR opaco, acceso por roles ni HTTPS. |
 
 Las ampliaciones futuras requerirían autorización y criterios de evaluación antes de ejecutarse. El [plan de calidad vigente](../quality/QUALITY_PLAN.md) delimita la verificación local.

@@ -12,17 +12,18 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 | RF-002 | Tramo autorizado · TASK-010 | Entrada por correo precargado y salida de la sesión del cliente ficticio; no verifica posesión del correo ni implementa credenciales reales. |
 | RF-003 | Tramo autorizado · TASK-010 | La sesión determina el perfil y la propiedad de cada operación del cliente. Un operador preconfigurado atesta pagos; el cliente canjea desde su sesión; no se implementa la administración de roles de Foundation. |
 | RF-004 | Ampliación futura | Generar y mostrar un QR requiere autorización y diseño de identidad; no se implementó. |
-| RF-005 | Ampliación futura | No se implementó ni se validó QR. La consulta manual por código no acredita este requisito. |
+| RF-005 | Ampliación futura | No se implementó QR de identidad. La referencia de un canje confirmado no satisface este requisito. |
 | RF-006 | Tramo corregido · DEF-001 | La compra manual exige atestación de pago por el empleado autenticado. Una referencia propia precargada solo acredita tras una atestación interna persistida, sin obtener el importe ni el estado de pago del cliente. No se procesa el pago. |
 | RF-007 | Tramo del MVP verificado | Tasa fija de un punto por cada 10 MXN completos y confirmación o reversión conjunta con la compra. No hay tasa configurable. |
 | RF-008 | Tramo ampliado · TASK-010/011 | Saldo del cliente de la sesión derivado de créditos y débitos persistidos. |
 | RF-009 | Tramo ampliado · TASK-010 | Historial propio con fecha, referencia, importe y puntos, separado de las referencias pendientes. |
 | RF-010 | Tramo autorizado · TASK-011 | Catálogo de recompensas activas, costo, imagen y disponibilidad según saldo. |
-| RF-011 | Autorizado · CR-001 | Canje autónomo con débito transaccional y QR consultable por su titular. Sin aprobación de empleado ni entrega física. |
+| RF-011 | Autorizado · CR-001 | Canje autónomo con débito transaccional y QR consultable por su titular. Sin aprobación de empleado; el registro independiente de entrega corresponde a RF-016. |
 | RF-012 | Ampliación futura | Administración de recompensas; no se implementó. |
 | RF-013 | Ampliación futura | Tasa configurable; no se implementó. |
 | RF-014 | Ampliación futura | Gestión administrativa de empleados; no se implementó. |
 | RF-015 | Ampliación futura | Supervisión, reportes y anulación; no se implementaron. |
+| RF-016 | Autorizado · CR-002 | El empleado verifica el comprobante de canje y registra una entrega única sin débito. |
 
 «Diseño conceptual» conserva capacidades de Foundation sin ejecución. «Ampliación futura» identifica extensiones fuera del alcance vigente, sin compromiso ni autorización de desarrollo.
 
@@ -274,3 +275,30 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 3. Se muestran conteos básicos de compras y canjes por periodo con datos coherentes con los registros.
 4. Si corresponde anular y el saldo lo permite, se conserva la compra marcada como anulada y se registra un movimiento compensatorio por los puntos originalmente acreditados, sin duplicar el efecto ante repetición.
 5. Si el saldo no alcanza o actúa un rol distinto de ADMIN, se rechaza sin modificación de saldo ni estado; si la compra no acreditó puntos, una anulación válida conserva el movimiento compensatorio con efecto cero (RN-005).
+
+## RF-016 — Validación y entrega de recompensas
+
+- **Descripción:** Un empleado autenticado puede validar un comprobante QR de un canje existente y registrar la entrega de la recompensa una sola vez.
+- **Actor principal:** EMPLOYEE. **Actor secundario:** CUSTOMER.
+- **Prioridad:** Alta. **Origen:** [CR-002](../management/CR-002.md).
+- **Justificación:** Completar el ciclo de fidelización y evitar entregar otra recompensa con el mismo comprobante.
+- **Dependencias:** RF-002 (sesión de empleado), RF-003 (control de acceso), RF-011 (canje persistido); RN-006 y RNF-007. El QR de identidad de RF-005 no interviene.
+- **Validación:** [Evidencia y estado](../quality/REDEMPTION_VALIDATION.md), [CP-047–066](../quality/QUALITY_PLAN.md#cr-002-validación-y-entrega-única).
+
+**Criterios de aceptación**
+
+1. Un empleado autenticado puede acceder al módulo Recompensas.
+2. El sistema acepta una referencia `CAFE-CANJE:<UUID>` válida.
+3. La referencia identifica un canje existente y no ambiguo en PostgreSQL.
+4. Se muestran la recompensa y el costo histórico persistido.
+5. Se muestra su estado de entrega.
+6. La consulta no modifica datos.
+7. El empleado puede registrar como entregado un canje pendiente.
+8. Se registran la fecha y el identificador del empleado de la sesión.
+9. Un comprobante entregado no permite registrar otra entrega.
+10. Un comprobante inválido o inexistente se rechaza.
+11. Registrar la entrega no genera movimientos de puntos ni altera el saldo.
+12. El cliente no puede realizar operaciones exclusivas del empleado.
+13. El cliente consulta el estado y recupera su comprobante desde su historial.
+14. La concurrencia no permite duplicar entregas.
+15. Se preservan el historial y los débitos; los canjes sin evidencia de entrega anterior no se pueden confirmar.

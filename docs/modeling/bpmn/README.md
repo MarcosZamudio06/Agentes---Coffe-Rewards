@@ -12,8 +12,8 @@ El modelo usa notación [BPMN 2.0.2 (OMG)](https://www.omg.org/spec/BPMN/2.0.2/)
 
 ## BPMN-002 — Canje autónomo
 
-![BPMN de canje autónomo, con carriles de cliente y aplicación y decisiones de elegibilidad y persistencia](BPMN-002.svg)
+![BPMN de canje autónomo, y entrega única con carriles de cliente, aplicación y empleado](BPMN-002.svg)
 
-[Fuente BPMN editable con geometría](BPMN-002.bpmn). El cliente confirma el costo mostrado; la aplicación valida automáticamente la operación y guarda canje y débito juntos. Si se rechaza o se revierte, no se entrega un QR válido. Si se confirma, el titular recibe el comprobante y puede reabrirlo sin volver a debitar. Este TO-BE no ejecutable no modela la entrega física.
+[Fuente BPMN editable con geometría](BPMN-002.bpmn). El cliente confirma el costo mostrado; la aplicación valida automáticamente la operación y guarda canje y débito juntos. Si se rechaza o se revierte, no se entrega un QR válido. Si se confirma, el titular recibe el comprobante y puede reabrirlo sin volver a debitar. El cliente presenta el QR o su referencia. Un empleado la introduce en su sesión; la aplicación consulta sin escribir. Solo una entrega pendiente se puede confirmar. La entrega física se muestra como tarea manual posterior a la confirmación persistida; fallos, reutilización y comprobantes históricos terminan sin otra entrega. Es un TO-BE no ejecutable de un solo pool; los tres carriles representan responsabilidades internas y usan flujos de secuencia.
 
-**Trazabilidad:** [CR-001](../../management/CR-001.md), [CU-005 y RF-011](../../requirements/TRACEABILITY_MATRIX.md), [secuencia técnica](../secuencia-canje.svg) y [pruebas CP-041–046](../../quality/QUALITY_PLAN.md#cr-001-canje-autónomo-de-recompensas).
+**Trazabilidad:** [CR-001](../../management/CR-001.md), [CR-002](../../management/CR-002.md), [CU-005/RF-011 y CU-009/RF-016](../../requirements/TRACEABILITY_MATRIX.md), secuencias de [canje](../secuencia-canje.svg) y [entrega](../secuencia-entrega.svg) y [CP-047–066](../../quality/QUALITY_PLAN.md#cr-002-validación-y-entrega-única).

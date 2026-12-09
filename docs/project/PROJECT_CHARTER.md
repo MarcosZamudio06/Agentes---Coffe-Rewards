@@ -1,6 +1,6 @@
 # Acta de iniciación — Café Rewards
 
-> **Referencia de Foundation.** Conserva objetivos y supuestos de inicio, no un acta firmada. El [alcance vigente](MVP_SCOPE.md) excluye el canje; el [informe integrado](../academic/FINAL_REPORT.md) registra qué se construyó y verificó.
+> **Referencia de Foundation.** Conserva objetivos y supuestos de inicio, no un acta firmada. El [alcance vigente](MVP_SCOPE.md) incorpora el canje autónomo de CR-001 y el registro de entrega de CR-002 como ampliaciones posteriores; el [informe integrado](../academic/FINAL_REPORT.md) registra qué se construyó y verificó.
 
 **Misión:** definir y, en fases posteriores autorizadas, demostrar un programa de fidelización web mantenible para una cafetería pequeña o en crecimiento. Nombre provisional. Acta elaborada para revisión; sin firmas ni aprobación registrada.
 

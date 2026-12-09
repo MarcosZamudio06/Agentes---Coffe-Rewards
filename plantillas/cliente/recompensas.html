@@ -1,6 +1,7 @@
 {% extends "cliente/base.html" %}
 {% from "cliente/componentes.html" import encabezado %}
 {% from "componentes/iconos.html" import icono %}
+{% from "componentes/entrega.html" import estado_entrega %}
 
 {% block titulo %}{{ "Canje confirmado" if comprobante else "Recompensas" }} · Café Rewards{% endblock %}
 
@@ -36,6 +37,18 @@
     <p id="detalle-comprobante">{{ comprobante.detalle }}</p>
     <p class="cliente-comprobante__nota">Saldo actual: <strong>{{ saldo }} puntos</strong> ·
       <time datetime="{{ comprobante.fecha.isoformat() }}">{{ comprobante.fecha | fecha_corta }}</time></p>
+    <p class="cliente-comprobante__nota"><strong>{{ estado_entrega(comprobante.estado_entrega) }}</strong>
+      {% if comprobante.fecha_entrega %} ·
+      <time datetime="{{ comprobante.fecha_entrega.isoformat() }}">{{ comprobante.fecha_entrega | fecha_corta }}</time>
+      {% endif %}
+    </p>
+    {% if comprobante.estado_entrega == "PENDIENTE" %}
+    <p class="cliente-comprobante__nota">Presenta el QR o la referencia al empleado para recibir tu recompensa.</p>
+    {% elif comprobante.estado_entrega == "ENTREGADO" %}
+    <p class="cliente-comprobante__nota">Este comprobante no permite obtener otra recompensa.</p>
+    {% else %}
+    <p class="cliente-comprobante__nota">Comprobante anterior al registro de entregas. No se puede verificar su entrega.</p>
+    {% endif %}
     {% if comprobante.qr %}
     <img class="cliente-comprobante__qr" src="{{ comprobante.qr }}" width="192" height="192"
       alt="Código QR de la referencia del canje">
@@ -43,6 +56,12 @@
     <p class="cliente-comprobante__nota">El canje se guardó, pero no pudimos mostrar el QR.</p>
     <a class="cliente-enlace" href="/recompensas?canje={{ comprobante.id }}">Volver a cargar el QR</a>
     {% endif %}
+    <div class="referencia-canje" data-referencia-canje>
+      <p>Referencia del comprobante</p>
+      <code>{{ comprobante.referencia }}</code>
+      <button type="button" class="cliente-boton cliente-boton--secundario" data-copiar-referencia hidden>Copiar referencia</button>
+      <p role="status" data-copia-estado></p>
+    </div>
     <a href="/recompensas" class="cliente-boton" data-cerrar-comprobante>Volver a recompensas</a>
   </section>
 {% endif %}
@@ -96,6 +115,8 @@
       <div class="cliente-fila__cuerpo">
         <p class="cliente-fila__titulo">{{ canje.nombre }}</p>
         <p class="cliente-fila__meta"><time datetime="{{ canje.fecha.isoformat() }}">{{ canje.fecha | fecha_corta }}</time></p>
+        <p class="cliente-fila__meta">{{ estado_entrega(canje.estado_entrega) }}{% if canje.fecha_entrega %} ·
+          <time datetime="{{ canje.fecha_entrega.isoformat() }}">{{ canje.fecha_entrega | fecha_corta }}</time>{% endif %}</p>
         <a class="cliente-enlace" href="/recompensas?canje={{ canje.id }}" aria-label="Ver comprobante de {{ canje.nombre }}">
           Ver comprobante</a>
       </div>

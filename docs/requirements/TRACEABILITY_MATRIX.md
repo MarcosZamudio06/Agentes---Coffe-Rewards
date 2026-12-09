@@ -41,6 +41,9 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 | RF-013 | CU-006 | Realización | 1–2 | RN-001 | CP-004, CP-016, CP-019 | Configuración de tasa | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-014 | CU-007 | Realización | 1–3 | — | CP-003, CP-016 | Administración de empleados | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-015 | CU-008 | Realización | 1–5 | RN-005 | CP-003, CP-008, CP-016, CP-021, CP-023, CP-024 | Supervisión, conteos y anulación | Fuera de alcance | No implementado / NO EJECUTADO |
+| RF-003 | CU-009 | Transversal | 1–2 | RN-006 | — | Sesión de empleado y CSRF; estado propio en historial | Tramo demo | CP-055–058; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
+| RF-011 | CU-009 | Dependencia | 6–7 | RN-006 | — | Requiere canje confirmado y referencia; no vuelve a canjear | Tramo demo | CP-047 y CP-066; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
+| RF-016 | CU-009 | Realización | 1–15 | RN-006 | — | Controlador empleado, servicio de recompensas, 004 y lectura de titular | Tramo demo | CP-047–066; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
 <!-- relaciones-rf-cu:fin -->
 
 ## Decisión de las cinco discrepancias
@@ -90,6 +93,22 @@ El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y re
 | RF-011.10 | Rollback completo ante el fallo controlado. | CP-044; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
 | RF-011.11 | Canje y comprobante solo para el titular. | CP-043/045; [evidencia CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). |
 
+| RF-016.1 | Sesión de empleado y acceso a Recompensas. | CP-048, 055–056; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.2 | Formato, sesión y estado pendiente. | CP-048–049; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.3 | Canje real en PostgreSQL; inexistente y ambigüedad. | CP-048, 050, 065; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.4 | Datos del catálogo y costo histórico inmutable. | CP-048, 060; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.5 | Estado pendiente, entregado e histórico. | CP-048, 052, 064; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.6 | Verificación y comprobante de solo lectura. | CP-048, 058; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.7 | Entrega previa aserción de estado. | CP-051; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.8 | Fecha y empleado persistidos. | CP-051, 054; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.9 | Sin acción, aviso ni nueva escritura al repetir. | CP-052–053; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.10 | Códigos inválidos o inexistentes rechazados. | CP-049–050; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.11 | Sin nuevo movimiento ni cambios de saldo o compras. | CP-059; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.12 | Acceso de empleado y CSRF; aislamiento cliente/operador. | CP-055–057; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.13 | Historial actualizado del titular y reapertura. | CP-062, 064; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.14 | Dos conexiones independientes; un único ganador. | CP-054; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.15 | Repetición de 004, histórico intacto y duplicados bloqueados. | CP-063–065; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+
 Los criterios de RF-001, RF-004, RF-005 y RF-012–RF-015 son diseño fuera de alcance: **NO EJECUTADO**. La supervisión de CU-008 no acredita ninguno de los criterios de RF-006, RF-007 o RF-011.
 
 ## Métodos para requisitos no funcionales
@@ -121,6 +140,7 @@ El [catálogo RNF](NON_FUNCTIONAL_REQUIREMENTS.md#objetivos-y-protocolos-histór
 | RN-003 | RF-010, RF-011, RF-012 | CU-005, CU-006 | Canje autónomo: disponibilidad, costo real, saldo y débito único |
 | RN-004 | RF-008, RF-009, RF-011 | CU-004, CU-005 | Saldo propio derivado y débito de recompensa; sin transferencias |
 | RN-005 | RF-015 | CU-008 | CP-008, CP-021; futuro, no confundir con rollback |
+| RN-006 | RF-003, RF-011, RF-016 | CU-009 | CP-048, CP-051–054, CP-059–061, CP-063–065; entrega única sin débito ni modificación del historial previo |
 <!-- reglas-rn:fin -->
 
 Para actualizar: modifica primero las relaciones canónicas, proyecta por CU y por RF en el informe y por CU en las fichas, y ejecuta `python -m pytest tests/test_trazabilidad.py`. Conserva cambios históricos en Git y en el [registro de cambios](../management/CHANGE_LOG.md), no como otra matriz activa.

@@ -49,3 +49,7 @@ Estado: remediación en revisión académica. El [informe de remediación](../qu
 ## CR-001 — 07/12/2026
 
 [Solicitud autorizada](CR-001.md): se reemplaza la aprobación humana de RF-011 por canje autónomo con comprobante. Se mantienen la atestación de RF-006, la separación de capas, el historial y la evidencia de la remediación. No supone aceptación del cliente real ni dictamen docente. Véase el [resultado](../quality/REDEMPTION_SIMPLIFICATION.md).
+
+## CR-002 — 09/12/2026
+
+El responsable del proyecto académico solicitó la [validación y entrega única mediante QR](CR-002.md), posterior a CR-001 y separada del canje autónomo. RF-016, RN-006 y CU-009 se incorporan sin modificar RF-006 ni restaurar aprobaciones previas. Se registra una extensión académica, no un cambio de stack ni una aprobación externa. El [informe de ejecución](../quality/REDEMPTION_VALIDATION.md) registra el estado y la evidencia.

@@ -38,3 +38,11 @@ La [ficha oficial](https://www.iso.org/standard/90219.html) presenta un marco de
 | Gestionar cambios, riesgos y bloqueos. | [Backlog](../management/BACKLOG.md), [cambios](../management/CHANGE_LOG.md) y [riesgos](../management/RISK_REGISTER.md). |
 
 No se afirma haber cubierto todo el ciclo de vida: no se desplegó, no se operó en producción, no hubo CI y el dictamen docente sigue pendiente. TASK-007 integra evidencia previa sin volver a ejecutar pruebas.
+
+## Aplicación parcial a CR-002
+
+| Referencia ya adoptada | Evidencia de la práctica | Límite |
+|---|---|---|
+| ISO/IEC/IEEE 29148:2018 | [CR-002](../management/CR-002.md) traza origen, alcance, RF-016, RN-006, CU-009, criterios y Tablas 16/17 con la [matriz](../requirements/TRACEABILITY_MATRIX.md). | No valida requisitos con usuarios reales. |
+| ISO/IEC 25010:2023 | Adecuación funcional: flujo único; fiabilidad: condiciones de carrera y rollback; seguridad: sesión, CSRF y QR sin datos personales; mantenibilidad: separación de capas y migración; capacidad de interacción: formularios y ancho de ventana. Véase [registro ejecutado](../quality/REDEMPTION_VALIDATION.md). | Sin auditoría, estudio de usuarios, matriz de dispositivos ni evaluación integral de calidad. |
+| ISO/IEC/IEEE 12207:2026 | Actualización de requisitos, implementación incremental, verificación y gestión del cambio/configuración: solicitud, base Git, artefactos y evidencia reproducible. | Sin cobertura del ciclo de vida completo ni operación productiva. |

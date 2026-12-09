@@ -1,4 +1,5 @@
-"""Canjes autónomos sobre el libro de puntos."""
+"""Canjes autónomos y entregas de recompensas."""
+import re
 from uuid import UUID
 
 import persistencia as datos
@@ -62,3 +63,48 @@ def canjear(cliente_id: int, recompensa_id: int, operacion: UUID, costo_confirma
         canje = datos.guardar_canje(conexion, cliente_id, recompensa_id, costo, operacion)
         datos.guardar_debito(conexion, canje, -costo)
     return canje
+
+
+class ReferenciaCanjeInvalida(Exception):
+    pass
+
+
+class CanjeNoEncontrado(Exception):
+    pass
+
+
+class ReferenciaCanjeAmbigua(Exception):
+    pass
+
+
+def _operacion_del_comprobante(referencia: str) -> UUID:
+    referencia = referencia.strip()
+    if not re.fullmatch(r"CAFE-CANJE:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", referencia):
+        raise ReferenciaCanjeInvalida
+    return UUID(referencia.removeprefix("CAFE-CANJE:"))
+
+
+def _buscar_canje_entrega(conexion, operacion):
+    filas = datos.canjes_para_entrega(conexion, operacion)
+    if not filas:
+        raise CanjeNoEncontrado
+    if len(filas) != 1:
+        raise ReferenciaCanjeAmbigua
+    return filas[0]
+
+
+def consultar_entrega(referencia: str):
+    operacion = _operacion_del_comprobante(referencia)
+    with datos.conectar() as conexion:
+        return _buscar_canje_entrega(conexion, operacion)
+
+
+def registrar_entrega(referencia: str, empleado_id: str):
+    operacion = _operacion_del_comprobante(referencia)
+    with datos.conectar() as conexion:
+        datos.usar_lectura_confirmada(conexion)
+        canje = _buscar_canje_entrega(conexion, operacion)
+        if canje["estado_entrega"] != "PENDIENTE":
+            return False, canje
+        registrada = datos.guardar_entrega_canje(conexion, canje["id"], empleado_id) is not None
+        return registrada, _buscar_canje_entrega(conexion, operacion)

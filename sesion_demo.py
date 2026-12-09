@@ -1,5 +1,5 @@
 """Sesiones de demostración efímeras, confinadas a un proceso."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from secrets import compare_digest, token_urlsafe
 from threading import Lock
 from time import monotonic
@@ -21,6 +21,7 @@ class Sesion:
     caduca: float
     empleado_id: str | None = None
     version_empleado: bytes | None = None
+    avisos_entrega: dict[str, str] = field(default_factory=dict, compare=False, repr=False)
 
 
 def sesion_actual(solicitud: Request) -> Sesion | None:
@@ -66,3 +67,21 @@ def cerrar_sesion(solicitud: Request, respuesta: Response) -> None:
 
 def csrf_valido(sesion: Sesion | None, csrf: str) -> bool:
     return bool(sesion and csrf.isascii() and compare_digest(sesion.csrf, csrf))
+
+
+def anunciar_entrega(sesion: Sesion, referencia: str) -> str:
+    """Autoriza mostrar el aviso de mostrador una sola vez tras el commit."""
+    aviso = token_urlsafe(16)
+    with _cerrojo:
+        if len(sesion.avisos_entrega) >= 32:
+            sesion.avisos_entrega.pop(next(iter(sesion.avisos_entrega)))
+        sesion.avisos_entrega[aviso] = referencia
+    return aviso
+
+
+def consumir_aviso_entrega(sesion: Sesion, aviso: str, referencia: str) -> bool:
+    with _cerrojo:
+        if sesion.avisos_entrega.get(aviso) != referencia:
+            return False
+        del sesion.avisos_entrega[aviso]
+        return True

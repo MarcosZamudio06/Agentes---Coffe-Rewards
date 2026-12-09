@@ -5,7 +5,9 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from empleado_pruebas import EMPLEADO_PRUEBA, atestar_pago, entrar_empleado
+from empleado_pruebas import (
+    CLAVE_PRUEBA, EMPLEADO_PRUEBA, atestar_pago, configurar_empleado, entrar_empleado,
+)
 from test_persistencia import base_aislada
 
 
@@ -17,6 +19,27 @@ def _entrar(http, correo):
     formulario = http.get("/")
     return http.post("/acceso", data={"correo": correo, "csrf": _csrf(formulario)},
                      follow_redirects=False)
+
+
+def test_acceso_empleado_identifica_el_perfil_y_rechaza_otro(http, monkeypatch):
+    configurar_empleado(monkeypatch)
+    acceso = http.get("/empleado/acceso")
+    assert acceso.status_code == 200
+    assert 'name="empleado_id"' in acceso.text
+
+    credenciales = {"csrf": "invalido", "empleado_id": EMPLEADO_PRUEBA, "clave": CLAVE_PRUEBA}
+    assert http.post("/empleado/acceso", data=credenciales, follow_redirects=False).status_code == 403
+
+    credenciales = {"csrf": _csrf(acceso), "empleado_id": "OTRO-EMPLEADO", "clave": CLAVE_PRUEBA}
+    rechazada = http.post("/empleado/acceso", data=credenciales, follow_redirects=False)
+    assert rechazada.status_code == 403
+    assert http.get("/empleado/pagos", follow_redirects=False).headers["location"] == "/empleado/acceso"
+
+    credenciales["empleado_id"] = EMPLEADO_PRUEBA
+    aceptada = http.post("/empleado/acceso", data=credenciales, follow_redirects=False)
+    assert aceptada.status_code == 303
+    assert aceptada.headers["location"] == "/empleado"
+    assert http.get("/empleado/pagos", follow_redirects=False).status_code == 200
 
 
 @pytest.fixture

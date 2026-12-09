@@ -18,7 +18,9 @@ def entrar_empleado(cliente):
     acceso = cliente.get("/empleado/acceso", follow_redirects=False)
     assert acceso.status_code == 200
     respuesta = cliente.post(
-        "/empleado/acceso", data={"csrf": csrf(acceso), "clave": CLAVE_PRUEBA}, follow_redirects=False,
+        "/empleado/acceso",
+        data={"csrf": csrf(acceso), "empleado_id": EMPLEADO_PRUEBA, "clave": CLAVE_PRUEBA},
+        follow_redirects=False,
     )
     assert respuesta.status_code == 303
     return csrf(cliente.get("/empleado"))

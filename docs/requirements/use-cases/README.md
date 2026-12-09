@@ -1,6 +1,6 @@
 # Casos de uso de Café Rewards
 
-Se conservan ocho fichas y tres actores del diseño. Los tramos de la demo no convierten al rol ADMIN ni al QR de identidad en funciones implementadas. Las relaciones tipadas son una proyección de la [matriz canónica](../TRACEABILITY_MATRIX.md). Para saber qué se ejecutó, consulta el [plan de calidad](../../quality/QUALITY_PLAN.md) y el registro de evidencia correspondiente.
+Se conservan nueve fichas y tres actores del diseño. Los tramos de la demo no convierten al rol ADMIN ni al QR de identidad en funciones implementadas. Las relaciones tipadas son una proyección de la [matriz canónica](../TRACEABILITY_MATRIX.md). Para saber qué se ejecutó, consulta el [plan de calidad](../../quality/QUALITY_PLAN.md) y el registro de evidencia correspondiente.
 
 ## CU-001 — Registrar cliente
 
@@ -69,7 +69,7 @@ Se conservan ocho fichas y tres actores del diseño. Los tramos de la demo no co
 - **Precondiciones:** sesión del titular, recompensa existente y activa, saldo suficiente.
 - **Flujo principal:** 1) El cliente abre el catálogo y revisa costo, saldo actual y saldo previsto. 2) Confirma el canje. 3) El servidor valida sesión, precio, disponibilidad, saldo y operación. 4) Confirma canje y débito juntos. 5) Presenta el QR, fecha y saldo actualizado; el cliente puede volver a abrir el comprobante desde su historial.
 - **Flujos alternativos:** falta de sesión, cuenta ajena, recompensa inactiva, costo cambiado o saldo insuficiente no generan un canje. Fallo transaccional revierte todo. Repetición devuelve el canje propio ya registrado; un fallo de presentación permite volver a cargar el QR por GET.
-- **Postcondiciones:** canje y débito únicos, historial accesible al titular, sin aprobación ni entrega física.
+- **Postcondiciones:** canje y débito únicos, historial accesible al titular, sin aprobación humana; CU-009 registra por separado la entrega de un canje confirmado.
 - **Estado de implementación:** tramo local autorizado por [CR-001](../../management/CR-001.md).
 - **Relaciones RF–CU:**
   - Realización: RF-010, RF-011
@@ -120,4 +120,19 @@ Se conservan ocho fichas y tres actores del diseño. Los tramos de la demo no co
   - Realización: RF-015
   - Dependencia: —
   - Consulta: RF-006, RF-007, RF-011
+  - Transversal: RF-003
+
+## CU-009 — Validar y entregar recompensa
+
+- **Actor principal:** EMPLOYEE. **Actor secundario:** CUSTOMER, que presenta su comprobante y consulta su estado.
+- **Objetivo:** validar el comprobante y registrar una sola entrega sin modificar el canje ni el saldo.
+- **Precondiciones y disparador:** empleado con sesión válida, cliente con un canje confirmado que presenta el QR para recibir su recompensa.
+- **Flujo principal:** 1) El empleado abre Recompensas e introduce la referencia del QR. 2) El servidor verifica la referencia y presenta recompensa, costo histórico, fecha y estado sin escribir. 3) Si está pendiente, el empleado confirma. 4) El servidor verifica sesión, CSRF y el estado real; registra fecha y empleado de forma atómica. 5) El sistema confirma el registro y el empleado entrega físicamente la recompensa. 6) El cliente recarga su historial o reabre el comprobante para leer el estado actualizado.
+- **Flujos alternativos:** código inválido, inexistente o ambiguo: informar y permitir otra consulta. Canje entregado: mostrar estado y fecha, sin acción adicional. Histórico: mostrar que no se puede verificar su entrega. Sesión ausente o incorrecta y CSRF inválido: negar la operación. Fallo de persistencia: no anunciar éxito; si se desconoce el resultado, verificar el código antes de entregar. Repetición o carrera: la operación que no modifica ninguna fila no se presenta como entrega nueva.
+- **Postcondiciones:** el canje queda entregado una vez, con registro auditable local; no hay otro movimiento de puntos ni cambia el saldo.
+- **Estado de implementación:** tramo local autorizado por [CR-002](../../management/CR-002.md); [acta de verificación](../../quality/REDEMPTION_VALIDATION.md).
+- **Relaciones RF–CU:**
+  - Realización: RF-016
+  - Dependencia: RF-011
+  - Consulta: —
   - Transversal: RF-003

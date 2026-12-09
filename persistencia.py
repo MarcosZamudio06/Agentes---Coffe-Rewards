@@ -168,7 +168,8 @@ def catalogo_activo(conexion):
 def historial_canjes(conexion, cliente_id):
     return conexion.execute(
         """
-        SELECT ca.id, ca.fecha, ca.puntos_descontados, r.nombre
+        SELECT ca.id, ca.fecha, ca.puntos_descontados, r.nombre,
+               ca.estado_entrega, ca.fecha_entrega
         FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
         WHERE ca.cliente_id = %s ORDER BY ca.fecha DESC, ca.id DESC
         """, (cliente_id,),
@@ -178,7 +179,8 @@ def historial_canjes(conexion, cliente_id):
 def canje_del_cliente(conexion, cliente_id, canje_id):
     return conexion.execute(
         """
-        SELECT ca.id, ca.operacion, ca.fecha, ca.puntos_descontados, r.nombre
+        SELECT ca.id, ca.operacion, ca.fecha, ca.puntos_descontados, r.nombre,
+               ca.estado_entrega, ca.fecha_entrega
         FROM canjes ca JOIN recompensas r ON ca.recompensa_id = r.id
         WHERE ca.cliente_id = %s AND ca.id = %s
         """, (cliente_id, canje_id),
@@ -227,3 +229,28 @@ def guardar_canje(conexion, cliente_id, recompensa_id, costo, operacion):
 
 def guardar_debito(conexion, canje_id, puntos):
     conexion.execute("INSERT INTO movimientos_puntos (canje_id, puntos) VALUES (%s, %s)", (canje_id, puntos))
+
+
+def canjes_para_entrega(conexion, operacion):
+    return conexion.execute(
+        """
+        SELECT ca.id, ca.operacion, ca.fecha, ca.puntos_descontados, ca.estado_entrega,
+               ca.fecha_entrega, ca.empleado_entrega, r.nombre, r.imagen, cl.nombre AS cliente
+        FROM canjes ca
+        JOIN recompensas r ON r.id = ca.recompensa_id
+        JOIN clientes cl ON cl.id = ca.cliente_id
+        WHERE ca.operacion = %s
+        LIMIT 2
+        """, (operacion,),
+    ).fetchall()
+
+
+def guardar_entrega_canje(conexion, canje_id, empleado_id):
+    return conexion.execute(
+        """
+        UPDATE canjes SET estado_entrega = 'ENTREGADO',
+                          fecha_entrega = clock_timestamp(), empleado_entrega = %s
+        WHERE id = %s AND estado_entrega = 'PENDIENTE'
+        RETURNING id
+        """, (empleado_id, canje_id),
+    ).fetchone()

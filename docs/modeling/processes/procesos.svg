@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="575" viewBox="0 0 1170 575" role="img" aria-labelledby="titulo descripcion">
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="720" viewBox="0 0 1170 720" role="img" aria-labelledby="titulo descripcion">
 <title id="titulo">Procesos de fidelización</title><desc id="descripcion">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</desc>
 <defs><marker id="flecha" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#526b6e"/></marker></defs>
 <g font-family="system-ui, sans-serif" fill="#183032">
-<rect x="0" y="0" width="1170" height="575" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="1170" height="720" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
 <text x="26" y="34" font-size="25" font-weight="700" fill="#183032" text-anchor="start">Procesos de fidelización</text>
 <text x="26" y="58" font-size="15" font-weight="400" fill="#415558" text-anchor="start">Dos vistas: hipótesis del proceso anterior y recorrido objetivo de la demostración.</text>
 <rect x="24" y="80" width="1122" height="145" rx="12" fill="#fff4e7" stroke="#b48a6b" stroke-width="1"/>
@@ -59,4 +59,21 @@
 <text x="987.0" y="486.5" font-size="14" text-anchor="middle" font-weight="700">Mostrar comprobante QR</text>
 <text x="987.0" y="504.5" font-size="14" text-anchor="middle" font-weight="450">y saldo del titular</text>
 <text x="42" y="548" font-size="15" text-anchor="start" font-weight="450">Si falla una validación o se revierte la transacción no hay débito ni QR. Consultar el comprobante no debita.</text>
+<text x="42" y="595" font-size="18" font-weight="700">Entrega registrada (CU-009)</text>
+<rect x="42" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="162" y="635" font-size="14" text-anchor="middle" font-weight="700">Presentar comprobante</text>
+<text x="162" y="653" font-size="14" text-anchor="middle">QR o referencia textual</text>
+<path d="M282 640 H310" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="317" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="437" y="635" font-size="14" text-anchor="middle" font-weight="700">Verificar y revisar</text>
+<text x="437" y="653" font-size="14" text-anchor="middle">sesión de empleado</text>
+<path d="M557 640 H585" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="592" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="712" y="635" font-size="14" text-anchor="middle" font-weight="700">Registrar entrega única</text>
+<text x="712" y="653" font-size="14" text-anchor="middle">solo si sigue pendiente</text>
+<path d="M832 640 H860" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
+<rect x="867" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
+<text x="987" y="635" font-size="14" text-anchor="middle" font-weight="700">Entregar al confirmar</text>
+<text x="987" y="653" font-size="14" text-anchor="middle">sin otro débito</text>
+<text x="42" y="697" font-size="15">Código no válido, no verificable o utilizado: no registrar otra entrega. El titular consulta el estado en su historial.</text>
 </g></svg>

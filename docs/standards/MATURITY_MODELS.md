@@ -31,3 +31,5 @@ La **madurez organizacional** describe el desempeño de un conjunto de práctica
 - **TMMi:** [TMMi Foundation, modelo y niveles](https://www.tmmi.org/tmmi-model/) y [documentos del marco, incluida la versión 2.0](https://www.tmmi.org/tmmi-documents/).
 
 Las ventajas, desventajas y estimaciones de complejidad son juicios de adecuación al proyecto académico, no resultados de auditoría ni equivalencias normativas.
+
+**CR-002 y MoProSoft.** En administración del proyecto específico, la [solicitud](../management/CR-002.md), el [plan](../project/PROJECT_PLAN.md#ampliación-posterior-cr-002) y los riesgos delimitan alcance, esfuerzo estimado y seguimiento. En desarrollo y mantenimiento de software, los requisitos, modelos, migración e [informe de verificación](../quality/REDEMPTION_VALIDATION.md) relacionan el cambio con sus resultados. Es una alineación parcial como referencia metodológica; no acredita procesos, madurez ni certificación.

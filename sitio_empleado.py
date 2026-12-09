@@ -15,7 +15,13 @@ from fidelizacion import (
     PagoNoConfirmado, ReferenciaDuplicada, ReferenciaNoDisponible,
     confirmar_pago_referencia, referencia_con_pago_confirmado,
 )
-from sesion_demo import Sesion, cerrar_sesion, crear_sesion, csrf_valido, fijar_cookie, sesion_actual
+from recompensas import (
+    CanjeNoEncontrado, ReferenciaCanjeAmbigua, ReferenciaCanjeInvalida, consultar_entrega, registrar_entrega,
+)
+from sesion_demo import (
+    Sesion, anunciar_entrega, cerrar_sesion, consumir_aviso_entrega, crear_sesion,
+    csrf_valido, fijar_cookie, sesion_actual,
+)
 
 
 rutas_empleado = APIRouter(prefix="/empleado")
@@ -60,14 +66,15 @@ def redirigir_empleado(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=303, headers=NO_CACHE)
 
 
-def _acceso(solicitud, *, estado=200, error=None):
+def _acceso(solicitud, *, estado=200, error=None, empleado_id=""):
     sesion = sesion_actual(solicitud)
     identificador = None
     if sesion is None:
         identificador, sesion = crear_sesion(solicitud)
     respuesta = plantillas.TemplateResponse(
         request=solicitud, name="empleado/acceso.html",
-        context={"csrf": sesion.csrf, "error": error}, status_code=estado, headers=NO_CACHE,
+        context={"csrf": sesion.csrf, "error": error, "empleado_id": empleado_id},
+        status_code=estado, headers=NO_CACHE,
     )
     if identificador:
         fijar_cookie(respuesta, identificador)
@@ -82,15 +89,22 @@ def acceso_empleado(solicitud: Request):
 
 
 @rutas_empleado.post("/acceso", response_class=HTMLResponse)
-def entrar_empleado(solicitud: Request, clave: str = Form(""), csrf: str = Form("")):
-    empleado_id, version = _configuracion_empleado()
+def entrar_empleado(
+    solicitud: Request, empleado_id: str = Form(""), clave: str = Form(""), csrf: str = Form(""),
+):
+    perfil_id, version = _configuracion_empleado()
     if (
         not csrf_valido(sesion_actual(solicitud), csrf)
+        or not re.fullmatch(r"[a-zA-Z0-9_-]{1,40}", empleado_id)
+        or not compare_digest(empleado_id, perfil_id)
         or not 12 <= len(clave) <= 128
         or not compare_digest(sha256(clave.encode()).digest(), version)
     ):
-        return _acceso(solicitud, estado=403, error="No pudimos validar el acceso de empleado.")
-    identificador, _ = crear_sesion(solicitud, empleado_id=empleado_id, version_empleado=version)
+        return _acceso(
+            solicitud, estado=403, error="No pudimos validar el acceso de empleado.",
+            empleado_id=empleado_id,
+        )
+    identificador, _ = crear_sesion(solicitud, empleado_id=perfil_id, version_empleado=version)
     respuesta = redirigir_empleado("/empleado")
     fijar_cookie(respuesta, identificador)
     return respuesta
@@ -153,3 +167,81 @@ def atestar_pago(
         consulta = urlencode({"resultado": "pago", "referencia": referencia})
         return redirigir_empleado(f"/empleado/pagos?{consulta}")
     return _operaciones(solicitud, sesion, estado=estado, mensaje=mensaje)
+
+
+def _pagina_canjes(solicitud, sesion, *, estado=200, mensaje=None, referencia="", canje=None):
+    return plantillas.TemplateResponse(
+        request=solicitud, name="empleado/canjes.html", status_code=estado, headers=NO_CACHE,
+        context={
+            "csrf": sesion.csrf, "mensaje": mensaje, "error": estado >= 400,
+            "referencia": referencia[:80], "canje": canje,
+        },
+    )
+
+
+def _error_canje(solicitud, sesion, referencia, excepcion, *, escritura=False):
+    if isinstance(excepcion, ReferenciaCanjeInvalida):
+        estado, mensaje = 422, "Introduce la referencia completa del comprobante: CAFE-CANJE: seguido del código."
+    elif isinstance(excepcion, CanjeNoEncontrado):
+        estado, mensaje = 404, "No se encontró un canje válido para esta referencia."
+    elif isinstance(excepcion, ReferenciaCanjeAmbigua):
+        estado, mensaje = 409, "Esta referencia identifica más de un canje. No entregues la recompensa."
+    else:
+        estado = 503 if isinstance(excepcion, psycopg.OperationalError) else 500
+        mensaje = (
+            "No se pudo confirmar el registro de la entrega. Verifica el código antes de entregar."
+            if escritura else "No se pudo verificar el comprobante. Inténtalo de nuevo."
+        )
+    return _pagina_canjes(solicitud, sesion, estado=estado, mensaje=mensaje, referencia=referencia)
+
+
+_ERRORES_ENTREGA = (ReferenciaCanjeInvalida, CanjeNoEncontrado, ReferenciaCanjeAmbigua, psycopg.Error)
+
+
+@rutas_empleado.get("/canjes", response_class=HTMLResponse)
+def ver_canjes_empleado(solicitud: Request, referencia: str = "", aviso: str = ""):
+    sesion = sesion_empleado(solicitud)
+    if sesion is None:
+        return redirigir_empleado("/empleado/acceso")
+    if not referencia:
+        return _pagina_canjes(solicitud, sesion)
+    try:
+        canje = consultar_entrega(referencia)
+    except _ERRORES_ENTREGA as excepcion:
+        return _error_canje(solicitud, sesion, referencia, excepcion)
+    mensaje = None
+    if (canje["estado_entrega"] == "ENTREGADO" and canje["empleado_entrega"] == sesion.empleado_id
+            and consumir_aviso_entrega(sesion, aviso, f"CAFE-CANJE:{canje['operacion']}")):
+        mensaje = "Entrega registrada correctamente. Puedes entregar la recompensa al cliente."
+    return _pagina_canjes(solicitud, sesion, referencia=referencia, canje=canje, mensaje=mensaje)
+
+
+@rutas_empleado.post("/canjes/verificar", response_class=HTMLResponse)
+def verificar_canje_empleado(
+    solicitud: Request, referencia: str = Form(""), csrf: str = Form(""),
+    sesion: Sesion = Depends(exigir_empleado),
+):
+    exigir_csrf(sesion, csrf)
+    try:
+        canje = consultar_entrega(referencia)
+    except _ERRORES_ENTREGA as excepcion:
+        return _error_canje(solicitud, sesion, referencia, excepcion)
+    return _pagina_canjes(solicitud, sesion, referencia=referencia, canje=canje)
+
+
+@rutas_empleado.post("/canjes/entregar", response_class=HTMLResponse)
+def entregar_canje_empleado(
+    solicitud: Request, referencia: str = Form(""), csrf: str = Form(""),
+    sesion: Sesion = Depends(exigir_empleado),
+):
+    exigir_csrf(sesion, csrf)
+    try:
+        registrada, canje = registrar_entrega(referencia, sesion.empleado_id)
+    except _ERRORES_ENTREGA as excepcion:
+        return _error_canje(solicitud, sesion, referencia, excepcion, escritura=True)
+    if not registrada:
+        return _pagina_canjes(solicitud, sesion, estado=409, referencia=referencia, canje=canje)
+
+    referencia = f"CAFE-CANJE:{canje['operacion']}"
+    consulta = urlencode({"referencia": referencia, "aviso": anunciar_entrega(sesion, referencia)})
+    return redirigir_empleado(f"/empleado/canjes?{consulta}")

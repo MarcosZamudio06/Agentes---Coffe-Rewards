@@ -270,6 +270,8 @@ def _pagina_recompensas(
             "id": confirmado["id"], "fecha": confirmado["fecha"],
             "detalle": f"{confirmado['nombre']} · {puntos} {unidad}",
             "qr": imagen_qr,
+            "referencia": referencia, "estado_entrega": confirmado["estado_entrega"],
+            "fecha_entrega": confirmado["fecha_entrega"],
         }
     elif (canje is not None or operacion is not None) and elegir is None and estado == 200:
         estado, mensaje = 404, "No encontramos ese comprobante en tu cuenta."

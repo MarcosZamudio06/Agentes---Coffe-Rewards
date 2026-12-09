@@ -56,9 +56,15 @@
 <path d="M140 426 L214 426 L214 146 L585 146 L620 157" fill="none" stroke="#839699" stroke-width="1.3"/>
 <path d="M991 523 L932 523 L932 184 L819 184" fill="none" stroke="#839699" stroke-width="1.3"/>
 <path d="M991 523 L945 523 L945 428 L819 428" fill="none" stroke="#839699" stroke-width="1.3"/>
-<path d="M991 523 L963 523 L963 613 L433 613 L433 588" fill="none" stroke="#839699" stroke-width="1.3"/>
+<path d="M991 523 L963 523 L963 594 L433 594 L433 588" fill="none" stroke="#839699" stroke-width="1.3"/>
 <path d="M991 523 L832 523 L815 540" fill="none" stroke="#839699" stroke-width="1.3"/>
 <rect x="228" y="685" width="18" height="14" rx="2" fill="#edf8f4" stroke="#125e59" stroke-width="1"/>
-<text x="255" y="698" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Tramo local: el cliente confirma su canje; el empleado atesta pagos. ADMIN y el QR de identidad son conceptuales.</text>
+<text x="255" y="698" font-size="14" font-weight="500" fill="#183032" text-anchor="start">Tramo local: el cliente canjea; el empleado atesta pagos y registra la entrega. ADMIN y QR de identidad son conceptuales.</text>
 <text x="228" y="720" font-size="14" font-weight="400" fill="#415558" text-anchor="start">Línea continua: asociación de actor, no dependencia temporal. Ver relaciones RF–CU en la matriz.</text>
+
+<path d="M140 426 H204 V622 H450" fill="none" stroke="#526b6e" stroke-width="1.5"/>
+<path d="M140 232 H178 V647 H482" fill="none" stroke="#526b6e" stroke-width="1.5"/>
+<ellipse cx="567" cy="622" rx="117" ry="30" fill="#edf8f4" stroke="#125e59" stroke-width="1.6"/>
+<text x="567" y="620" font-size="14" font-weight="650" text-anchor="middle">CU-009</text>
+<text x="567" y="638" font-size="13" font-weight="650" text-anchor="middle">Validar y entregar recompensa</text>
 </g></svg>

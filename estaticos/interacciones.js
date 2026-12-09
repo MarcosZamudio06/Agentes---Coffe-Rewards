@@ -198,3 +198,19 @@ if (typeof dialogoCanje?.showModal === "function") {
   });
   dialogoCanje.addEventListener("close", () => origen?.focus({ preventScroll: true }));
 }
+
+const referenciaCanje = document.querySelector("[data-referencia-canje]");
+if (referenciaCanje && navigator.clipboard?.writeText) {
+  const copiar = referenciaCanje.querySelector("[data-copiar-referencia]");
+  const aviso = referenciaCanje.querySelector("[data-copia-estado]");
+  const codigo = referenciaCanje.querySelector("code");
+  copiar.hidden = false;
+  copiar.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(codigo.textContent);
+      aviso.textContent = "Referencia copiada.";
+    } catch {
+      aviso.textContent = "No se pudo copiar. Selecciona la referencia y cópiala manualmente.";
+    }
+  });
+}

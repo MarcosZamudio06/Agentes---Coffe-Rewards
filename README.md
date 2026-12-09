@@ -1,8 +1,8 @@
 # Café Rewards
 
-Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y canjea recompensas y recupera su comprobante QR sin aprobación de empleado. No procesa pagos, pedidos ni entregas.
+Aplicación web de fidelización para una cafetería. En la demo local, un cliente ficticio entra con su correo, acredita compras con pago atestado, consulta su saldo y canjea recompensas y recupera su comprobante QR sin aprobación de empleado. El empleado valida el comprobante y registra una entrega única sin modificar el saldo. No procesa pagos ni gestiona pedidos.
 
-**Flujo vigente:** [CR-001 y pruebas](docs/quality/REDEMPTION_SIMPLIFICATION.md). **[Corrección de observaciones histórica](docs/quality/ACADEMIC_REMEDIATION.md):** evidencia de pago y confirmación de canje en backend. **Ampliación histórica:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
+**Flujo vigente:** [CR-002 y pruebas de entrega](docs/quality/REDEMPTION_VALIDATION.md). [CR-001](docs/quality/REDEMPTION_SIMPLIFICATION.md) conserva la evidencia histórica del canje autónomo. **[Corrección de observaciones histórica](docs/quality/ACADEMIC_REMEDIATION.md):** evidencia de pago y confirmación de canje en backend. **Ampliación histórica:** [TASK-009/010/011](docs/quality/TASK-009-011.md). **MVP anterior aceptado por el arquitecto:** [18 pruebas y recorrido de TASK-006](docs/quality/VALIDATION_REPORT.md). [TASK-008](docs/quality/TASK-008_UI_UX.md) rediseña exclusivamente la experiencia de la demo y queda en revisión visual. Consulta el [informe académico](docs/academic/FINAL_REPORT.md) y la [guía de exposición](docs/academic/PRESENTATION_GUIDE.md). El [dictamen docente y los demás pendientes académicos](docs/project/ACADEMIC_DELIVERABLES.md) siguen abiertos.
 
 ## Arranque local
 
@@ -39,21 +39,23 @@ Si falta alguna base, sigue la [preparación de un entorno nuevo](#preparación-
 
 **Si abren Inicio y el catálogo, pero fallan Compras → Pendientes y Confirmar canje**, comprueba que la migración 003 esté aplicada. Uvicorn no ejecuta migraciones al arrancar. Esos dos fallos por esquema incompleto aparecen en los logs como `SQLSTATE 42703` y `42P01`, respectivamente; recargar la página no los resuelve.
 
-Para una demo que ya contiene 001 y 002, no hace falta una 004 ni resembrar. Con autorización para modificar `cafe_rewards` y tras verificar la conexión local del paso anterior, aplica **solo** 003 en una transacción:
+**No modifiques `cafe_rewards` sin autorización expresa.** Uvicorn no aplica migraciones. Verifica el destino de la conexión del paso 1. Si la demo ya tiene 001–003, aplica **solo 004**, en una transacción y sin resembrar:
 
 ```sh
 PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
-  -v ON_ERROR_STOP=1 --single-transaction -f sql/003_remediacion_academica.sql
+  -v ON_ERROR_STOP=1 --single-transaction -f sql/004_entrega_canjes.sql
 ```
 
-La migración no vuelve a acreditar puntos ni atribuye pagos o autorizaciones retroactivas. Si la base solo tiene el esquema original, aplica todas las ampliaciones incrementales en una transacción:
+004 conserva canjes y débitos, marca los preexistentes como históricos sin entrega verificable y establece `PENDIENTE` para canjes nuevos. Una referencia duplicada aborta la transacción; no alteres ni elijas filas para forzar el éxito. Si la base tiene 001–002 pero aún no tiene 003, aplica 003 y después 004 **en esa misma transacción**, sustituyendo la lista de archivos por `-f sql/003_remediacion_academica.sql -f sql/004_entrega_canjes.sql`.
+
+Si la base solo tiene el esquema original, aplica todas las ampliaciones incrementales en una transacción:
 
 ```sh
 PGOPTIONS='-c search_path=public' "$pg/psql" "$CAFE_DATABASE_URL" -X -w \
   -v ON_ERROR_STOP=1 --single-transaction \
   -f sql/001_perfiles_referencias.sql -f sql/perfiles_demo.sql \
   -f sql/002_recompensas_canjes.sql -f sql/recompensas_demo.sql \
-  -f sql/003_remediacion_academica.sql
+  -f sql/003_remediacion_academica.sql -f sql/004_entrega_canjes.sql
 ```
 
 Para una base vacía, aplica antes el [esquema base](#preparación-de-un-entorno-nuevo). Los scripts de demostración no duplican filas ni reponen referencias ya utilizadas. Si un código o referencia de semilla está ocupado por un registro anterior, la carga se detiene y revierte; no borres ni renombres registros para forzarla.
@@ -98,16 +100,16 @@ Mantén `--host 127.0.0.1`: `--host 0.0.0.0` expone la demo por las interfaces d
 ## Guion de exposición
 
 1. En un navegador, entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**. En un perfil de navegador separado, inicia sesión como empleado en **/empleado/acceso**.
-2. En **Compras → Pendientes**, comprueba que `PENDIENTE-MARINA-01` no puede acreditarse sin evidencia. Como empleado, desde **/empleado/pagos**, registra la atestación de pago externo para esa referencia. Como cliente, acredita **$159 MXN → 15 puntos** y comprueba el historial.
-3. Como cliente, elige un **Espresso (50 puntos)**, revisa los saldos y confirma el canje. No se requiere sesión de empleado para este paso. Comprueba el QR, la fecha y los **195 puntos** restantes en el ejemplo.
-4. Cierra y vuelve a abrir el comprobante en **Historial de canjes**. El mismo QR se recupera sin otro débito.
-5. Pulsa **Cambiar cuenta** y entra con **ana@example.com**. Comprueba que solo muestra sus propios datos.
+2. Como cliente, elige un **Espresso (50 puntos)**, revisa el saldo y confirma sin aprobación del empleado. Si partes de la semilla, quedan **180 puntos**. El comprobante muestra el QR, la fecha, la referencia copiable y el estado **Pendiente de entrega**.
+3. Como empleado, abre **Recompensas** (`/empleado/canjes`), pega la referencia y verifica el código. Revisa la recompensa y confirma la entrega. Entrega físicamente solo si se registra el éxito.
+4. Recarga el **Historial de canjes** del cliente: ahora figura **Entregado**, con fecha y **180 puntos**. El mismo QR queda consultable como histórico. Al verificarlo otra vez en mostrador, no hay botón para repetir la entrega.
+5. Para mostrar compras por separado, el empleado atesta el pago externo de `PENDIENTE-MARINA-01` en **Pagos** y el cliente acredita **$159 MXN → 15 puntos**. **Cambiar cuenta** a **ana@example.com** permite mostrar el aislamiento de perfiles.
 
 Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres el historial. La reserva histórica `DEMO-003` (Marina Flores) no se utiliza en este guion.
 
 **Perfiles ficticios:** `ana@example.com`, `diego@example.com`, `marina@example.com`, `lucia@example.com`, `mateo@example.com`, `sofia@example.com`, `daniel@example.com`, `valeria@example.com`, `alex@example.com` y `camila@example.com`.
 
-**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual en `/empleado` exige sesión del operador y atestación explícita del pago externo. El operador no se puede crear desde la aplicación. Esta habilitación local no sustituye un sistema de identidades.
+**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual en `/empleado` exige sesión del operador y atestación explícita del pago externo. El operador no se puede crear desde la aplicación. Esta habilitación local no sustituye un sistema de identidades. El QR solo referencia un canje, no acredita quién lo porta. La demo no usa cámara, escáner integrado ni conciliación histórica, no controla todo el fraude y no implementa inventario, POS ni despliegue comercial.
 
 ## Pruebas
 
@@ -115,7 +117,7 @@ Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres e
 "$entorno/venv/bin/python" -B -m pytest -p no:cacheprovider -q -rs tests/
 ```
 
-Consulta el [resultado ejecutado](docs/quality/ACADEMIC_REMEDIATION.md#evidencia-de-ejecución). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
+Consulta el [resultado de CR-002](docs/quality/REDEMPTION_VALIDATION.md#verificación). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
 
 ## Preparación de un entorno nuevo
 

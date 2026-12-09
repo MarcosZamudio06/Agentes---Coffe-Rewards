@@ -3,11 +3,16 @@
 <section class="registro" aria-labelledby="titulo-acceso-empleado">
   <header class="registro__cabecera">
     <h1 id="titulo-acceso-empleado">Acceso de empleado</h1>
-    <p>Usa la clave asignada para autorizar las operaciones de demostración.</p>
+    <p>Identifícate con el perfil y la clave asignados para autorizar las operaciones de demostración.</p>
   </header>
   {% if error %}<p class="mensaje-error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="/empleado/acceso">
     <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grupo-campo">
+      <label for="identificador-empleado">Identificador del empleado</label>
+      <input type="text" id="identificador-empleado" name="empleado_id" value="{{ empleado_id }}"
+        required maxlength="40" pattern="[A-Za-z0-9_-]{1,40}" autocomplete="username">
+    </div>
     <div class="grupo-campo">
       <label for="clave-empleado">Clave de empleado</label>
       <input type="password" id="clave-empleado" name="clave" required maxlength="128"

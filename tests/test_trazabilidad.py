@@ -50,11 +50,11 @@ def invertir(filas_tabla, por_caso=False):
 def test_trazabilidad_sin_huerfanos_y_proyecciones_coherentes():
     requisitos = leer("requirements/FUNCTIONAL_REQUIREMENTS.md")
     fichas = leer("requirements/use-cases/README.md")
-    rf = ids_unicos(requisitos, r"^## (RF-\d{3}) —", 15)
-    cu = ids_unicos(fichas, CASOS, 8)
+    rf = ids_unicos(requisitos, r"^## (RF-\d{3}) —", 16)
+    cu = ids_unicos(fichas, CASOS, 9)
     rnf = ids_unicos(leer("requirements/NON_FUNCTIONAL_REQUIREMENTS.md"),
                       r"^\| (RNF-\d{3}) \| \*\*", 10)
-    rn = ids_unicos(leer("requirements/BUSINESS_RULES.md"), r"^## (RN-\d{3}) —", 5)
+    rn = ids_unicos(leer("requirements/BUSINESS_RULES.md"), r"^## (RN-\d{3}) —", 6)
     matriz = leer("requirements/TRACEABILITY_MATRIX.md")
     enlaces = filas(matriz, "relaciones-rf-cu")
     criterios = {
@@ -81,14 +81,18 @@ def test_trazabilidad_sin_huerfanos_y_proyecciones_coherentes():
     for _, requisitos_rn, casos_rn, _ in filas_rn:
         assert set(re.findall(r"RF-\d{3}", requisitos_rn)) <= rf
         assert set(re.findall(r"CU-\d{3}", casos_rn)) <= cu
-    assert {n for n in re.findall(r"^\| RF-006\.(\d+) ", matriz, re.M)} == criterios["RF-006"]
-    assert {n for n in re.findall(r"^\| RF-011\.(\d+) ", matriz, re.M)} == criterios["RF-011"]
+    for requisito in ("RF-006", "RF-011", "RF-016"):
+        assert set(re.findall(rf"^\| {requisito}\.(\d+) ", matriz, re.M)) == criterios[requisito]
     assert {
         ("RF-004", "CU-004", "Realización"),
         ("RF-005", "CU-003", "Dependencia"),
         ("RF-006", "CU-008", "Consulta"),
         ("RF-007", "CU-008", "Consulta"),
         ("RF-011", "CU-008", "Consulta"),
+        ("RF-011", "CU-005", "Realización"),
+        ("RF-011", "CU-009", "Dependencia"),
+        ("RF-016", "CU-009", "Realización"),
+        ("RF-003", "CU-009", "Transversal"),
     } <= canon
 
     informe = leer("academic/FINAL_REPORT.md")
@@ -131,7 +135,44 @@ def test_modelos_conservan_actores_casos_y_referencias_bpmn():
         if archivo == "BPMN-002.bpmn":
             modelo = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
             carriles = {n.attrib["name"]: n for n in bpmn.iter(modelo + "lane")}
-            assert set(carriles) == {"Cliente", "Aplicación local"}
-            tareas_humanas = [n.attrib["id"] for n in bpmn.iter(modelo + "userTask")]
-            assert tareas_humanas == ["Confirmar"]
-            assert tareas_humanas[0] in {n.text for n in carriles["Cliente"]}
+            assert set(carriles) == {"Cliente", "Aplicación local", "Empleado"}
+            tareas_de_usuario = {n.attrib["id"] for n in bpmn.iter(modelo + "userTask")}
+            nodos_por_carril = {nombre: {n.text for n in carril} for nombre, carril in carriles.items()}
+            assert tareas_de_usuario & nodos_por_carril["Cliente"] == {"Confirmar"}
+            assert tareas_de_usuario & nodos_por_carril["Empleado"] == {"Verificar", "ConfirmarEntrega"}
+            assert not tareas_de_usuario & nodos_por_carril["Aplicación local"]
+            assert sum(map(len, nodos_por_carril.values())) == len(set.union(*nodos_por_carril.values()))
+            assert len(list(bpmn.iter(modelo + "participant"))) == 1
+            assert not list(bpmn.iter(modelo + "messageFlow"))
+            flujos = {(n.attrib["sourceRef"], n.attrib["targetRef"], n.get("name", ""))
+                      for n in bpmn.iter(modelo + "sequenceFlow")}
+            assert {
+                ("Confirmar", "Validar", ""),
+                ("Persistido", "Comprobante", "Sí"),
+                ("Comprobante", "Presentar", ""),
+                ("Presentar", "Verificar", ""),
+                ("Pendiente", "ConfirmarEntrega", "Sí"),
+                ("Pendiente", "RechazarEntrega", "No"),
+                ("RegistrarEntrega", "Guardada", ""),
+                ("Guardada", "AutorizarEntrega", "Sí"),
+                ("Guardada", "RechazarEntrega", "No"),
+                ("AutorizarEntrega", "Entregar", ""),
+            } <= flujos
+            assert {origen for origen, destino, _ in flujos if destino == "Entregar"} == {"AutorizarEntrega"}
+            assert {origen for origen, destino, _ in flujos if destino == "ConfirmarEntrega"} == {"Pendiente"}
+            ns_di = "{http://www.omg.org/spec/BPMN/20100524/DI}"
+            ns_waypoint = "{http://www.omg.org/spec/DD/20100524/DI}"
+            aristas = {n.attrib["bpmnElement"]: n for n in bpmn.iter(ns_di + "BPMNEdge")}
+            assert set(aristas) == {n.attrib["id"] for n in bpmn.iter(modelo + "sequenceFlow")}
+            assert all(len(n.findall(ns_waypoint + "waypoint")) >= 2 for n in aristas.values())
+
+def test_cr_002_tiene_casos_definitivos_y_modelos_vinculados():
+    plan = leer("quality/QUALITY_PLAN.md")
+    ids = re.findall(r"^\| (CP-\d{3}) \|", plan.split("## CR-002:")[1], re.M)
+    assert ids == [f"CP-{numero:03}" for numero in range(47, 67)]
+    for figura in ("dominio.svg", "uml/clases.svg", "entidad-relacion.svg",
+                   "bpmn/BPMN-002.svg", "secuencia-canje.svg", "secuencia-entrega.svg", "processes/procesos.svg"):
+        svg = ElementTree.parse(DOCS / "modeling" / figura).getroot()
+        assert svg.attrib.get("viewBox"), figura
+    assert "estado_entrega" in leer("modeling/entidad-relacion.svg")
+    assert "EntregaRecompensa" in leer("modeling/uml/clases.svg")

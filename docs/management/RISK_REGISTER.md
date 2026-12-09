@@ -31,3 +31,12 @@ Probabilidad e impacto son cualitativos y **provisionales**: baja, media, alta. 
 | RISK-006, RISK-007, RISK-010–RISK-013 | SQL parametrizado y datos ficticios limitan la exposición del riesgo en la demo. No hubo auditoría de seguridad, restauración ni pruebas de QR, canje, anulación o acceso por roles; no se declaran riesgos cerrados. |
 
 Actualizar ante cambios relevantes. Cerrar cada riesgo solo con evidencia de mitigación suficiente o aceptación explícita del riesgo residual y responsable. La tabla de Foundation conserva su evaluación original.
+
+## Ampliación CR-002
+
+| ID | Riesgo residual | Probabilidad / impacto | Control del incremento | Seguimiento |
+|---|---|---|---|---|
+| RISK-015 | Reutilización o confirmaciones simultáneas del mismo QR. | Media / alta | Transición condicional en PostgreSQL, fecha y actor coherentes, confirmación después del commit. | DEV; CP-052–054, no mitiga la copia previa al primer uso. |
+| RISK-016 | Clasificar historial sin evidencia o elegir un canje entre referencias ambiguas. | Baja / alta | Migración aborta ante duplicados; histórico no entregable, sin backfill de fecha o empleado. | DEV; CP-063–065; conciliación fuera de alcance. |
+| RISK-017 | Confundir portador con titular o la confirmación interna con una auditoría de entrega física. | Media / media | Referencia sin datos personales, sesión de operador y guion de mostrador; comunicar los límites en la demo. | RP; no hay verificación de identidad, dispositivo ni control integral de fraude. |
+| RISK-018 | Arrancar sobre esquema incompleto o aplicar DDL a la base equivocada. | Media / alta | Verificar host, puerto y base; aplicar 004 en transacción solo con autorización, sin resembrar; Pytest usa esquemas desechables. | DEV; seguir [arranque](../../README.md#arranque-local) y verificar antes de exponer. |

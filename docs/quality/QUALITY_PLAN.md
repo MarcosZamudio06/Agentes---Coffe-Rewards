@@ -46,3 +46,32 @@ Escenarios actuales en `cafe_rewards_test`; nunca ejecutar escrituras de prueba 
 | CP-046 | 4, 9 | Aplicar 003 dos veces en una base aislada con histórico. Añadir una solicitud previa pendiente y otra confirmada. Intentar usar la ruta de aprobación retirada. | No se altera el historial: pendiente no debita y el canje ya persistido conserva su comprobante; antigua aprobación HTTP 404. RF-006 se verifica aparte. | test_conserva_solicitudes_historicas_y_rechaza_aprobacion_obsoleta; test_migracion_003_preserva_historico_y_es_repetible |
 
 **Regresión RF-006:** CP-031 y CP-032 permanecen vigentes. Repetir el tramo de CP-040 sobre atestación: el aviso de éxito de `/empleado/pagos` solo aparece tras comprobar la referencia en PostgreSQL.
+
+## CR-002: validación y entrega única
+
+Un esquema desechable por caso en `cafe_rewards_test` en loopback. El caso normal parte de un canje de Espresso del cliente ficticio Marina, salvo donde se prueban canje, migraciones o precondiciones. Contrastar efectos con conexiones PostgreSQL independientes y conservar la evidencia de regresión de RF-006, RF-011 y migraciones anteriores. El [informe de CR-002](REDEMPTION_VALIDATION.md#verificación) registra el estado ejecutado y las capturas de Chromium; los resultados de la tabla siguiente son esperados.
+
+| ID | Escenario y traza | Entrada y pasos | Resultado esperado | Prueba en `tests/test_canjes.py` |
+|---|---|---|---|---|
+| CP-047 | Canje autónomo · RF-011.4–7 | Marina con 230, confirma Espresso de 50 y abre comprobante | 180; 1 canje, 1 débito, QR pendiente | `test_cp_047_canje_publica_qr_y_debita_una_vez` |
+| CP-048 | Consulta válida · RF-016.1–6 | Empleado verifica referencia de Espresso | Estado pendiente y datos de costo histórico, sin cambio persistido | `test_cp_048_consulta_empleado_no_registra_entrega` |
+| CP-049 | Código incorrecto · RF-016.10 | Empleado consulta un valor mal formado | 422, se permite cambiar la referencia, sin escritura | `test_rechaza_referencias (CP-049)` |
+| CP-050 | Código inexistente · RF-016.10 | Consultar UUID válido ausente en PostgreSQL | 404, sin escritura | `test_rechaza_referencias (CP-050)` |
+| CP-051 | Entrega · RF-016.7–8 | Confirmar la entrega de canje pendiente | 303 y fecha/empleado persistidos; el aviso no se repite | `test_cp_051_fecha_empleado_y_aviso_unico` |
+| CP-052 | Reuso · RF-016.9 | Verificar un comprobante que ya se entregó | Entregado, sin acción nueva | `test_cp_052_qr_usado_sin_accion` |
+| CP-053 | Reenvío · RF-016.9 | Repetir el POST de entrega | 409; metadatos originales intactos | `test_cp_053_repite_post_sin_modificar_entrega` |
+| CP-054 | Carrera · RF-016.14, RNF-007 | Enviar dos confirmaciones por conexiones independientes | Un éxito y un rechazo; una sola entrega y 180 puntos | `test_cp_054_entrega_concurrente_con_conexiones_independientes` |
+| CP-055 | Aislamiento · RF-016.12 | Cliente intenta verificar o entregar por ruta de empleado | Sin acceso ni cambios | `test_cp_055_cliente_no_opera_entregas` |
+| CP-056 | Sin sesión · RF-016.12 | Abrir módulo y enviar formularios sin autenticación | No expone el canje ni modifica datos | `test_cp_056_anonimo_no_consulta_ni_entrega` |
+| CP-057 | CSRF · RF-003.1 / RF-016.12 | Enviar formulario con token inválido | Rechazo aun con sesión de empleado | `test_cp_057_csrf_invalido` |
+| CP-058 | Comprobante propio · RF-016.6,13 | Reabrir el comprobante pendiente desde cliente | No escribe el estado ni el saldo | `test_cp_058_abrir_comprobante_no_escribe` |
+| CP-059 | Libro íntegro · RF-016.11 | Comparar compras, canjes, saldo y movimientos antes y después | Solo cambian tres campos de entrega; el libro no cambia | `test_cp_059_entrega_no_recalcula_puntos_ni_reescribe_compras` |
+| CP-060 | Producto inactivo · RF-016.4,7 | Desactivar el catálogo para Espresso previamente canjeado | Entrega legítima sigue disponible; costo histórico de 50 | `test_cp_060_catalogo_inactivo_conserva_precio_historico` |
+| CP-061 | Fallo de BD · RF-016.7, RNF-007 | Inducir fallo de persistencia durante la escritura | Rollback sin confirmación ni metadatos parciales | `test_cp_061_fallo_durante_escritura_revierte_y_no_confirma` |
+| CP-062 | Historial actualizado · RF-016.13 | Reabrir historial tras entrega por otro ámbito | Mismo comprobante, estado entregado y fecha | `test_cp_062_historial_refleja_entrega_confirmada` |
+| CP-063 | Repetir 004 · RF-016.15 | Migrar histórico, registrar una entrega nueva y reaplicar 004 | Débitos, estados, fecha y operador preservados | `test_cp_063_migracion_repetible_preserva_historico_y_entregado` |
+| CP-064 | Histórico · RF-016.15 | Reabrir un comprobante creado antes de 004 y verificar como empleado | Estado no verificable, sin confirmación | `test_cp_064_historico_no_se_entrega` |
+| CP-065 | Ambigüedad · RF-016.3,15 | Probar duplicado previo a 004 y simular ausencia de la restricción en prueba | Abortar 004 sin cambios y rechazar la consulta o entrega ambigua | `test_cp_065_migracion_aborta_por_duplicados_historicos; test_cp_065_si_falta_restriccion_rechaza_referencia_ambigua` |
+| CP-066 | Empleado deshabilitado · RF-011.4 | Deshabilitar acceso de empleado y confirmar desde cliente | Canje autónomo y comprobante siguen disponibles | `test_cp_066_canje_autonomo_con_empleado_deshabilitado` |
+
+**Navegador:** separar contextos de cliente y empleado, iniciar con 230 puntos, canjear Espresso por 50, verificar y confirmar con la referencia copiada. Recargar historial y rechazar la reutilización. Comprobar 320, 390, 768 y 1280 px, y contrastar saldo 180, un canje, un débito y una entrega mediante conexión independiente.

@@ -1,0 +1,14 @@
+<nav class="empleado-nav" aria-label="Operaciones de empleado">
+  {% for clave, ruta, titulo in [
+    ("compras", "/empleado", "Compras"),
+    ("pagos", "/empleado/pagos", "Pagos"),
+    ("canjes", "/empleado/canjes", "Recompensas")
+  ] %}
+  <a class="boton boton--secundario" href="{{ ruta }}"
+    {% if seccion_empleado == clave %}aria-current="page"{% endif %}>{{ titulo }}</a>
+  {% endfor %}
+  <form method="post" action="/empleado/salir">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="boton boton--secundario">Cerrar sesión</button>
+  </form>
+</nav>

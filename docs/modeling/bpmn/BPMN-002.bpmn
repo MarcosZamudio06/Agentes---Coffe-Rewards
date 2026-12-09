@@ -3,11 +3,12 @@
   <bpmn:collaboration id="Colaboracion">
     <bpmn:participant id="Participante" name="Café Rewards" processRef="Proceso" />
   </bpmn:collaboration>
-  <bpmn:process id="Proceso" name="Canjear recompensa" isExecutable="false">
+  <bpmn:process id="Proceso" name="Canje autónomo y entrega única" isExecutable="false">
     <bpmn:laneSet id="Carriles">
       <bpmn:lane id="Cliente" name="Cliente">
         <bpmn:flowNodeRef>Inicio</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Confirmar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Presentar</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Aplicacion" name="Aplicación local">
         <bpmn:flowNodeRef>Validar</bpmn:flowNodeRef>
@@ -15,50 +16,108 @@
         <bpmn:flowNodeRef>Registrar</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Persistido</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Comprobante</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Exito</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Rechazar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Consultar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Pendiente</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RegistrarEntrega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Guardada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AutorizarEntrega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RechazarCanje</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SinCanje</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RechazarEntrega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SinEntrega</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Empleado" name="Empleado">
+        <bpmn:flowNodeRef>Verificar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ConfirmarEntrega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Entregar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>FinEntrega</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="Inicio">
+    <bpmn:startEvent id="Inicio" name="Desea canjear">
       <bpmn:outgoing>Flujo1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="Confirmar" name="Confirmar al costo mostrado">
+    <bpmn:userTask id="Confirmar" name="Confirmar canje y costo">
       <bpmn:incoming>Flujo1</bpmn:incoming>
       <bpmn:outgoing>Flujo2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:serviceTask id="Validar" name="Validar sesión, recompensa, costo y saldo">
+    <bpmn:serviceTask id="Validar" name="Validar costo, actividad y saldo">
       <bpmn:incoming>Flujo2</bpmn:incoming>
       <bpmn:outgoing>Flujo3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Elegible" name="¿Operación elegible?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="Elegible" name="¿Elegible?" gatewayDirection="Diverging">
       <bpmn:incoming>Flujo3</bpmn:incoming>
       <bpmn:outgoing>Flujo4</bpmn:outgoing>
-      <bpmn:outgoing>Flujo8</bpmn:outgoing>
+      <bpmn:outgoing>Flujo17</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Registrar" name="Registrar canje y débito en una transacción">
+    <bpmn:serviceTask id="Registrar" name="Registrar canje y débito juntos">
       <bpmn:incoming>Flujo4</bpmn:incoming>
       <bpmn:outgoing>Flujo5</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="Persistido" name="¿Canje persistido?" gatewayDirection="Diverging">
+    <bpmn:exclusiveGateway id="Persistido" name="¿Canje guardado?" gatewayDirection="Diverging">
       <bpmn:incoming>Flujo5</bpmn:incoming>
       <bpmn:outgoing>Flujo6</bpmn:outgoing>
-      <bpmn:outgoing>Flujo9</bpmn:outgoing>
+      <bpmn:outgoing>Flujo18</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Comprobante" name="Presentar comprobante QR y saldo al titular">
+    <bpmn:serviceTask id="Comprobante" name="Mostrar comprobante QR al titular">
       <bpmn:incoming>Flujo6</bpmn:incoming>
       <bpmn:outgoing>Flujo7</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="Exito" name="Canje registrado">
+    <bpmn:manualTask id="Presentar" name="Presentar QR o referencia">
       <bpmn:incoming>Flujo7</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:serviceTask id="Rechazar" name="Informar rechazo o reversión">
+      <bpmn:outgoing>Flujo8</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="Verificar" name="Introducir código en sesión válida">
       <bpmn:incoming>Flujo8</bpmn:incoming>
+      <bpmn:outgoing>Flujo9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Consultar" name="Consultar canje sin escribir">
       <bpmn:incoming>Flujo9</bpmn:incoming>
       <bpmn:outgoing>Flujo10</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="SinCanje" name="Sin nuevo débito ni QR">
+    <bpmn:exclusiveGateway id="Pendiente" name="¿Pendiente?" gatewayDirection="Diverging">
       <bpmn:incoming>Flujo10</bpmn:incoming>
+      <bpmn:outgoing>Flujo11</bpmn:outgoing>
+      <bpmn:outgoing>Flujo20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="ConfirmarEntrega" name="Revisar datos y confirmar entrega">
+      <bpmn:incoming>Flujo11</bpmn:incoming>
+      <bpmn:outgoing>Flujo12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="RegistrarEntrega" name="Registrar entrega si sigue pendiente">
+      <bpmn:incoming>Flujo12</bpmn:incoming>
+      <bpmn:outgoing>Flujo13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Guardada" name="¿Entrega guardada?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flujo13</bpmn:incoming>
+      <bpmn:outgoing>Flujo14</bpmn:outgoing>
+      <bpmn:outgoing>Flujo21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="AutorizarEntrega" name="Mostrar confirmación tras persistir">
+      <bpmn:incoming>Flujo14</bpmn:incoming>
+      <bpmn:outgoing>Flujo15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:manualTask id="Entregar" name="Entregar producto">
+      <bpmn:incoming>Flujo15</bpmn:incoming>
+      <bpmn:outgoing>Flujo16</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="FinEntrega" name="Fin de entrega">
+      <bpmn:incoming>Flujo16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="RechazarCanje" name="Mostrar error sin nuevo canje">
+      <bpmn:incoming>Flujo17</bpmn:incoming>
+      <bpmn:incoming>Flujo18</bpmn:incoming>
+      <bpmn:outgoing>Flujo19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="SinCanje" name="Sin QR nuevo">
+      <bpmn:incoming>Flujo19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="RechazarEntrega" name="Informar estado o impedimento">
+      <bpmn:incoming>Flujo20</bpmn:incoming>
+      <bpmn:incoming>Flujo21</bpmn:incoming>
+      <bpmn:outgoing>Flujo22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="SinEntrega" name="No entregar">
+      <bpmn:incoming>Flujo22</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flujo1" sourceRef="Inicio" targetRef="Confirmar" />
     <bpmn:sequenceFlow id="Flujo2" sourceRef="Confirmar" targetRef="Validar" />
@@ -66,94 +125,252 @@
     <bpmn:sequenceFlow id="Flujo4" sourceRef="Elegible" targetRef="Registrar" name="Sí" />
     <bpmn:sequenceFlow id="Flujo5" sourceRef="Registrar" targetRef="Persistido" />
     <bpmn:sequenceFlow id="Flujo6" sourceRef="Persistido" targetRef="Comprobante" name="Sí" />
-    <bpmn:sequenceFlow id="Flujo7" sourceRef="Comprobante" targetRef="Exito" />
-    <bpmn:sequenceFlow id="Flujo8" sourceRef="Elegible" targetRef="Rechazar" name="No" />
-    <bpmn:sequenceFlow id="Flujo9" sourceRef="Persistido" targetRef="Rechazar" name="No" />
-    <bpmn:sequenceFlow id="Flujo10" sourceRef="Rechazar" targetRef="SinCanje" />
+    <bpmn:sequenceFlow id="Flujo7" sourceRef="Comprobante" targetRef="Presentar" />
+    <bpmn:sequenceFlow id="Flujo8" sourceRef="Presentar" targetRef="Verificar" />
+    <bpmn:sequenceFlow id="Flujo9" sourceRef="Verificar" targetRef="Consultar" />
+    <bpmn:sequenceFlow id="Flujo10" sourceRef="Consultar" targetRef="Pendiente" />
+    <bpmn:sequenceFlow id="Flujo11" sourceRef="Pendiente" targetRef="ConfirmarEntrega" name="Sí" />
+    <bpmn:sequenceFlow id="Flujo12" sourceRef="ConfirmarEntrega" targetRef="RegistrarEntrega" />
+    <bpmn:sequenceFlow id="Flujo13" sourceRef="RegistrarEntrega" targetRef="Guardada" />
+    <bpmn:sequenceFlow id="Flujo14" sourceRef="Guardada" targetRef="AutorizarEntrega" name="Sí" />
+    <bpmn:sequenceFlow id="Flujo15" sourceRef="AutorizarEntrega" targetRef="Entregar" />
+    <bpmn:sequenceFlow id="Flujo16" sourceRef="Entregar" targetRef="FinEntrega" />
+    <bpmn:sequenceFlow id="Flujo17" sourceRef="Elegible" targetRef="RechazarCanje" name="No" />
+    <bpmn:sequenceFlow id="Flujo18" sourceRef="Persistido" targetRef="RechazarCanje" name="No" />
+    <bpmn:sequenceFlow id="Flujo19" sourceRef="RechazarCanje" targetRef="SinCanje" />
+    <bpmn:sequenceFlow id="Flujo20" sourceRef="Pendiente" targetRef="RechazarEntrega" name="No" />
+    <bpmn:sequenceFlow id="Flujo21" sourceRef="Guardada" targetRef="RechazarEntrega" name="No" />
+    <bpmn:sequenceFlow id="Flujo22" sourceRef="RechazarEntrega" targetRef="SinEntrega" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagrama">
     <bpmndi:BPMNPlane id="Plano" bpmnElement="Colaboracion">
       <bpmndi:BPMNShape id="Participante_di" bpmnElement="Participante" isHorizontal="true">
-        <dc:Bounds x="27" y="80" width="1159" height="368" />
+        <dc:Bounds x="25" y="77" width="1598" height="481" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Cliente_di" bpmnElement="Cliente" isHorizontal="true">
-        <dc:Bounds x="57" y="80" width="1129" height="102" />
+        <dc:Bounds x="55" y="77" width="1568" height="120" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Aplicacion_di" bpmnElement="Aplicacion" isHorizontal="true">
-        <dc:Bounds x="57" y="182" width="1129" height="266" />
+        <dc:Bounds x="55" y="197" width="1568" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Empleado_di" bpmnElement="Empleado" isHorizontal="true">
+        <dc:Bounds x="55" y="447" width="1568" height="111" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Inicio_di" bpmnElement="Inicio">
-        <dc:Bounds x="184" y="117" width="30" height="30" />
+        <dc:Bounds x="185" y="122" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="148.0" y="157" width="106" height="30" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Confirmar_di" bpmnElement="Confirmar">
-        <dc:Bounds x="250" y="100" width="190" height="64" />
+        <dc:Bounds x="245" y="105" width="140" height="66" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Validar_di" bpmnElement="Validar">
-        <dc:Bounds x="250" y="215" width="182" height="64" />
+        <dc:Bounds x="245" y="246" width="140" height="62" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Elegible_di" bpmnElement="Elegible" isMarkerVisible="true">
-        <dc:Bounds x="476" y="227" width="40" height="40" />
+      <bpmndi:BPMNShape id="Elegible_di" bpmnElement="Elegible">
+        <dc:Bounds x="411" y="258" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="377.0" y="299" width="106" height="30" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Registrar_di" bpmnElement="Registrar">
-        <dc:Bounds x="558" y="215" width="185" height="64" />
+        <dc:Bounds x="480" y="246" width="145" height="62" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Persistido_di" bpmnElement="Persistido" isMarkerVisible="true">
-        <dc:Bounds x="783" y="227" width="40" height="40" />
+      <bpmndi:BPMNShape id="Persistido_di" bpmnElement="Persistido">
+        <dc:Bounds x="650" y="258" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="616.0" y="299" width="106" height="30" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Comprobante_di" bpmnElement="Comprobante">
-        <dc:Bounds x="861" y="215" width="194" height="64" />
+        <dc:Bounds x="719" y="246" width="142" height="62" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Exito_di" bpmnElement="Exito">
-        <dc:Bounds x="1104" y="232" width="30" height="30" />
+      <bpmndi:BPMNShape id="Presentar_di" bpmnElement="Presentar">
+        <dc:Bounds x="719" y="105" width="142" height="66" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Rechazar_di" bpmnElement="Rechazar">
-        <dc:Bounds x="861" y="344" width="194" height="64" />
+      <bpmndi:BPMNShape id="Verificar_di" bpmnElement="Verificar">
+        <dc:Bounds x="719" y="468" width="142" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Consultar_di" bpmnElement="Consultar">
+        <dc:Bounds x="898" y="246" width="142" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pendiente_di" bpmnElement="Pendiente">
+        <dc:Bounds x="1068" y="258" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1034.0" y="299" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ConfirmarEntrega_di" bpmnElement="ConfirmarEntrega">
+        <dc:Bounds x="1143" y="468" width="144" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RegistrarEntrega_di" bpmnElement="RegistrarEntrega">
+        <dc:Bounds x="1143" y="246" width="144" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Guardada_di" bpmnElement="Guardada">
+        <dc:Bounds x="1315" y="258" width="38" height="38" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1281.0" y="299" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AutorizarEntrega_di" bpmnElement="AutorizarEntrega">
+        <dc:Bounds x="1383" y="246" width="151" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Entregar_di" bpmnElement="Entregar">
+        <dc:Bounds x="1383" y="468" width="151" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FinEntrega_di" bpmnElement="FinEntrega">
+        <dc:Bounds x="1570" y="485" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1511" y="520" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RechazarCanje_di" bpmnElement="RechazarCanje">
+        <dc:Bounds x="480" y="358" width="145" height="56" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="SinCanje_di" bpmnElement="SinCanje">
-        <dc:Bounds x="1104" y="361" width="30" height="30" />
+        <dc:Bounds x="652" y="370" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="615.0" y="405" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RechazarEntrega_di" bpmnElement="RechazarEntrega">
+        <dc:Bounds x="1143" y="358" width="144" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SinEntrega_di" bpmnElement="SinEntrega">
+        <dc:Bounds x="1383" y="370" width="32" height="32" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1346.0" y="405" width="106" height="30" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flujo1_di" bpmnElement="Flujo1">
-        <di:waypoint x="214" y="132" />
-        <di:waypoint x="250" y="132" />
+        <di:waypoint x="217" y="138" />
+        <di:waypoint x="245" y="138" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo2_di" bpmnElement="Flujo2">
-        <di:waypoint x="345" y="164" />
-        <di:waypoint x="345" y="215" />
+        <di:waypoint x="315" y="171" />
+        <di:waypoint x="315" y="246" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo3_di" bpmnElement="Flujo3">
-        <di:waypoint x="432" y="247" />
-        <di:waypoint x="476" y="247" />
+        <di:waypoint x="385" y="277" />
+        <di:waypoint x="411" y="277" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo4_di" bpmnElement="Flujo4">
-        <di:waypoint x="516" y="247" />
-        <di:waypoint x="558" y="247" />
+        <di:waypoint x="449" y="277" />
+        <di:waypoint x="480" y="277" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="456" y="258" width="20" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo5_di" bpmnElement="Flujo5">
-        <di:waypoint x="743" y="247" />
-        <di:waypoint x="783" y="247" />
+        <di:waypoint x="625" y="277" />
+        <di:waypoint x="650" y="277" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo6_di" bpmnElement="Flujo6">
-        <di:waypoint x="823" y="247" />
-        <di:waypoint x="861" y="247" />
+        <di:waypoint x="688" y="277" />
+        <di:waypoint x="719" y="277" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="694" y="258" width="20" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo7_di" bpmnElement="Flujo7">
-        <di:waypoint x="1055" y="247" />
-        <di:waypoint x="1104" y="247" />
+        <di:waypoint x="802" y="246" />
+        <di:waypoint x="802" y="171" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo8_di" bpmnElement="Flujo8">
-        <di:waypoint x="496" y="267" />
-        <di:waypoint x="496" y="376" />
-        <di:waypoint x="861" y="376" />
+        <di:waypoint x="861" y="137" />
+        <di:waypoint x="879" y="137" />
+        <di:waypoint x="879" y="500" />
+        <di:waypoint x="861" y="500" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo9_di" bpmnElement="Flujo9">
-        <di:waypoint x="803" y="267" />
-        <di:waypoint x="803" y="318" />
-        <di:waypoint x="957" y="318" />
-        <di:waypoint x="957" y="344" />
+        <di:waypoint x="861" y="485" />
+        <di:waypoint x="960" y="485" />
+        <di:waypoint x="960" y="308" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flujo10_di" bpmnElement="Flujo10">
-        <di:waypoint x="1055" y="376" />
-        <di:waypoint x="1104" y="376" />
+        <di:waypoint x="1040" y="277" />
+        <di:waypoint x="1068" y="277" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo11_di" bpmnElement="Flujo11">
+        <di:waypoint x="1106" y="277" />
+        <di:waypoint x="1118" y="277" />
+        <di:waypoint x="1118" y="500" />
+        <di:waypoint x="1143" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1110" y="255" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo12_di" bpmnElement="Flujo12">
+        <di:waypoint x="1255" y="468" />
+        <di:waypoint x="1255" y="452" />
+        <di:waypoint x="1303" y="452" />
+        <di:waypoint x="1303" y="325" />
+        <di:waypoint x="1255" y="325" />
+        <di:waypoint x="1255" y="308" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo13_di" bpmnElement="Flujo13">
+        <di:waypoint x="1287" y="277" />
+        <di:waypoint x="1315" y="277" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo14_di" bpmnElement="Flujo14">
+        <di:waypoint x="1353" y="277" />
+        <di:waypoint x="1383" y="277" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1359" y="258" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo15_di" bpmnElement="Flujo15">
+        <di:waypoint x="1458" y="308" />
+        <di:waypoint x="1458" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo16_di" bpmnElement="Flujo16">
+        <di:waypoint x="1534" y="501" />
+        <di:waypoint x="1570" y="501" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo17_di" bpmnElement="Flujo17">
+        <di:waypoint x="430" y="296" />
+        <di:waypoint x="430" y="386" />
+        <di:waypoint x="480" y="386" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="434" y="364" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo18_di" bpmnElement="Flujo18">
+        <di:waypoint x="669" y="296" />
+        <di:waypoint x="669" y="344" />
+        <di:waypoint x="553" y="344" />
+        <di:waypoint x="553" y="358" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="601" y="324" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo19_di" bpmnElement="Flujo19">
+        <di:waypoint x="625" y="386" />
+        <di:waypoint x="652" y="386" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo20_di" bpmnElement="Flujo20">
+        <di:waypoint x="1087" y="296" />
+        <di:waypoint x="1087" y="386" />
+        <di:waypoint x="1143" y="386" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1095" y="364" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo21_di" bpmnElement="Flujo21">
+        <di:waypoint x="1334" y="296" />
+        <di:waypoint x="1334" y="371" />
+        <di:waypoint x="1287" y="371" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="336" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flujo22_di" bpmnElement="Flujo22">
+        <di:waypoint x="1287" y="402" />
+        <di:waypoint x="1310" y="402" />
+        <di:waypoint x="1310" y="436" />
+        <di:waypoint x="1399" y="436" />
+        <di:waypoint x="1399" y="402" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -7,3 +7,9 @@ __pycache__/
 *.py[cod]
 .env
 .env.local
+AGENTS.md
+docs/
+.playwright-mcp/
+.atl
+requirements-test.txt
+requirements.txt

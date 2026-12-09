@@ -1,6 +1,6 @@
 # Plan del proyecto — Café Rewards
 
-**Propósito:** entregar y defender un MVP académico local de fidelización, con requisitos, modelos, comportamiento y pruebas coherentes. Se conserva el alcance de una sucursal y datos ficticios: compra externa acreditable, saldo, historial, catálogo y canje de recompensas. Se excluyen cobro, POS, almacenamiento de credenciales reales, operación comercial y despliegue. El plan no sustituye el [alcance vigente](MVP_SCOPE.md) ni acredita la aprobación docente.
+**Propósito:** entregar y defender un MVP académico local de fidelización, con requisitos, modelos, comportamiento y pruebas coherentes. Se conserva el alcance de una sucursal y datos ficticios: compra externa acreditable, saldo, historial, catálogo, canje autónomo y registro de entrega de recompensas. Se excluyen cobro, POS, almacenamiento de credenciales reales, operación comercial y despliegue. El plan no sustituye el [alcance vigente](MVP_SCOPE.md) ni acredita la aprobación docente.
 
 ## Línea base y reconstrucción
 
@@ -71,3 +71,21 @@ La revisión docente, aplicación de instrumentos y validación con la cafeterí
 - PostgreSQL no disponible: conservar el impedimento, no declarar integraciones aprobadas y reprogramar su ejecución sobre esquemas desechables. Pérdida o contaminación de datos: migración incremental, sin modificar la demo como parte de la verificación. Deriva documental: comparar tablas y relaciones con la matriz canónica. Véase el [registro de riesgos](../management/RISK_REGISTER.md).
 - Registrar defectos que restauran requisitos y solicitudes que los cambian por separado. Obtener autorización antes de alterar la línea base o el stack; enlazar cada decisión a artefactos y pruebas. Las observaciones docentes no crean por sí solas una aprobación de alcance.
 - Cierre técnico: coherencia del expediente, pruebas reproducibles y resultados registrados, datos previos preservados, reproducción documentada y límites visibles. Cierre académico: completar evidencias exigidas y registrar el dictamen del docente; un cierre técnico local no lo sustituye.
+
+## Ampliación posterior CR-002
+
+Registro: **09/12/2026**. Los hitos anteriores no cambian. Escenario prospectivo: una persona equivalente, 4 h efectivas por día hábil. D1 es el primer día hábil autorizado del incremento, no una fecha histórica. Las actividades de un mismo día no presuponen ejecución paralela. El arquitecto revisa tras la verificación, sin fecha comprometida.
+
+| Paquete | Depende de | Estimación | Ventana relativa | Resultado |
+|---|---|---:|---|---|
+| VQ1 · Análisis y solicitud | CR-001 | 2 h | D1 | CR-002, alcance e IDs |
+| VQ2 · Migración | VQ1 | 2 h | D1 | 004 incremental, repetición e histórico |
+| VQ3 · Backend | VQ1–VQ2 | 3 h | D2 | Lectura y transición con sesión/CSRF |
+| VQ4 · Interfaz de empleado | VQ3 | 2 h | D2–D3 | Consulta y confirmación diferenciadas |
+| VQ5 · Interfaz de cliente | VQ3 | 2 h | D3 | Comprobante e historial actualizados |
+| VQ6 · Pruebas | VQ2–VQ5 | 4 h | D3–D4 | Integración, migración y concurrencia |
+| VQ7 · Documentación y modelos | VQ1, VQ3–VQ5 | 5 h | D4–D5 | Tablas 16/17, BPMN y expediente |
+| VQ8 · Verificación final | VQ6–VQ7 | 3 h | D6 | Chromium, matriz AC y dossier para revisión |
+| **Total prospectivo** | | **23 h-persona** | **6 días relativos** | Horas ejecutadas no registradas. |
+
+La [evidencia de CR-002](../quality/REDEMPTION_VALIDATION.md) indica qué se ejecutó y el estado real. El tiempo de Pytest no se imputa como horas de trabajo.

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "componentes/entrega.html" import estado_entrega %}
+{% block contenido %}
+{% set seccion_empleado = "canjes" %}
+{% include "empleado/navegacion.html" %}
+<div class="entrega-empleado">
+  <header class="registro__cabecera">
+    <h1>Validar recompensa</h1>
+    <p>Introduce la referencia completa del comprobante o léela con un lector que funcione como teclado.</p>
+  </header>
+  {% if mensaje %}
+  <p class="{{ 'mensaje-error' if error else 'confirmacion' }}" role="{{ 'alert' if error else 'status' }}">{{ mensaje }}</p>
+  {% endif %}
+
+  {% if canje %}
+  <section class="entrega-resultado" aria-labelledby="titulo-resultado">
+    <img src="{{ canje.imagen }}" width="96" height="96" alt="">
+    <div class="entrega-resultado__detalle">
+      <h2 id="titulo-resultado">{{ canje.nombre }}</h2>
+      <dl>
+        <dt>Estado</dt><dd>{{ estado_entrega(canje.estado_entrega) }}</dd>
+        <dt>Cliente</dt><dd>{{ canje.cliente }}</dd>
+        <dt>Costo del canje</dt><dd>{{ canje.puntos_descontados }} puntos</dd>
+        <dt>Canjeado el</dt><dd><time datetime="{{ canje.fecha.isoformat() }}">{{ canje.fecha.strftime("%d/%m/%Y · %H:%M %Z") }}</time></dd>
+        {% if canje.fecha_entrega %}
+        <dt>Entregado el</dt><dd><time datetime="{{ canje.fecha_entrega.isoformat() }}">{{ canje.fecha_entrega.strftime("%d/%m/%Y · %H:%M %Z") }}</time></dd>
+        {% endif %}
+      </dl>
+      <p class="referencia-canje"><code>CAFE-CANJE:{{ canje.operacion }}</code></p>
+      {% if canje.estado_entrega == "PENDIENTE" %}
+      <form method="post" action="/empleado/canjes/entregar" data-envio="Registrando…">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="referencia" value="CAFE-CANJE:{{ canje.operacion }}">
+        <button type="submit" class="boton boton--principal">Confirmar entrega</button>
+      </form>
+      {% elif canje.estado_entrega == "ENTREGADO" and not mensaje %}
+      <p>Este comprobante ya fue utilizado. No entregues otra recompensa.</p>
+      {% elif canje.estado_entrega == "HISTORICO_SIN_VERIFICAR" %}
+      <p>Este comprobante pertenece al historial anterior. No se puede verificar ni registrar su entrega aquí.</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <form class="entrega-busqueda" method="post" action="/empleado/canjes/verificar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grupo-campo">
+      <label for="referencia-canje">Referencia del comprobante</label>
+      <input type="text" id="referencia-canje" name="referencia" value="{{ referencia }}"
+        maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+    </div>
+    <button type="submit" class="boton {{ 'boton--secundario' if canje and canje.estado_entrega == 'PENDIENTE' else 'boton--principal' }}">Verificar código</button>
+  </form>
+</div>
+{% endblock %}
