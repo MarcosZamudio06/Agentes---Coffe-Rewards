@@ -53,3 +53,7 @@ Estado: remediación en revisión académica. El [informe de remediación](../qu
 ## CR-002 — 09/12/2026
 
 El responsable del proyecto académico solicitó la [validación y entrega única mediante QR](CR-002.md), posterior a CR-001 y separada del canje autónomo. RF-016, RN-006 y CU-009 se incorporan sin modificar RF-006 ni restaurar aprobaciones previas. Se registra una extensión académica, no un cambio de stack ni una aprobación externa. El [informe de ejecución](../quality/REDEMPTION_VALIDATION.md) registra el estado y la evidencia.
+
+## CR-003 — Lectura del comprobante con cámara
+
+El responsable académico solicitó [capturar referencias de canje mediante cámara](CR-003.md), conservando el formulario manual, el canje autónomo y la entrega única. Se amplían RF-016 y CU-009 sin alterar RF-005, RF-011 ni RN-006. El [informe de verificación](../quality/QR_CAMERA_SCANNER.md) distingue regresión, simulación y cámara física; no reemplaza las evidencias anteriores.

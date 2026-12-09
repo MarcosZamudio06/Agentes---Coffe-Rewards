@@ -40,3 +40,12 @@ Actualizar ante cambios relevantes. Cerrar cada riesgo solo con evidencia de mit
 | RISK-016 | Clasificar historial sin evidencia o elegir un canje entre referencias ambiguas. | Baja / alta | Migración aborta ante duplicados; histórico no entregable, sin backfill de fecha o empleado. | DEV; CP-063–065; conciliación fuera de alcance. |
 | RISK-017 | Confundir portador con titular o la confirmación interna con una auditoría de entrega física. | Media / media | Referencia sin datos personales, sesión de operador y guion de mostrador; comunicar los límites en la demo. | RP; no hay verificación de identidad, dispositivo ni control integral de fraude. |
 | RISK-018 | Arrancar sobre esquema incompleto o aplicar DDL a la base equivocada. | Media / alta | Verificar host, puerto y base; aplicar 004 en transacción solo con autorización, sin resembrar; Pytest usa esquemas desechables. | DEV; seguir [arranque](../../README.md#arranque-local) y verificar antes de exponer. |
+
+## Ampliación CR-003
+
+| Riesgo | Control del incremento | Límite residual |
+|---|---|---|
+| RISK-012 · Permiso, cámara, navegador o contexto no compatible | Comprobar prerrequisitos, activar solo a solicitud, formularios manuales y mensajes recuperables. | Ensayar los equipos que se usarán en la exposición; la simulación no prueba hardware, controladores ni confianza HTTPS en móviles. |
+| RISK-013 · Captura de imágenes o contenido ajeno | Decodificación local sin almacenamiento, envío exclusivo de referencia y CSRF; no interpretar URLs. | Las evidencias se obtienen con datos ficticios, sin personas ni fotogramas de una cámara física. |
+| RISK-015 / RISK-017 · Repetición o falsa confianza en el portador | Bloqueo de detecciones duplicadas; consulta separada; confirmación explícita y transición atómica existente. | El QR copiado antes del primer uso no prueba identidad ni entrega física. |
+| RISK-019 · Exposición por HTTPS de ensayo en red local | Demo por defecto en loopback; ensayo opcional y temporal solo en red privada autorizada, claves fuera de Git y PostgreSQL en loopback. | No es despliegue ni valida privacidad en producción. Cerrar el servidor de ensayo al terminar. |

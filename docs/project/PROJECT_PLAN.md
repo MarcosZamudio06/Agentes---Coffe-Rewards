@@ -89,3 +89,16 @@ Registro: **09/12/2026**. Los hitos anteriores no cambian. Escenario prospectivo
 | **Total prospectivo** | | **23 h-persona** | **6 días relativos** | Horas ejecutadas no registradas. |
 
 La [evidencia de CR-002](../quality/REDEMPTION_VALIDATION.md) indica qué se ejecutó y el estado real. El tiempo de Pytest no se imputa como horas de trabajo.
+
+## Ampliación posterior CR-003
+
+Estimación prospectiva de 14 h-persona; no se imputan horas de ejecución. Los paquetes no modifican las fechas ni el dictamen de los incrementos anteriores.
+
+| Paquete | Estimación | Resultado esperado |
+|---|---:|---|
+| QC1 · Requisitos y evaluación | 2 h | CR-003, RF-016/CU-009 y decisión del decodificador local. |
+| QC2 · Captura y accesibilidad | 4 h | Escaneo, alternativa manual y verificación existente; sin migración. |
+| QC3 · Verificación aislada | 5 h | Regresión, navegador, matriz AC y limitaciones de dispositivos. |
+| QC4 · Evidencia y exposición | 3 h | Modelos actualizados, guía de ensayo y entrega para revisión arquitectónica. |
+
+El [informe de verificación](../quality/QR_CAMERA_SCANNER.md) determina el estado efectivo, no esta estimación.

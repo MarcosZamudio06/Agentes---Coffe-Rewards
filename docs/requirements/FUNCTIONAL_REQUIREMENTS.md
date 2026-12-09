@@ -23,7 +23,7 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 | RF-013 | Ampliación futura | Tasa configurable; no se implementó. |
 | RF-014 | Ampliación futura | Gestión administrativa de empleados; no se implementó. |
 | RF-015 | Ampliación futura | Supervisión, reportes y anulación; no se implementaron. |
-| RF-016 | Autorizado · CR-002 | El empleado verifica el comprobante de canje y registra una entrega única sin débito. |
+| RF-016 | Autorizado · CR-002 y CR-003 | El empleado captura el comprobante con cámara o por referencia manual, lo verifica y registra una entrega única sin débito. |
 
 «Diseño conceptual» conserva capacidades de Foundation sin ejecución. «Ampliación futura» identifica extensiones fuera del alcance vigente, sin compromiso ni autorización de desarrollo.
 
@@ -280,10 +280,10 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 
 - **Descripción:** Un empleado autenticado puede validar un comprobante QR de un canje existente y registrar la entrega de la recompensa una sola vez.
 - **Actor principal:** EMPLOYEE. **Actor secundario:** CUSTOMER.
-- **Prioridad:** Alta. **Origen:** [CR-002](../management/CR-002.md).
+- **Prioridad:** Alta. **Origen:** [CR-002](../management/CR-002.md); ampliación [CR-003](../management/CR-003.md).
 - **Justificación:** Completar el ciclo de fidelización y evitar entregar otra recompensa con el mismo comprobante.
 - **Dependencias:** RF-002 (sesión de empleado), RF-003 (control de acceso), RF-011 (canje persistido); RN-006 y RNF-007. El QR de identidad de RF-005 no interviene.
-- **Validación:** [Evidencia y estado](../quality/REDEMPTION_VALIDATION.md), [CP-047–066](../quality/QUALITY_PLAN.md#cr-002-validación-y-entrega-única).
+- **Validación:** [CR-002: evidencia](../quality/REDEMPTION_VALIDATION.md) y [CP-047–066](../quality/QUALITY_PLAN.md#cr-002-validación-y-entrega-única); [CR-003: evidencia](../quality/QR_CAMERA_SCANNER.md) y [CP-067–086](../quality/QUALITY_PLAN.md#cr-003-lectura-de-comprobantes-con-cámara).
 
 **Criterios de aceptación**
 
@@ -302,3 +302,9 @@ Los módulos y dependencias que se indican abajo pertenecen a Foundation; no des
 13. El cliente consulta el estado y recupera su comprobante desde su historial.
 14. La concurrencia no permite duplicar entregas.
 15. Se preservan el historial y los débitos; los canjes sin evidencia de entrega anterior no se pueden confirmar.
+16. El módulo ofrece «Escanear QR» y conserva la referencia manual. Sin contexto seguro, permiso o cámara utilizable, informa la causa y permite verificar manualmente.
+17. Solicita solo video por interacción explícita, muestra una vista previa con marco adaptable, prefiere la cámara trasera cuando se pueda y permite seleccionar otra si está disponible.
+18. El navegador decodifica localmente; solo admite `CAFE-CANJE:<UUID>` en forma preliminar. No almacena ni transmite fotogramas. Rechaza QR ajenos sin abandonar el escaneo ni interpretar el contenido como enlace o código.
+19. Una detección válida detiene la cámara y envía una sola consulta al POST existente con CSRF; el servidor valida sesión, referencia, datos y estado. No entrega automáticamente ni muestra datos del titular antes de verificar.
+20. Cancelar, abandonar la pantalla o sufrir un error irrecuperable libera la cámara. El empleado puede iniciar otra captura por interacción explícita.
+21. Tras verificar, solo un comprobante pendiente permite confirmar entrega. Inexistentes, entregados e históricos sin verificar no ofrecen esa acción; el registro único conserva saldo y movimientos.

@@ -3,7 +3,7 @@
 ## 1. Portada provisional
 
 **Proyecto:** Café Rewards — demostración local de fidelización para una cafetería.  
-**Estado:** expediente actualizado para CR-002; [acta de ejecución y estado](../quality/REDEMPTION_VALIDATION.md). La corrección académica anterior permanece en revisión. Se conservan la aceptación histórica del arquitecto y las 18 pruebas de TASK-006 como evidencia de su corte; no sustituyen las pruebas nuevas ni el dictamen docente.
+**Estado:** expediente actualizado para CR-003; [verificación y estado del escáner](../quality/QR_CAMERA_SCANNER.md). La [validación de CR-002](../quality/REDEMPTION_VALIDATION.md) se mantiene como antecedente. La corrección académica anterior permanece en revisión. Se conservan la aceptación histórica del arquitecto y las 18 pruebas de TASK-006 como evidencia de su corte; no sustituyen las pruebas nuevas ni el dictamen docente.
 
 | Campo institucional | Valor |
 |---|---|
@@ -36,7 +36,7 @@ El recorrido acotado permite verificar un problema de ingeniería completo: reci
 
 ## 6. Objetivo general
 
-Demostrar la acreditación de compras con evidencia interna de pago, el canje autónomo regulado por CR-001 y la validación y entrega única de recompensas de CR-002, sin otro débito, con trazabilidad hasta cada prueba.
+Demostrar la acreditación de compras con evidencia interna de pago, el canje autónomo regulado por CR-001 y la validación de comprobantes mediante cámara o referencia manual, seguida de una única entrega sin otro débito, con trazabilidad a las pruebas de CR-002 y CR-003.
 
 ## 7. Objetivos específicos
 
@@ -47,7 +47,7 @@ Demostrar la acreditación de compras con evidencia interna de pago, el canje au
 
 ## 8. Alcance y limitaciones
 
-El [alcance vigente](../project/MVP_SCOPE.md) comprende perfiles ficticios, registro manual de empleado, atribución de pago y acreditación por referencia propia y canje autónomo. El pago ocurre fuera de Café Rewards. El QR referencia al canje: el empleado autenticado valida y registra la entrega una vez, sin modificar el saldo. No se autentica al portador. Quedan fuera anulación, conciliación histórica, cámara, prevención integral de fraude, administración avanzada, inventario, POS, pagos reales, despliegue comercial y autenticación productiva.
+El [alcance vigente](../project/MVP_SCOPE.md) comprende perfiles ficticios, registro manual de empleado, atribución de pago y acreditación por referencia propia y canje autónomo. El pago ocurre fuera de Café Rewards. El QR referencia al canje: el empleado autenticado lo captura con cámara o introduce la referencia y la verifica. La consulta no registra la entrega; esta se confirma por separado y no modifica el saldo. La cámara necesita permiso, navegador compatible y contexto seguro. No se autentica al portador. Quedan fuera anulación, conciliación histórica, prevención integral de fraude, administración avanzada, inventario, POS, pagos reales, despliegue comercial y autenticación productiva.
 
 ## 9. Metodología de desarrollo
 
@@ -59,7 +59,7 @@ Las fuentes disponibles fueron el encargo del proyecto, los catálogos de Founda
 
 ## 11. Especificación de requisitos
 
-La [especificación](../requirements/SRS.md) remite a 16 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) separa los tramos implementados y verificados de las relaciones conceptuales. RF-006 exige evidencia de pago y RF-011 permite el canje autónomo autorizado por [CR-001](../management/CR-001.md). RF-016 describe la entrega autenticada de un canje confirmado, no su aprobación. Ni la identificación manual ni el QR de comprobante satisfacen RF-005.
+La [especificación](../requirements/SRS.md) remite a 16 [requisitos funcionales](../requirements/FUNCTIONAL_REQUIREMENTS.md) y 10 [no funcionales](../requirements/NON_FUNCTIONAL_REQUIREMENTS.md), con sus identificadores preservados. La [trazabilidad](../requirements/TRACEABILITY_MATRIX.md) separa los tramos implementados y verificados de las relaciones conceptuales. RF-006 exige evidencia de pago y RF-011 permite el canje autónomo autorizado por [CR-001](../management/CR-001.md). RF-016 describe la captura del comprobante y la entrega autenticada de un canje confirmado, no su aprobación. Ni la identificación manual ni el QR de comprobante satisfacen RF-005.
 
 
 ### Tabla 16. Requisitos funcionales por caso de uso
@@ -166,7 +166,7 @@ El [esquema original](../../sql/esquema.sql) tenía tres tablas. Las migraciones
 
 ![Figura 9. Secuencia de canje autónomo y recuperación del comprobante.](../modeling/secuencia-canje.svg)
 
-**RF-016.** Consultar la referencia POST con CSRF no escribe; confirmar usa una transición condicional del estado pendiente, con fecha PostgreSQL e identificador de sesión. Solo el éxito de escritura confirmado hace posible el aviso de entrega, cuyos datos se releen por GET. No se vuelve a canjear ni se estima el estado a partir del catálogo.
+**RF-016.** Consultar la referencia POST con CSRF no escribe; confirmar usa una transición condicional del estado pendiente, con fecha PostgreSQL e identificador de sesión. Solo el éxito de escritura confirmado hace posible el aviso de entrega, cuyos datos se releen por GET. No se vuelve a canjear ni se estima el estado a partir del catálogo. [CR-003](../management/CR-003.md) añade captura y decodificación local en el navegador, sin almacenar ni transmitir fotogramas. El escáner libera la cámara y envía solo la referencia por el formulario que ya verificaba el canje; no requiere esquema ni rutas nuevos.
 
 ![Secuencia de validación y de registro único de entrega.](../modeling/secuencia-entrega.svg)
 
@@ -195,7 +195,7 @@ El [plan del proyecto](../project/PROJECT_PLAN.md) incluye EDT, estimación PERT
 | Reconstrucción retrospectiva | 44 h-persona | Inicio, duración y horas reales no registrados; se consignan solo los cortes históricos con fuente. |
 | Corrección y preparación de entrega | 17,83 h-persona | Calendario prospectivo de cinco días relativos con 4 h/día y una persona como supuesto; dictamen externo sin fecha. |
 
-[CR-002](../management/CR-002.md) es una ampliación posterior: 23 h-persona estimadas, seis días relativos, sin horas efectivas registradas.
+[CR-002](../management/CR-002.md) es una ampliación posterior: 23 h-persona estimadas, seis días relativos, sin horas efectivas registradas. El [plan de CR-003](../project/PROJECT_PLAN.md#ampliación-posterior-cr-003) estima 14 h-persona; tampoco son horas registradas.
 
 El [backlog](../management/BACKLOG.md) identifica el trabajo y el [registro de cambios](../management/CHANGE_LOG.md) conserva DEF-001 y DEF-002 como correcciones de la línea base, no como rebaja de sus criterios.
 
@@ -209,13 +209,15 @@ La línea base local anterior a la corrección obtuvo **40 aprobadas, sin omisio
 
 La verificación posterior del canje autónomo, la conservación de datos y las revisiones de documentación se registran en el [informe de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md#verificación). Esta ejecución no reemplaza la evidencia anterior. La [validación de CR-002](../quality/REDEMPTION_VALIDATION.md) registra los resultados propios sobre PostgreSQL aislado y el recorrido de 230 → 180 → 180 puntos.
 
+El [informe CR-003](../quality/QR_CAMERA_SCANNER.md) registra la regresión y separa pruebas de lógica, permisos simulados, decodificación en navegador con fuente de video simulada y comprobaciones con hardware. Con Chrome, una fuente de video simulada y PostgreSQL aislado se recorrió 230 → 180 → 180 puntos con un canje, un débito y una entrega; se rechazó el mismo comprobante después de usarlo. Esa fuente no acredita una cámara física ni la instalación del certificado en un teléfono.
+
 ## 22. Demostración del producto
 
-La [guía de exposición](PRESENTATION_GUIDE.md) conserva la sesión de empleado para atestar pagos, nunca para aprobar canjes. El cliente confirma y abre su QR desde el historial. El empleado, en sesión separada, verifica el comprobante y registra una sola entrega; el cliente recarga el historial y observa el estado. Las [pruebas y capturas de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md) se distinguen del ensayo histórico de remediación.
+La [guía de exposición](PRESENTATION_GUIDE.md) conserva la sesión de empleado para atestar pagos, nunca para aprobar canjes. El cliente confirma y abre su QR desde el historial. El empleado, en sesión separada, escanea el comprobante o introduce su referencia, verifica el resultado y confirma expresamente una sola entrega; el cliente recarga el historial y observa el estado. Las [pruebas y capturas de CR-001](../quality/REDEMPTION_SIMPLIFICATION.md) se distinguen del ensayo histórico de remediación.
 
 ## 23. Conclusiones
 
-La corrección académica anterior reúne trazabilidad, planificación, metodología, pruebas y arquitectura. CR-001 simplifica solo RF-011 para eliminar esperas innecesarias; conserva RF-006 y las demás correcciones. CR-002 agrega la entrega única y no sustituye el canje autónomo. Ni el QR autoriza ni el dictamen anterior se convierte en aprobación de este incremento.
+La corrección académica anterior reúne trazabilidad, planificación, metodología, pruebas y arquitectura. CR-001 simplifica solo RF-011 para eliminar esperas innecesarias; conserva RF-006 y las demás correcciones. CR-002 agrega la entrega única y no sustituye el canje autónomo. CR-003 agiliza la captura de la misma referencia; ni entrega al escanear ni elimina la entrada manual. Ningún QR autoriza y el dictamen anterior no aprueba estos incrementos.
 
 La remediación y TASK-007 permanecen en revisión académica. Quedan pendientes el cotejo con las Tablas 16 y 17 del ejemplar original evaluado, la rúbrica oficial, la portada institucional, la aplicación autorizada de instrumentos y el dictamen del docente y de la cafetería según su competencia.
 

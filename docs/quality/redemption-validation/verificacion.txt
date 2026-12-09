@@ -1,0 +1,11 @@
+CR-002 — Recorrido real, 2026-12-09
+Navegador: Chromium 156.0.8078.48 (Playwright), FastAPI en 127.0.0.1:8027.
+Datos: esquema desechable en cafe_rewards_test, 127.0.0.1:5434. Dos contextos de navegador.
+Resultado del controlador de navegador:
+{"saldoInicial":230,"saldoTrasCanje":180,"saldoFinal":180,"copia":true,"reutilizacionBloqueada":true,"anchos":[320,390,768,1280],"navegador":"156.0.8078.48"}
+Consulta PostgreSQL de verificación al apagar la aplicación:
+columnas: estado, puntos descontados, empleado ficticio, fecha no nula, canjes, débitos, saldo
+[["ENTREGADO",50,"EMPLEADO-BROWSER",true,1,1,180]]
+Se comprobó la opción de copiar y se introdujo la referencia manualmente en un contexto de empleado. Se simuló la entrada por teclado con Enter, no se probó un lector físico.
+Se verificó la ausencia de overflow horizontal en ambas vistas a 320/390/768/1280 px.
+El primer intento de Chrome desde terminal no arrancó (SIGABRT/EPERM); el conector Playwright ejecutó la prueba real. Un segundo ensayo con un esquema nuevo ajustó el encuadre del historial y volvió a confirmar las mismas aserciones.

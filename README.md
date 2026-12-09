@@ -101,21 +101,53 @@ Mantén `--host 127.0.0.1`: `--host 0.0.0.0` expone la demo por las interfaces d
 
 1. En un navegador, entra con **marina@example.com**. En una semilla sin operaciones posteriores, Marina Solís parte con **230 puntos**. En un perfil de navegador separado, inicia sesión como empleado en **/empleado/acceso**.
 2. Como cliente, elige un **Espresso (50 puntos)**, revisa el saldo y confirma sin aprobación del empleado. Si partes de la semilla, quedan **180 puntos**. El comprobante muestra el QR, la fecha, la referencia copiable y el estado **Pendiente de entrega**.
-3. Como empleado, abre **Recompensas** (`/empleado/canjes`), pega la referencia y verifica el código. Revisa la recompensa y confirma la entrega. Entrega físicamente solo si se registra el éxito.
-4. Recarga el **Historial de canjes** del cliente: ahora figura **Entregado**, con fecha y **180 puntos**. El mismo QR queda consultable como histórico. Al verificarlo otra vez en mostrador, no hay botón para repetir la entrega.
+3. Como empleado, abre **Recompensas** (`/empleado/canjes`), pulsa **Escanear QR**, concede permiso y apunta al comprobante. Si no puedes usar la cámara, pega la referencia y pulsa **Verificar código**. Revisa la recompensa y confirma la entrega. Entrega físicamente solo si se registra el éxito.
+4. Recarga el **Historial de canjes** del cliente: ahora figura **Entregado**, con fecha y **180 puntos**. El mismo QR queda consultable como histórico. Pulsa **Escanear otro QR** y presenta el mismo código: se muestra el aviso de reutilización, sin botón de entrega.
 5. Para mostrar compras por separado, el empleado atesta el pago externo de `PENDIENTE-MARINA-01` en **Pagos** y el cliente acredita **$159 MXN → 15 puntos**. **Cambiar cuenta** a **ana@example.com** permite mostrar el aislamiento de perfiles.
 
 Si el perfil ya se usó, parte del saldo y las referencias actuales; no borres el historial. La reserva histórica `DEMO-003` (Marina Flores) no se utiliza en este guion.
 
 **Perfiles ficticios:** `ana@example.com`, `diego@example.com`, `marina@example.com`, `lucia@example.com`, `mateo@example.com`, `sofia@example.com`, `daniel@example.com`, `valeria@example.com`, `alex@example.com` y `camila@example.com`.
 
-**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual en `/empleado` exige sesión del operador y atestación explícita del pago externo. El operador no se puede crear desde la aplicación. Esta habilitación local no sustituye un sistema de identidades. El QR solo referencia un canje, no acredita quién lo porta. La demo no usa cámara, escáner integrado ni conciliación histórica, no controla todo el fraude y no implementa inventario, POS ni despliegue comercial.
+**Límites de acceso.** Conocer un correo precargado basta para entrar en ese perfil ficticio; no hay prueba de identidad. La cookie contiene solo un identificador opaco de sesión; la sesión reside en memoria y se pierde al reiniciar FastAPI. Usa un solo proceso, loopback y datos ficticios. El registro manual en `/empleado` exige sesión del operador y atestación explícita del pago externo. El operador no se puede crear desde la aplicación. Esta habilitación local no sustituye un sistema de identidades. El QR solo referencia un canje, no acredita quién lo porta. La cámara solo lee comprobantes de recompensa, no identifica personas. La demo no concilia entregas históricas, no controla todo el fraude y no implementa inventario, POS ni despliegue comercial.
+
+## Probar la cámara
+
+**Computadora:** inicia FastAPI como se indica arriba y abre `http://127.0.0.1:8000/empleado/acceso` (o `http://localhost:8000/empleado/acceso`, sin mezclar hosts durante una sesión). Entra como empleado, abre **Recompensas**, pulsa **Escanear QR** y concede acceso a la cámara. Presenta el comprobante en una segunda pantalla. Si se ofrecen varias cámaras, selecciona la que quieras usar. La consulta no entrega nada; confirma aparte.
+
+**Teléfono (ensayo opcional y no validado en hardware):** la IP privada por HTTP no habilita la cámara. Usa una red privada, datos ficticios y una base desechable preparada según esta guía; no reutilices el servidor ni la base demo. La demo normal se mantiene en loopback. Solo para un ensayo autorizado, usa un proceso temporal HTTPS vinculado a la IP privada exacta de la computadora, no a `0.0.0.0`. PostgreSQL sigue en loopback.
+
+1. Con [mkcert](https://github.com/FiloSottile/mkcert#mobile-devices) ya disponible, genera un certificado para la IP exacta desde la raíz del repositorio. Ejemplo para Bash/Zsh (sustituye la IP; selecciona antes el DSN aislado y configura el empleado ficticio):
+
+   ```sh
+   ip_lan=192.168.1.20
+   tls=$(mktemp -d)
+   CAROOT="$tls" mkcert -cert-file "$tls/servidor.pem" -key-file "$tls/servidor-clave.pem" "$ip_lan"
+   "$entorno/venv/bin/python" -B -m uvicorn principal:aplicacion \
+     --host "$ip_lan" --port 8443 --ssl-certfile "$tls/servidor.pem" --ssl-keyfile "$tls/servidor-clave.pem"
+   ```
+
+2. Transfiere **solo** el certificado público `rootCA.pem` desde ese directorio, por un canal confiable, a los dispositivos de ensayo. Instálalo como CA confiable solo durante el ensayo. En iOS hay que instalar el perfil y habilitar confianza total; en Android la ubicación y el reconocimiento de una CA de usuario dependen de versión, navegador y política. Si el navegador no confía en el certificado, usa el método manual; no omitas la advertencia ni desactives protecciones.
+3. En el teléfono, abre `https://IP-DE-LA-COMPUTADORA:8443/empleado/acceso` y sigue el flujo de escritorio. Usa otro perfil/navegador en una segunda pantalla para mostrar el QR del cliente desde la misma instancia. Al terminar, detén el proceso, retira la CA instalada y elimina los archivos temporales de ese ensayo. No compartas ni guardes en Git `rootCA-key.pem`, la clave del servidor ni los certificados.
+
+**Reproducir el recurso local:** `npm ci --ignore-scripts` y `npm run preparar:qr` restauran el JavaScript de jsQR 1.4.0 y su licencia Apache-2.0 desde el lockfile. El navegador carga la copia versionada; npm no es necesario al ejecutar FastAPI con los recursos preparados. No se transmiten fotogramas.
 
 ## Pruebas
 
 ```sh
 "$entorno/venv/bin/python" -B -m pytest -p no:cacheprovider -q -rs tests/
 ```
+
+Para verificar el escáner por separado desde la raíz:
+
+```sh
+npm run prueba:qr
+# Integración opcional: requiere Google Chrome instalado y CAFE_TEST_DATABASE_URL.
+"$entorno/venv/bin/python" -m pip install playwright==1.65.3
+CAFE_TEST_BROWSER=1 "$entorno/venv/bin/python" -B -m pytest -p no:cacheprovider -q -rs -s tests/test_escaner_navegador.py
+```
+
+Playwright es solo una herramienta de pruebas. El recorrido usa video Y4M simulado generado a partir de un canje real en PostgreSQL aislado. Consulta el [informe de CR-003](docs/quality/QR_CAMERA_SCANNER.md) para la matriz, capturas y límites.
 
 Consulta el [resultado de CR-002](docs/quality/REDEMPTION_VALIDATION.md#verificación). Sin `CAFE_TEST_DATABASE_URL` no se ejecutan los casos que requieren PostgreSQL. No inicialices esa base manualmente: cada integración crea y elimina su propio esquema en `cafe_rewards_test`.
 

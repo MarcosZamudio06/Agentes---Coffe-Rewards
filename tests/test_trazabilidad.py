@@ -166,9 +166,16 @@ def test_modelos_conservan_actores_casos_y_referencias_bpmn():
             assert set(aristas) == {n.attrib["id"] for n in bpmn.iter(modelo + "sequenceFlow")}
             assert all(len(n.findall(ns_waypoint + "waypoint")) >= 2 for n in aristas.values())
 
-def test_cr_002_tiene_casos_definitivos_y_modelos_vinculados():
+
+def casos_del_plan(cambio):
     plan = leer("quality/QUALITY_PLAN.md")
-    ids = re.findall(r"^\| (CP-\d{3}) \|", plan.split("## CR-002:")[1], re.M)
+    seccion = re.search(rf"^## {cambio}:.*?(?=^## |\Z)", plan, re.M | re.S)
+    assert seccion, cambio
+    return re.findall(r"^\| (CP-\d{3}) \|", seccion.group(), re.M)
+
+
+def test_cr_002_tiene_casos_definitivos_y_modelos_vinculados():
+    ids = casos_del_plan("CR-002")
     assert ids == [f"CP-{numero:03}" for numero in range(47, 67)]
     for figura in ("dominio.svg", "uml/clases.svg", "entidad-relacion.svg",
                    "bpmn/BPMN-002.svg", "secuencia-canje.svg", "secuencia-entrega.svg", "processes/procesos.svg"):
@@ -176,3 +183,14 @@ def test_cr_002_tiene_casos_definitivos_y_modelos_vinculados():
         assert svg.attrib.get("viewBox"), figura
     assert "estado_entrega" in leer("modeling/entidad-relacion.svg")
     assert "EntregaRecompensa" in leer("modeling/uml/clases.svg")
+
+
+def test_cr_003_separa_trazabilidad_de_camara_y_antecedentes():
+    ids = casos_del_plan("CR-003")
+    assert ids == [f"CP-{n:03}" for n in range(67, 87)]
+
+    matriz = leer("requirements/TRACEABILITY_MATRIX.md")
+    criterios = re.findall(r"^\| RF-016\.(1[6-9]|2[01]) \|[^|]+\|([^|]+)\|", matriz, re.M)
+    assert [int(numero) for numero, _ in criterios] == list(range(16, 22))
+    trazados = {cp for _, celda in criterios for cp in re.findall(r"CP-\d{3}", celda)}
+    assert trazados == set(ids)

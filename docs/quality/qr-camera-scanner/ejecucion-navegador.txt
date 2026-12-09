@@ -1,0 +1,19 @@
+CAFE-REWARDS-QR-CAMERA-SCANNER-001 · 2026-12-09
+Evidencia de tests/test_escaner_navegador.py (salida sin rutas absolutas).
+
+Chrome 158.0.8127.108; Playwright 1.65.3; macOS-27.0.1-arm64-arm-64bit-Mach-O
+Flujo PostgreSQL aislado: 230 → 180 → 180; 1 canje, 1 débito de -50, 1 entrega.
+Captura: 2 sesiones Y4M, 2 pistas liberadas, 2 consultas y 1 entrega explícita; sin red externa.
+Sin overflow horizontal a 320/390/768/1280 px; Escape, navegación y logout liberaron cada pista.
+9 passed, 1 warning in 22.64s
+
+Modalidad:
+- HTTP TestClient: CP-067. RED previo: HTTP 200 y ausente data-abrir-escaner; 1 failed.
+- Chromium con cámara simulada Y4M: API de captura real, video ficticio,
+  decodificación local y POST real; QR de un canje persistido en esquema
+  desechable de cafe_rewards_test. La continuidad se probó también con un
+  código ajeno (URL no visitada) y luego uno inexistente (HTTP 404).
+- En Chromium se simularon permiso denegado, cámara inexistente/ocupada,
+  contexto inseguro y API incompatible; no se usó hardware físico ni HTTPS LAN.
+- El único aviso es heredado de Starlette/AnyIO (BlockingPortal).
+- Las PNG son capturas del navegador, no fotogramas de una cámara física.

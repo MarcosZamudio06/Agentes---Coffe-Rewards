@@ -66,7 +66,8 @@
       <bpmn:incoming>Flujo7</bpmn:incoming>
       <bpmn:outgoing>Flujo8</bpmn:outgoing>
     </bpmn:manualTask>
-    <bpmn:userTask id="Verificar" name="Introducir código en sesión válida">
+    <bpmn:userTask id="Verificar" name="Escanear QR o introducir referencia">
+      <bpmn:documentation>En una sesión de empleado, activar la cámara solo a solicitud; decodificar y liberar antes de consultar. Si no se puede escanear, introducir la referencia. Ambas vías convergen en la consulta sin escritura.</bpmn:documentation>
       <bpmn:incoming>Flujo8</bpmn:incoming>
       <bpmn:outgoing>Flujo9</bpmn:outgoing>
     </bpmn:userTask>

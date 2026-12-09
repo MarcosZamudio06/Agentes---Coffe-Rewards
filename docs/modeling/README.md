@@ -1,6 +1,6 @@
 # Modelado académico de Café Rewards
 
-Las figuras distinguen **hipótesis**, **diseño conceptual** y **recorrido local**. El AS-IS no se observó en una cafetería. En el TO-BE no se procesan pagos: se usa evidencia interna, y el cliente confirma directamente sus canjes después de las verificaciones automáticas de [CR-001](../management/CR-001.md); [CR-002](../management/CR-002.md) añade el registro de entrega posterior. La [matriz RF–CU](../requirements/TRACEABILITY_MATRIX.md) define la trazabilidad de los modelos.
+Las figuras distinguen **hipótesis**, **diseño conceptual** y **recorrido local**. El AS-IS no se observó en una cafetería. En el TO-BE no se procesan pagos: se usa evidencia interna, y el cliente confirma directamente sus canjes después de las verificaciones automáticas de [CR-001](../management/CR-001.md); [CR-002](../management/CR-002.md) añade el registro de entrega posterior; [CR-003](../management/CR-003.md) incorpora la captura por cámara al mismo recorrido. La [matriz RF–CU](../requirements/TRACEABILITY_MATRIX.md) define la trazabilidad de los modelos.
 
 | Vista | Nivel representado | Evidencia o fuente |
 |---|---|---|
@@ -14,7 +14,7 @@ Las figuras distinguen **hipótesis**, **diseño conceptual** y **recorrido loca
 | [Arquitectura](arquitectura.svg) | Monolito local | Presentación, reglas, persistencia y límite transaccional. |
 | [Secuencia de compra](secuencia-compra.svg) | Tramo local CU-003 | Comprueba pago externo de forma interna antes de acreditar. |
 | [Secuencia de canje](secuencia-canje.svg) | Tramo local CU-005 | Confirmación, validación, débito atómico y comprobante QR. |
-| [Secuencia de entrega](secuencia-entrega.svg) | Tramo local CU-009 | Consulta sin escritura, confirmación única y estado para el titular. |
+| [Secuencia de entrega](secuencia-entrega.svg) | Tramo local CU-009 | Cámara o entrada manual; consulta sin escritura, confirmación única y estado para el titular. |
 
 ## Clases conceptuales
 

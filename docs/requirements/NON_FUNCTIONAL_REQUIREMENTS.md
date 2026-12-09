@@ -12,12 +12,14 @@ Los objetivos cuantitativos y protocolos de Foundation se conservan sin aprobaci
 | RNF-002 | Diseño conceptual | Existe autenticación de demostración del operador; Argon2id no se implementó ni se evaluó. |
 | RNF-003 | Diseño conceptual | La demo protege las rutas por ámbito de sesión, propiedad y CSRF; no hay matriz productiva de roles. |
 | RNF-004 | Tramo del MVP con evidencia limitada | El ensayo interactivo completó las tareas. No midió éxito con una muestra y no acredita el objetivo del 90 %. |
-| RNF-005 | Ampliación futura | Se usó Chromium; no se verificó una matriz multinavegador ni la cámara. |
+| RNF-005 | Tramo CR-003 con evidencia limitada | Captura y decodificación en Chrome con video simulado. Se requiere contexto seguro y permiso; no acredita cámara física ni matriz multinavegador. |
 | RNF-006 | Tramo del MVP con evidencia limitada | Inspección visual a 1200 px y en una ventana de 390 × 844 px; no cubre todos los anchos previstos ni un teléfono físico. |
 | RNF-007 | Tramo del MVP verificado | Integración real probó atomicidad de compra y acreditación, rechazo de duplicado y reversión ante fallo. CR-001 y CR-002 agregan canje y entrega única respectivamente; anulación no implementada. Consultar los informes de cada incremento. |
 | RNF-008 | Ampliación futura | Persistencia tras recargar no prueba respaldo, restauración, RPO ni RTO. |
 | RNF-009 | Tramo del MVP con evidencia limitada | Hay pruebas de compra, puntos, canje y entrega. No se midió cobertura porcentual. |
 | RNF-010 | Diseño conceptual | La demo usa datos ficticios y escucha en la interfaz local. No acredita privacidad en operación, QR opaco, acceso por roles ni HTTPS. |
+
+Para CR-003, comprobar el escáner a 320, 390, 768 y 1280 px (RNF-006), mantener una alternativa accesible ante restricciones de cámara (RNF-005) y procesar fotogramas solo en la memoria del navegador, sin almacenamiento ni transmisión (tramo local de RNF-010). Los [resultados del escáner](../quality/QR_CAMERA_SCANNER.md) delimitan navegadores, modalidades de prueba y pendientes; no validan producción.
 
 Las ampliaciones futuras requerirían autorización y criterios de evaluación antes de ejecutarse. El [plan de calidad vigente](../quality/QUALITY_PLAN.md) delimita la verificación local.
 

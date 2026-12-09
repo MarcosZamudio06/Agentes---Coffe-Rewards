@@ -2,10 +2,15 @@
   "name": "cafe-rewards",
   "private": true,
   "scripts": {
-    "compilar:css": "tailwindcss -i ./estilos/entrada.css -o ./estaticos/inicio.css --minify"
+    "compilar:css": "tailwindcss -i ./estilos/entrada.css -o ./estaticos/inicio.css --minify",
+    "preparar:qr": "mkdir -p estaticos/vendor && cp node_modules/jsqr/dist/jsQR.js estaticos/vendor/jsQR.js && cp node_modules/jsqr/LICENSE estaticos/vendor/jsQR.LICENSE",
+    "prueba:qr": "node --test tests/escaner-qr.test.cjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
     "tailwindcss": "4.3.5"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0"
   }
 }

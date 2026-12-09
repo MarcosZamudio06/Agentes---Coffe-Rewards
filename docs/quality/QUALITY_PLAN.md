@@ -75,3 +75,34 @@ Un esquema desechable por caso en `cafe_rewards_test` en loopback. El caso norma
 | CP-066 | Empleado deshabilitado · RF-011.4 | Deshabilitar acceso de empleado y confirmar desde cliente | Canje autónomo y comprobante siguen disponibles | `test_cp_066_canje_autonomo_con_empleado_deshabilitado` |
 
 **Navegador:** separar contextos de cliente y empleado, iniciar con 230 puntos, canjear Espresso por 50, verificar y confirmar con la referencia copiada. Recargar historial y rechazar la reutilización. Comprobar 320, 390, 768 y 1280 px, y contrastar saldo 180, un canje, un débito y una entrega mediante conexión independiente.
+
+## CR-003: lectura de comprobantes con cámara
+
+Usar perfiles ficticios y un esquema desechable de la base de pruebas. En el flujo integral, el cliente confirma Espresso por 50 puntos desde un saldo de 230; el QR de ese canje alimenta la fuente de video de prueba. En un segundo contexto, el empleado verifica, confirma y reescanea. Comprobar el historial del titular y, desde PostgreSQL, que el saldo termina en 180, con un canje, un débito y una entrega. No aplicar preparación ni migraciones a la demo.
+
+| ID | Escenario | Procedimiento y resultado esperado |
+|---|---|---|
+| CP-067 | Entrada al módulo | Un empleado autenticado ve «Escanear QR» y el formulario manual; sin permiso solicitado al cargar. |
+| CP-068 | Cámara compatible | Pulsar el botón; se solicita solo video y la vista previa presenta fotogramas con un marco legible. |
+| CP-069 | Decodificación | Mostrar QR del canje persistido; el navegador extrae su referencia sin enviar imágenes y libera la cámara. |
+| CP-070 | Pendiente | Leer el QR y comprobar los datos del canje y la acción de confirmar; todavía no se registra la entrega. |
+| CP-071 | QR ajeno | Leer contenido de otro sistema; se informa y continúa el escaneo sin consulta ni entrega. |
+| CP-072 | Canje inexistente | Leer referencia con UUID no persistido; error del servidor controlado y posibilidad de otra consulta. |
+| CP-073 | Comprobante usado | Reescanear después de entregar; se avisa de la reutilización y no se ofrece confirmación. |
+| CP-074 | Permiso denegado | Rechazar el acceso; aparece un mensaje comprensible y se conserva el método manual. |
+| CP-075 | Sin cámara | Simular ausencia de dispositivo; aparece un error controlado y se conserva la entrada manual. |
+| CP-076 | Contexto inseguro | Abrir un origen HTTP no confiable de ensayo; no se solicita cámara y se ofrece verificación manual. |
+| CP-077 | Cancelación | Escanear, cancelar y comprobar el fin de las pistas; incluir respuesta de permiso tardía tras cancelar. |
+| CP-078 | Detección repetida | Mantener el mismo QR ante el escáner; solo se emite un POST de consulta durante el procesamiento. |
+| CP-079 | Entrega | Confirmar explícitamente una vez; releer el estado persistido y comprobar una sola entrega. |
+| CP-080 | Saldo preservado | Comparar saldo y libro antes y después de entregar: 180, un débito de 50 y ningún débito nuevo. |
+| CP-081 | Cambio de pantalla | Abandonar el módulo durante la captura; las pistas finalizan. |
+| CP-082 | Navegador incompatible | Simular API de cámara no disponible manteniendo el contexto seguro; informar y permitir verificación manual. |
+| CP-083 | Aislamiento | Acceder desde sesión de cliente al módulo y a sus operaciones; sin datos ni cambios. |
+| CP-084 | CSRF | Alterar el token de consulta/entrega en sesión de empleado; el servidor rechaza la operación. |
+| CP-085 | URL externa | Presentar un QR con URL; se rechaza como ajeno, sin navegar ni solicitar esa URL. |
+| CP-086 | Reapertura | Volver a abrir después de cancelar o terminar; la cámara empieza otra sesión solo por interacción. |
+
+**Controles adicionales:** error por cámara ocupada, cambio de cámara si existe más de una, histórico no verificable, error del servidor recuperable, manejo por teclado y diseño a 320, 390, 768 y 1280 px.
+
+Registrar por separado **lógica JavaScript**, **permisos o APIs simulados**, **video simulado con decodificación real** y **cámara física**. Identificar navegador, sistema, dimensiones y origen de video. La aprobación de una modalidad no sustituye a otra. Publicar estados efectivos, matriz AC y capturas sanitizadas en el [informe de ejecución](QR_CAMERA_SCANNER.md).

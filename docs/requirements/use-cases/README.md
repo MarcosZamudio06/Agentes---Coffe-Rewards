@@ -127,10 +127,17 @@ Se conservan nueve fichas y tres actores del diseño. Los tramos de la demo no c
 - **Actor principal:** EMPLOYEE. **Actor secundario:** CUSTOMER, que presenta su comprobante y consulta su estado.
 - **Objetivo:** validar el comprobante y registrar una sola entrega sin modificar el canje ni el saldo.
 - **Precondiciones y disparador:** empleado con sesión válida, cliente con un canje confirmado que presenta el QR para recibir su recompensa.
-- **Flujo principal:** 1) El empleado abre Recompensas e introduce la referencia del QR. 2) El servidor verifica la referencia y presenta recompensa, costo histórico, fecha y estado sin escribir. 3) Si está pendiente, el empleado confirma. 4) El servidor verifica sesión, CSRF y el estado real; registra fecha y empleado de forma atómica. 5) El sistema confirma el registro y el empleado entrega físicamente la recompensa. 6) El cliente recarga su historial o reabre el comprobante para leer el estado actualizado.
-- **Flujos alternativos:** código inválido, inexistente o ambiguo: informar y permitir otra consulta. Canje entregado: mostrar estado y fecha, sin acción adicional. Histórico: mostrar que no se puede verificar su entrega. Sesión ausente o incorrecta y CSRF inválido: negar la operación. Fallo de persistencia: no anunciar éxito; si se desconoce el resultado, verificar el código antes de entregar. Repetición o carrera: la operación que no modifica ninguna fila no se presenta como entrega nueva.
+- **Flujo principal:**
+  1. El empleado abre Recompensas, pulsa **Escanear QR**, concede el permiso y coloca el comprobante en el recuadro.
+  2. El navegador decodifica y comprueba el formato de la referencia, cierra la cámara y envía la consulta con el formulario existente.
+  3. El servidor comprueba sesión, CSRF y referencia; si procede, presenta la imagen y el nombre de la recompensa, titular, costo histórico, fecha, estado y referencia sin escribir.
+  4. Si está pendiente, el empleado pulsa **Confirmar entrega**. El servidor comprueba sesión, CSRF y el estado actual; registra fecha y empleado de forma atómica.
+  5. Tras el aviso de registro, el empleado entrega la recompensa y puede escanear otro QR. El titular recarga el historial o reabre el comprobante para leer el nuevo estado.
+- **Flujo alternativo:** el empleado introduce manualmente la referencia y pulsa **Verificar código**; el flujo continúa en el paso 3.
+- **Excepciones de captura:** falta de permiso, cámara no disponible u ocupada, contexto inseguro o navegador incompatible: informar y conservar el método manual. QR ajeno: avisar y seguir escaneando. Cancelación: cerrar la cámara sin consultar.
+- **Excepciones de verificación y entrega:** código inválido, inexistente o ambiguo: informar y permitir consultar otro. Comprobante entregado: avisar de la reutilización, sin acción adicional. Histórico: indicar que no se puede verificar su entrega. Sesión ausente o incorrecta y CSRF inválido: negar la operación. Fallo de persistencia: no anunciar éxito; si el resultado se desconoce, verificar el código antes de entregar. Si se repite la confirmación o pierde una carrera, no mostrar otra entrega.
 - **Postcondiciones:** el canje queda entregado una vez, con registro auditable local; no hay otro movimiento de puntos ni cambia el saldo.
-- **Estado de implementación:** tramo local autorizado por [CR-002](../../management/CR-002.md); [acta de verificación](../../quality/REDEMPTION_VALIDATION.md).
+- **Estado de implementación:** [CR-002: validación y entrega](../../quality/REDEMPTION_VALIDATION.md); [CR-003: captura con cámara y estado de verificación](../../quality/QR_CAMERA_SCANNER.md).
 - **Relaciones RF–CU:**
   - Realización: RF-016
   - Dependencia: RF-011

@@ -65,8 +65,8 @@
 <text x="162" y="653" font-size="14" text-anchor="middle">QR o referencia textual</text>
 <path d="M282 640 H310" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="317" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
-<text x="437" y="635" font-size="14" text-anchor="middle" font-weight="700">Verificar y revisar</text>
-<text x="437" y="653" font-size="14" text-anchor="middle">sesión de empleado</text>
+<text x="437" y="635" font-size="14" text-anchor="middle" font-weight="700">Escanear o teclear</text>
+<text x="437" y="653" font-size="14" text-anchor="middle">verificar en sesión de empleado</text>
 <path d="M557 640 H585" fill="none" stroke="#526b6e" stroke-width="1.5" marker-end="url(#flecha)"/>
 <rect x="592" y="612" width="240" height="55" rx="5" fill="#edf8f4" stroke="#526b6e"/>
 <text x="712" y="635" font-size="14" text-anchor="middle" font-weight="700">Registrar entrega única</text>

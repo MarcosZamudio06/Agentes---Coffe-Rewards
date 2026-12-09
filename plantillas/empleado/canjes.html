@@ -6,7 +6,7 @@
 <div class="entrega-empleado">
   <header class="registro__cabecera">
     <h1>Validar recompensa</h1>
-    <p>Introduce la referencia completa del comprobante o léela con un lector que funcione como teclado.</p>
+    <p>Escanea el comprobante del cliente o verifica su referencia manualmente.</p>
   </header>
   {% if mensaje %}
   <p class="{{ 'mensaje-error' if error else 'confirmacion' }}" role="{{ 'alert' if error else 'status' }}">{{ mensaje }}</p>
@@ -42,14 +42,39 @@
   </section>
   {% endif %}
 
-  <form class="entrega-busqueda" method="post" action="/empleado/canjes/verificar">
+  <div class="escaner-acceso">
+    <button type="button" class="boton {{ 'boton--secundario' if canje and canje.estado_entrega == 'PENDIENTE' else 'boton--principal' }}"
+      data-abrir-escaner aria-expanded="false" aria-controls="escaner-comprobante" hidden>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M4 12h16"/>
+      </svg>
+      {{ 'Escanear otro QR' if canje and canje.estado_entrega == 'ENTREGADO' else 'Escanear QR' }}
+    </button>
+    <section id="escaner-comprobante" class="escaner-comprobante" data-escaner data-estado="INACTIVO"
+      aria-labelledby="titulo-escaner" hidden>
+      <h2 id="titulo-escaner">Escanear comprobante</h2>
+      <p>Coloca el código QR del cliente dentro del recuadro.</p>
+      <div class="escaner-vista" data-vista-escaner hidden>
+        <video data-video-escaner autoplay muted playsinline aria-label="Vista previa de la cámara"></video>
+        <div class="escaner-marco" aria-hidden="true"></div>
+      </div>
+      <select data-camara-escaner aria-label="Cambiar de cámara" hidden></select>
+      <button type="button" class="boton boton--secundario" data-cancelar-escaner>Cancelar</button>
+    </section>
+    <p data-estado-escaner role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <form class="entrega-busqueda" method="post" action="/empleado/canjes/verificar" data-verificar-canje>
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <div class="grupo-campo">
       <label for="referencia-canje">Referencia del comprobante</label>
       <input type="text" id="referencia-canje" name="referencia" value="{{ referencia }}"
-        maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" required>
     </div>
-    <button type="submit" class="boton {{ 'boton--secundario' if canje and canje.estado_entrega == 'PENDIENTE' else 'boton--principal' }}">Verificar código</button>
+    <button type="submit" class="boton boton--secundario">Verificar código</button>
   </form>
 </div>
+<script defer src="{{ url_for('estaticos', path='/vendor/jsQR.js') }}"></script>
+<script defer src="{{ url_for('estaticos', path='/escaner-qr.js') }}"></script>
 {% endblock %}

@@ -43,7 +43,7 @@ La tabla de relaciones de este documento es la **única fuente de asignaciones R
 | RF-015 | CU-008 | Realización | 1–5 | RN-005 | CP-003, CP-008, CP-016, CP-021, CP-023, CP-024 | Supervisión, conteos y anulación | Fuera de alcance | No implementado / NO EJECUTADO |
 | RF-003 | CU-009 | Transversal | 1–2 | RN-006 | — | Sesión de empleado y CSRF; estado propio en historial | Tramo demo | CP-055–058; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
 | RF-011 | CU-009 | Dependencia | 6–7 | RN-006 | — | Requiere canje confirmado y referencia; no vuelve a canjear | Tramo demo | CP-047 y CP-066; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
-| RF-016 | CU-009 | Realización | 1–15 | RN-006 | — | Controlador empleado, servicio de recompensas, 004 y lectura de titular | Tramo demo | CP-047–066; [CR-002](../quality/REDEMPTION_VALIDATION.md) |
+| RF-016 | CU-009 | Realización | 1–21 | RN-006 | — | Captura de referencia local o manual; mismo controlador, servicio, 004 y lectura del titular | Tramo demo | CP-047–066 y CP-067–086; [CR-002](../quality/REDEMPTION_VALIDATION.md) y [CR-003](../quality/QR_CAMERA_SCANNER.md) |
 <!-- relaciones-rf-cu:fin -->
 
 ## Decisión de las cinco discrepancias
@@ -108,6 +108,12 @@ El [plan de calidad](../quality/QUALITY_PLAN.md) especifica entradas, pasos y re
 | RF-016.13 | Historial actualizado del titular y reapertura. | CP-062, 064; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
 | RF-016.14 | Dos conexiones independientes; un único ganador. | CP-054; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
 | RF-016.15 | Repetición de 004, histórico intacto y duplicados bloqueados. | CP-063–065; [CR-002](../quality/REDEMPTION_VALIDATION.md). |
+| RF-016.16 | Escáner y entrada manual; recuperación por permiso, cámara o contexto. | CP-067, CP-074, CP-075, CP-076, CP-082. |
+| RF-016.17 | Vista previa de video tras interacción explícita en contexto compatible. | CP-068. |
+| RF-016.18 | Lectura local, formato exclusivo y ningún uso de datos como enlace. | CP-069, CP-071, CP-085. |
+| RF-016.19 | Consulta única y validación en servidor con sesión y CSRF, sin entrega. | CP-070, CP-078, CP-083, CP-084. |
+| RF-016.20 | Liberación de la cámara al cancelar o salir; nuevo inicio explícito. | CP-077, CP-081, CP-086. |
+| RF-016.21 | Entrega independiente y única; faltante, reuso y saldo preservado. | CP-072, CP-073, CP-079, CP-080. |
 
 Los criterios de RF-001, RF-004, RF-005 y RF-012–RF-015 son diseño fuera de alcance: **NO EJECUTADO**. La supervisión de CU-008 no acredita ninguno de los criterios de RF-006, RF-007 o RF-011.
 
@@ -122,7 +128,7 @@ El [catálogo RNF](NON_FUNCTIONAL_REQUIREMENTS.md#objetivos-y-protocolos-histór
 | RNF-002 | Inspección de hash Argon2id y pruebas de credenciales | CP-001, CP-002, CP-022 | NO EJECUTADO |
 | RNF-003 | Roles/propiedad y controles backend por operación; comprobación de estado posterior | CP-003, CP-010, CP-016 | Evidencia parcial en perfiles y canjes; no matriz completa |
 | RNF-004 | Tasa de éxito de 10 intentos guiados por el mismo guion | CP-014, CP-028 | NO EJECUTADO con usuarios; solo ensayo interno histórico |
-| RNF-005 | Matriz de navegadores y cámara donde corresponda | CP-013, CP-017 | Chromium histórico; no matriz ni cámara |
+| RNF-005 | Matriz de navegadores y cámara donde corresponda | CP-013, CP-017 | [CR-003: CP-068, CP-074–076, CP-082](../quality/QR_CAMERA_SCANNER.md); Chrome con video simulado, sin validar cámara física ni toda la matriz |
 | RNF-006 | Inspección visual y teclado en anchos objetivo | CP-017 | Capturas históricas; no acreditan todos los anchos y hardware |
 | RNF-007 | Integración PostgreSQL, rollback, duplicados y concurrencia | CP-004, CP-005, CP-006, CP-007, CP-008, CP-023, CP-024 | Tramo compra/canje; anulación no implementada |
 | RNF-008 | Backup y restauración en base distinta con cotejo | CP-018 | NO EJECUTADO |
@@ -140,7 +146,7 @@ El [catálogo RNF](NON_FUNCTIONAL_REQUIREMENTS.md#objetivos-y-protocolos-histór
 | RN-003 | RF-010, RF-011, RF-012 | CU-005, CU-006 | Canje autónomo: disponibilidad, costo real, saldo y débito único |
 | RN-004 | RF-008, RF-009, RF-011 | CU-004, CU-005 | Saldo propio derivado y débito de recompensa; sin transferencias |
 | RN-005 | RF-015 | CU-008 | CP-008, CP-021; futuro, no confundir con rollback |
-| RN-006 | RF-003, RF-011, RF-016 | CU-009 | CP-048, CP-051–054, CP-059–061, CP-063–065; entrega única sin débito ni modificación del historial previo |
+| RN-006 | RF-003, RF-011, RF-016 | CU-009 | CP-048, CP-051–054, CP-059–061, CP-063–065; CP-073, CP-079–080. Entrega única sin débito ni modificación del historial previo. |
 <!-- reglas-rn:fin -->
 
 Para actualizar: modifica primero las relaciones canónicas, proyecta por CU y por RF en el informe y por CU en las fichas, y ejecuta `python -m pytest tests/test_trazabilidad.py`. Conserva cambios históricos en Git y en el [registro de cambios](../management/CHANGE_LOG.md), no como otra matriz activa.

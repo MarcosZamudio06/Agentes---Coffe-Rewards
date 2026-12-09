@@ -15,5 +15,6 @@
 | CAFE-REWARDS-ACADEMIC-REMEDIATION-001 | [Corrección de seis observaciones](../quality/ACADEMIC_REMEDIATION.md): trazabilidad, planificación, RF-006/RF-011, metodología, pruebas y separación de responsabilidades. | IN_REVIEW |
 | CAFE-REWARDS-REDEMPTION-SIMPLIFICATION-001 | Canje autónomo, comprobante recuperable y expediente sincronizado mediante [CR-001](CR-001.md). | IN_REVIEW |
 | CAFE-REWARDS-REDEMPTION-VALIDATION-001 | [CR-002](CR-002.md): validación y entrega única de recompensas mediante QR. [Verificación y aceptación](../quality/REDEMPTION_VALIDATION.md). | IN_REVIEW |
+| CAFE-REWARDS-QR-CAMERA-SCANNER-001 | [CR-003](CR-003.md): escaneo local de comprobantes en Recompensas con alternativa manual. [Verificación y aceptación](../quality/QR_CAMERA_SCANNER.md). | IN_REVIEW |
 
 **Pendientes externos:** obtener la rúbrica oficial, completar la portada institucional, aplicar ENT-001 y ENC-001 con autorización y consentimiento, obtener la aprobación docente y validar los requisitos y reglas con la cafetería. Los instrumentos de TASK-002 están preparados pero no aplicados. Los diagramas de TASK-003 no acreditan observación del AS-IS. HU-001 y HU-003 quedan fuera de la primera entrega. El detalle histórico se conserva en el [índice](../README.md).
